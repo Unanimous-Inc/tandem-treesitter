@@ -77,6 +77,26 @@ the generated parser and reports how many parsed and how many produced `ERROR`
 or `MISSING` nodes. The corpus is the acceptance test: a grammar change that
 loses a file is a regression even if the diff looks harmless.
 
+### Where it stands
+
+**652 of 666 files parse with no `ERROR` and no `MISSING` node.** The 14 that do
+not, split by what they are:
+
+- **5 fixtures that are deliberately invalid Tandem** — `tests/negative/` and
+  `tests/cases/048`–`053`, a missing semicolon, a missing `(`, an unexpected
+  character, an unterminated string and an unterminated block comment. A parse
+  error is the correct answer for these.
+- **2 `package.tdm` manifests**, which are `name = "geometry"` lines rather than
+  source; `tandem fmt`, `lint` and `check` skip them by name.
+- **7 real files**, whose causes are known and narrow: a class member *named*
+  with a contextual modifier (`private: number = 0`), a method named `get`
+  (`get(): T`), an elided slot in an array pattern (`const [x, , y] = ...`), and
+  three files that hit one of those three (`065-imports`, `080-class-in-function`,
+  `demos/spinning-car`).
+
+A highlighter with a `MISSING` node in it colours the rest of the file anyway;
+the tree is worse, not empty. Fixing those three shapes is the next change.
+
 ## License
 
 MIT, same as Tandem.
