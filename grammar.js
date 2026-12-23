@@ -57,10 +57,24 @@ module.exports = grammar({
   word: ($) => $.identifier,
 
   conflicts: ($) => [
+    [$.method_definition],
+    [$.member_modifier, $._property_name],
+    [$.class_member],
+    [$.member_modifier, $.property_identifier],
+    [$.labelled_statement, $._property_name, $.property_identifier],
+    [$.rest_pattern, $.primary_expression],
+    [$.type_parameter, $.primary_expression],
+    [$._type, $.primary_expression, $.parameter],
+    [$._pattern, $.primary_expression],
+    [$.qualified_name, $.primary_expression],
+    [$._type, $.primary_expression],
+    [$.for_in_statement, $._pattern, $.primary_expression],
+    [$.primary_expression, $.parameter],
+    [$.expression, $.parameter],
     [$.super, $.super_call],
     [$.block, $.object],
     [$.variable_declaration, $._pattern],
-    [$._expression, $.parameter],
+    [$.expression, $.parameter],
     [$.binary_expression, $.await_expression, $.call_expression],
     [$.binary_expression, $.unary_expression, $.call_expression],
     [$.binary_expression, $.borrow_expression, $.call_expression],
@@ -71,12 +85,12 @@ module.exports = grammar({
     [$._pattern_key, $.property_identifier],
     [$._property_name, $.property_identifier],
     [$.for_in_statement, $._pattern],
-    [$.for_in_statement, $._pattern, $._expression],
+    [$.for_in_statement, $._pattern, $.expression],
     [$.binary_expression, $.call_expression],
     [$.primitive_type, $.null],
     [$.primitive_type, $.undefined],
-    [$._type, $._expression],
-    [$.qualified_name, $._expression],
+    [$._type, $.expression],
+    [$.qualified_name, $.expression],
     [$.function_type],
     [$._type, $.qualified_name],
     [$.object_pattern, $.object],
@@ -84,14 +98,14 @@ module.exports = grammar({
     [$._pattern_key, $._property_name],
     [$.variable_declaration_no_semi, $._pattern],
     [$.array_pattern, $.array],
-    [$._pattern, $._expression],
+    [$._pattern, $.expression],
     [$.function_declaration, $.function_expression],
     [$.function_type_parameters, $.parameters],
-    [$._type, $._expression, $.parameter],
+    [$._type, $.expression, $.parameter],
     [$._type, $.parameter],
     [$.tuple_type, $.array],
-    [$.type_parameter, $._expression],
-    [$.rest_pattern, $._expression],
+    [$.type_parameter, $.expression],
+    [$.rest_pattern, $.expression],
     [$.enum_declaration],
     [$.function_type_parameters, $.parenthesized_type],
     [$.function_type_parameters, $.parameter],
@@ -145,12 +159,12 @@ module.exports = grammar({
           seq(
             field('name', $.identifier),
             optional(seq(':', field('type', $._type))),
-            optional(seq('=', field('value', $._expression)))
+            optional(seq('=', field('value', $.expression)))
           ),
           seq(
             field('pattern', $._pattern),
             '=',
-            field('value', $._expression)
+            field('value', $.expression)
           )
         ),
         ';'
@@ -160,14 +174,14 @@ module.exports = grammar({
       seq(
         'if',
         '(',
-        field('condition', $._expression),
+        field('condition', $.expression),
         ')',
         field('consequence', $._statement),
         optional(seq('else', field('alternative', $._statement)))
       ),
 
     while_statement: ($) =>
-      seq('while', '(', field('condition', $._expression), ')', field('body', $._statement)),
+      seq('while', '(', field('condition', $.expression), ')', field('body', $._statement)),
 
     do_statement: ($) =>
       seq(
@@ -175,7 +189,7 @@ module.exports = grammar({
         field('body', $._statement),
         'while',
         '(',
-        field('condition', $._expression),
+        field('condition', $.expression),
         ')',
         ';'
       ),
@@ -187,11 +201,11 @@ module.exports = grammar({
         choice(
           ';',
           seq(field('initializer', $.variable_declaration_no_semi), ';'),
-          seq(field('initializer', $._expression), ';')
+          seq(field('initializer', $.expression), ';')
         ),
-        optional(field('condition', $._expression)),
+        optional(field('condition', $.expression)),
         ';',
-        optional(field('update', $._expression)),
+        optional(field('update', $.expression)),
         ')',
         field('body', $._statement)
       ),
@@ -203,9 +217,9 @@ module.exports = grammar({
           seq(
             field('name', $.identifier),
             optional(seq(':', field('type', $._type))),
-            optional(seq('=', field('value', $._expression)))
+            optional(seq('=', field('value', $.expression)))
           ),
-          seq(field('pattern', $._pattern), '=', field('value', $._expression))
+          seq(field('pattern', $._pattern), '=', field('value', $.expression))
         )
       ),
 
@@ -224,7 +238,7 @@ module.exports = grammar({
           field('left', $._pattern)
         ),
         field('operator', choice('of', 'in')),
-        field('right', $._expression),
+        field('right', $.expression),
         ')',
         field('body', $._statement)
       ),
@@ -233,7 +247,7 @@ module.exports = grammar({
       seq(
         'switch',
         '(',
-        field('value', $._expression),
+        field('value', $.expression),
         ')',
         field('body', $.switch_body)
       ),
@@ -242,14 +256,14 @@ module.exports = grammar({
 
     switch_case: ($) =>
       choice(
-        seq('case', field('value', $._expression), ':', repeat($._statement)),
+        seq('case', field('value', $.expression), ':', repeat($._statement)),
         seq('default', ':', repeat($._statement))
       ),
 
     return_statement: ($) =>
-      seq('return', optional(field('value', $._expression)), ';'),
+      seq('return', optional(field('value', $.expression)), ';'),
 
-    throw_statement: ($) => seq('throw', field('value', $._expression), ';'),
+    throw_statement: ($) => seq('throw', field('value', $.expression), ';'),
 
     try_statement: ($) =>
       seq(
@@ -266,7 +280,7 @@ module.exports = grammar({
       ),
 
     defer_statement: ($) =>
-      seq('defer', choice(field('body', $.block), seq(field('body', $._expression), ';'))),
+      seq('defer', choice(field('body', $.block), seq(field('body', $.expression), ';'))),
 
     break_statement: ($) =>
       seq('break', optional(field('label', $.identifier)), ';'),
@@ -281,7 +295,7 @@ module.exports = grammar({
         field('body', choice($.for_statement, $.for_in_statement, $.while_statement, $.do_statement))
       ),
 
-    expression_statement: ($) => seq($._expression, ';'),
+    expression_statement: ($) => seq($.expression, ';'),
 
     // async fn [*] name<T>(params): Ret { body }
     function_declaration: ($) =>
@@ -321,20 +335,14 @@ module.exports = grammar({
       ),
 
     member_modifier: ($) =>
-      choice(
-        'static',
-        'abstract',
-        'async',
-        'private',
-        'public',
-        'protected',
-        'get',
-        'set',
-        '*'
-      ),
+      choice('static', 'abstract', 'async', 'private', 'public', 'protected', '*'),
 
     method_definition: ($) =>
       seq(
+        // `get name()` is an accessor; `get()` is an ordinary method that
+        // happens to be called get, which the conflict on this rule keeps
+        // parseable.
+        optional(choice('get', 'set')),
         field('name', $._property_name),
         optional(field('type_parameters', $.type_parameters)),
         field('parameters', $.parameters),
@@ -347,7 +355,7 @@ module.exports = grammar({
         field('name', $._property_name),
         optional('?'),
         optional(seq(':', field('type', $._type))),
-        optional(seq('=', field('value', $._expression))),
+        optional(seq('=', field('value', $.expression))),
         ';'
       ),
 
@@ -427,9 +435,11 @@ module.exports = grammar({
 
     union_type: ($) => prec.left(1, seq($._type, '|', $._type)),
 
-    array_type: ($) => prec.left(3, seq($._type, '[', ']')),
+    // An array type outranks the index-postfix reading of the same `[`, so
+    // `y as number[]` is a cast to an array rather than an index into a cast.
+    array_type: ($) => prec.left(PREC.member, seq($._type, '[', ']')),
 
-    tuple_type: ($) => seq('[', commaSep($._type), ']'),
+    tuple_type: ($) => seq('[', commaSep($._type), optional(','), ']'),
 
     // Concrete syntax only: `fn(number, string): void` or `(a: number) => void`.
     function_type: ($) =>
@@ -491,28 +501,31 @@ module.exports = grammar({
       ),
 
     pair_pattern: ($) =>
-      seq(field('key', $._pattern_key), ':', field('value', $._pattern), optional(seq('=', field('default', $._expression)))),
+      seq(field('key', $._pattern_key), ':', field('value', $._pattern), optional(seq('=', field('default', $.expression)))),
 
     object_assignment_pattern: ($) =>
-      seq(field('key', $.identifier), '=', field('default', $._expression)),
+      seq(field('key', $.identifier), '=', field('default', $.expression)),
 
     rest_pattern: ($) => seq('...', field('value', $.identifier)),
 
+    // A comma on its own is an elided slot: `const [, second] = pair`.
     array_pattern: ($) =>
-      seq(
-        '[',
-        commaSep(choice($._pattern, $.rest_pattern)),
-        optional(','),
-        ']'
-      ),
+      seq('[', repeat(choice($._pattern, $.rest_pattern, ',')), ']'),
 
     _pattern_key: ($) =>
       choice($.identifier, $.string, $.number, $.property_identifier),
 
     // ---- expressions -----------------------------------------------------
 
-    _expression: ($) =>
+    // Two levels, the way JavaScript's grammar does it, and for one concrete
+    // reason: a declaration reads a bare `identifier` before its `: Type`, and
+    // so would an expression, so a single flat rule makes the parser merge
+    // those states and reject `a ? b : 3` while accepting `a ? 1 : 3`. Sending
+    // every name-like and literal expression through primary_expression keeps
+    // the two apart.
+    expression: ($) =>
       choice(
+        $.primary_expression,
         $.assignment_expression,
         $.ternary_expression,
         $.binary_expression,
@@ -526,13 +539,17 @@ module.exports = grammar({
         $.yield_expression,
         $.borrow_expression,
         $.delete_expression,
+        $.new_expression,
+        $.function_expression,
+        $.arrow_function
+      ),
+
+    primary_expression: ($) =>
+      choice(
         $.call_expression,
         $.member_expression,
         $.index_expression,
         $.optional_expression,
-        $.new_expression,
-        $.function_expression,
-        $.arrow_function,
         $.parenthesized_expression,
         $.identifier,
         $.this,
@@ -555,9 +572,9 @@ module.exports = grammar({
       prec.right(
         PREC.assignment,
         seq(
-          field('left', $._expression),
+          field('left', $.expression),
           field('operator', choice('=', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<=', '>>=', '>>>=')),
-          field('right', $._expression)
+          field('right', $.expression)
         )
       ),
 
@@ -565,18 +582,25 @@ module.exports = grammar({
       prec.right(
         PREC.ternary,
         seq(
-          field('condition', $._expression),
-          '?',
-          field('consequence', $._expression),
+          field('condition', $.expression),
+          // A token of its own, aliased to '?', the way the JavaScript grammar
+          // does it: the ternary's question mark then cannot be confused with
+          // the optional marker in `x?: T`, and `a ? b : 3` parses.
+          alias($._ternary_qmark, '?'),
+          // The consequence carries a precedence of its own so that a bare
+          // identifier followed by ':' reduces to an expression here instead of
+          // shifting into a declaration's `name: Type`. Without it,
+          // `a ? b : 3` fails while `a ? 1 : 3` parses.
+          field('consequence', $.expression),
           ':',
-          field('alternative', $._expression)
+          field('alternative', $.expression)
         )
       ),
 
     logical_expression: ($) =>
       choice(
-        prec.left(PREC.logical_or, seq(field('left', $._expression), field('operator', choice('||', '??')), field('right', $._expression))),
-        prec.left(PREC.logical_and, seq(field('left', $._expression), field('operator', '&&'), field('right', $._expression)))
+        prec.left(PREC.logical_or, seq(field('left', $.expression), field('operator', choice('||', '??')), field('right', $.expression))),
+        prec.left(PREC.logical_and, seq(field('left', $.expression), field('operator', '&&'), field('right', $.expression)))
       ),
 
     binary_expression: ($) => {
@@ -595,7 +619,7 @@ module.exports = grammar({
             ...ops.map((op) =>
               prec.left(
                 p,
-                seq(field('left', $._expression), field('operator', op), field('right', $._expression))
+                seq(field('left', $.expression), field('operator', op), field('right', $.expression))
               )
             )
           )
@@ -606,9 +630,9 @@ module.exports = grammar({
         prec.left(
           PREC.shift,
           seq(
-            field('left', $._expression),
+            field('left', $.expression),
             field('operator', choice(seq('<', '<'), seq('>', '>'), seq('>', '>', '>'))),
-            field('right', $._expression)
+            field('right', $.expression)
           )
         )
       );
@@ -617,39 +641,39 @@ module.exports = grammar({
     instanceof_expression: ($) =>
       prec.left(
         PREC.relational,
-        seq(field('left', $._expression), 'instanceof', field('right', $._expression))
+        seq(field('left', $.expression), 'instanceof', field('right', $.expression))
       ),
 
     in_expression: ($) =>
-      prec.left(PREC.relational, seq(field('left', $._expression), 'in', field('right', $._expression))),
+      prec.left(PREC.relational, seq(field('left', $.expression), 'in', field('right', $.expression))),
 
     // `expr as Type` asserts a type; it chains and binds tighter than any
     // binary operator (parser.c: parse_unary wraps parse_as around the operand).
     as_expression: ($) =>
-      prec.left(PREC.as, seq(field('value', $._expression), 'as', field('type', $._type))),
+      prec.left(PREC.as, seq(field('value', $.expression), 'as', field('type', $._type))),
 
     unary_expression: ($) =>
-      prec(PREC.unary, seq(field('operator', choice('!', '-', '~', 'typeof')), field('argument', $._expression))),
+      prec(PREC.unary, seq(field('operator', choice('!', '-', '~', 'typeof')), field('argument', $.expression))),
 
     update_expression: ($) =>
       choice(
-        prec.left(PREC.update, seq(field('argument', $._expression), field('operator', choice('++', '--')))),
-        prec.right(PREC.unary, seq(field('operator', choice('++', '--')), field('argument', $._expression)))
+        prec.left(PREC.update, seq(field('argument', $.expression), field('operator', choice('++', '--')))),
+        prec.right(PREC.unary, seq(field('operator', choice('++', '--')), field('argument', $.expression)))
       ),
 
-    await_expression: ($) => prec(PREC.unary, seq('await', field('argument', $._expression))),
+    await_expression: ($) => prec(PREC.unary, seq('await', field('argument', $.expression))),
 
     yield_expression: ($) =>
       prec.right(
         PREC.unary,
-        seq('yield', optional('*'), optional(field('argument', $._expression)))
+        seq('yield', optional('*'), optional(field('argument', $.expression)))
       ),
 
     borrow_expression: ($) =>
-      prec(PREC.unary, seq('&', optional('mut'), field('argument', $._expression))),
+      prec(PREC.unary, seq('&', optional('mut'), field('argument', $.expression))),
 
     delete_expression: ($) =>
-      prec(PREC.unary, seq('delete', field('argument', $._expression))),
+      prec(PREC.unary, seq('delete', field('argument', $.expression))),
 
     call_expression: ($) =>
       choice(
@@ -658,7 +682,7 @@ module.exports = grammar({
           prec(
             PREC.call,
             seq(
-              field('function', $._expression),
+              field('function', $.expression),
               field('type_arguments', $.type_arguments),
               field('arguments', $.arguments)
             )
@@ -666,27 +690,27 @@ module.exports = grammar({
         ),
         prec(
           PREC.call,
-          seq(field('function', $._expression), field('arguments', $.arguments))
+          seq(field('function', $.expression), field('arguments', $.arguments))
         )
       ),
 
     arguments: ($) =>
-      seq('(', commaSep(choice($.spread_element, $.named_argument, $._expression)), ')'),
+      seq('(', commaSep(choice($.spread_element, $.named_argument, $.expression)), optional(','), ')'),
 
     named_argument: ($) =>
-      seq(field('name', $.property_identifier), ':', field('value', $._expression)),
+      seq(field('name', $.property_identifier), ':', field('value', $.expression)),
 
-    spread_element: ($) => seq('...', $._expression),
+    spread_element: ($) => seq('...', $.expression),
 
     member_expression: ($) =>
-      prec(PREC.member, seq(field('object', $._expression), '.', field('property', $._property_name))),
+      prec(PREC.member, seq(field('object', $.expression), '.', field('property', $._property_name))),
 
     index_expression: ($) =>
-      prec(PREC.member, seq(field('object', $._expression), '[', field('index', $._expression), ']')),
+      prec(PREC.member, seq(field('object', $.expression), '[', field('index', $.expression), ']')),
 
     // a?.b, a?.[k], a?.()
     optional_expression: ($) =>
-      prec(PREC.member, seq(field('object', $._expression), '?.', field('rest', choice($._property_name, seq('[', $._expression, ']'), $.arguments)))),
+      prec(PREC.member, seq(field('object', $.expression), '?.', field('rest', choice($._property_name, seq('[', $.expression, ']'), $.arguments)))),
 
     new_expression: ($) =>
       prec.right(
@@ -695,7 +719,7 @@ module.exports = grammar({
           'new',
           field('constructor', $.qualified_name),
           optional(field('type_arguments', $.type_arguments)),
-          repeat(choice(seq('.', field('property', $._property_name)), seq('[', field('index', $._expression), ']'))),
+          repeat(choice(seq('.', field('property', $._property_name)), seq('[', field('index', $.expression), ']'))),
           optional(field('arguments', $.arguments))
         )
       ),
@@ -720,19 +744,23 @@ module.exports = grammar({
         seq(
           optional('async'),
           choice(
-            field('parameter', $.identifier),
+            // The single-name form takes no return annotation: the parser only
+            // reads one after a parenthesised parameter list, and allowing it
+            // here is what let `a ? b : 3` be read as a ternary whose middle
+            // was an arrow parameter's type.
+            field('parameter', alias($.identifier, $.arrow_parameter)),
             seq(
               optional(field('type_parameters', $.type_parameters)),
-              field('parameters', $.parameters)
+              field('parameters', $.parameters),
+              optional(seq(':', field('return_type', $._type)))
             )
           ),
-          optional(seq(':', field('return_type', $._type))),
           '=>',
-          field('body', choice($.block, $._expression))
+          field('body', choice($.block, $.expression))
         )
       ),
 
-    parameters: ($) => seq('(', commaSep($.parameter), ')'),
+    parameters: ($) => seq('(', commaSep($.parameter), optional(','), ')'),
 
     parameter: ($) =>
       seq(
@@ -740,12 +768,12 @@ module.exports = grammar({
         field('name', $.identifier),
         optional('?'),
         optional(seq(':', field('type', $._type))),
-        optional(seq('=', field('value', $._expression)))
+        optional(seq('=', field('value', $.expression)))
       ),
 
-    parenthesized_expression: ($) => seq('(', $._expression, ')'),
+    parenthesized_expression: ($) => seq('(', $.expression, ')'),
 
-    array: ($) => seq('[', commaSep(choice($.spread_element, $._expression)), ']'),
+    array: ($) => seq('[', commaSep(choice($.spread_element, $.expression)), optional(','), ']'),
 
     object: ($) =>
       seq(
@@ -755,9 +783,11 @@ module.exports = grammar({
         '}'
       ),
 
-    pair: ($) => seq(field('key', $._property_name), ':', field('value', $._expression)),
+    pair: ($) => seq(field('key', $._property_name), ':', field('value', $.expression)),
 
     shorthand_property_identifier: ($) => $.property_identifier,
+
+    _ternary_qmark: ($) => '?',
 
     _property_name: ($) =>
       choice($.property_identifier, $.identifier, $.string, $.number),
@@ -775,7 +805,7 @@ module.exports = grammar({
         '`'
       ),
 
-    template_substitution: ($) => seq('${', $._expression, '}'),
+    template_substitution: ($) => seq('${', $.expression, '}'),
 
     _template_chunk: ($) => token.immediate(prec(1, /([^`\\$]|\$[^{])+/)),
 
@@ -800,7 +830,7 @@ module.exports = grammar({
       seq(
         'export',
         choice(
-          seq('default', choice($._declaration, seq($._expression, ';'))),
+          seq('default', choice($._declaration, seq($.expression, ';'))),
           seq('*', optional(seq('as', field('name', $.identifier))), 'from', field('source', $.string), ';'),
           seq('{', commaSep($.export_specifier), optional(','), '}', optional(seq('from', field('source', $.string))), ';'),
           $._declaration
@@ -821,7 +851,7 @@ module.exports = grammar({
       ),
 
     import_expression: ($) =>
-      seq('import', '(', field('source', $._expression), ')'),
+      seq('import', '(', field('source', $.expression), ')'),
 
     // ---- terminals -------------------------------------------------------
 
@@ -843,10 +873,14 @@ module.exports = grammar({
         )
       ),
 
+    // One token, not a sequence of quote/characters/quote: between two tokens
+    // tree-sitter allows extras, so as a sequence the `//` in "a//b" started a
+    // line comment and the string ended early. URLs and paths make that the
+    // most common string in the corpus.
     string: ($) =>
       choice(
-        seq('"', repeat(choice(/[^"\\]/, $.escape_sequence)), '"'),
-        seq("'", repeat(choice(/[^'\\]/, $.escape_sequence)), "'")
+        token(seq('"', repeat(choice(/[^"\\]/, /\\[\s\S]/)), '"')),
+        token(seq("'", repeat(choice(/[^'\\]/, /\\[\s\S]/)), "'"))
       ),
 
     escape_sequence: ($) =>
@@ -856,7 +890,7 @@ module.exports = grammar({
       token(
         seq(
           '/',
-          repeat(choice(/[^/\\\[\n]+/, /\\[\s\S]/, seq('[', repeat(choice(/[^\]\\\n]/, /\\[\s\S]/)), ']'))),
+          repeat1(choice(/[^/\\\[\n]+/, /\\[\s\S]/, seq('[', repeat(choice(/[^\]\\\n]/, /\\[\s\S]/)), ']'))),
           '/',
           optional(/[A-Za-z]+/)
         )
@@ -864,7 +898,11 @@ module.exports = grammar({
 
     line_comment: ($) => token(seq('//', /[^\n]*/)),
 
-    block_comment: ($) => token(seq('/*', /[^*]*\*+([^/*][^*]*\*+)*/, '/')),
+    // A block comment outranks a regular expression at the same position: both
+    // can match `/* ... *` + `/`, and on a tie the longer/precedence order
+    // decides. Inside an expression `/*` is never a regex, but at the start of a
+    // statement the lexer cannot know that yet, so the precedence is explicit.
+    block_comment: ($) => token(prec(2, seq('/*', /[^*]*\*+([^/*][^*]*\*+)*/, '/'))),
 
     this: ($) => 'this',
 

@@ -152,15 +152,21 @@
   name: (identifier) @constant)
 
 (call_expression
-  function: (identifier) @function.call)
+  function: (expression
+    (primary_expression
+      (identifier) @function.call)))
 
 (call_expression
-  function: (member_expression
-    property: (_) @function.call))
+  function: (expression
+    (primary_expression
+      (member_expression
+        property: (_) @function.call))))
 
 (call_expression
-  function: (optional_expression
-    rest: (property_identifier) @function.call))
+  function: (expression
+    (primary_expression
+      (optional_expression
+        rest: (property_identifier) @function.call))))
 
 ((identifier) @function.builtin
   (#any-of? @function.builtin
@@ -221,7 +227,9 @@
   source: (string) @string.special)
 
 (import_expression
-  source: (string) @string.special)
+  source: (expression
+    (primary_expression
+      (string) @string.special)))
 
 (this) @variable.builtin
 (super) @variable.builtin
