@@ -1,0 +1,23 @@
+{
+  "grammars": [
+    {
+      "name": "tandem",
+      "camelcase": "Tandem",
+      "title": "Tandem",
+      "scope": "source.tandem",
+      "path": ".",
+      "file-types": ["tdm"],
+      "injection-regex": "^tandem$",
+      "class-name": "TreeSitterTandem"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "Tandem grammar for tree-sitter",
+    "authors": [{ "name": "Unanimous Inc" }],
+    "links": {
+      "repository": "https://github.com/Unanimous-Inc/tandem-treesitter"
+    }
+  }
+}

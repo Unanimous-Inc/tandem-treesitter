@@ -1,0 +1,11 @@
+{
+  "name": "tree-sitter-tandem",
+  "version": "0.1.0",
+  "description": "Tandem grammar for tree-sitter",
+  "repository": "https://github.com/Unanimous-Inc/tandem-treesitter",
+  "license": "MIT",
+  "main": "bindings/node",
+  "keywords": ["parser", "tandem", "tree-sitter"],
+  "tree-sitter": [{ "scope": "source.tandem", "file-types": ["tdm"] }],
+  "devDependencies": { "tree-sitter-cli": "^0.27.3" }
+}
