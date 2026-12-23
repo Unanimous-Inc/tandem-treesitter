@@ -9,6 +9,11 @@ against the compiler's own front end — `compiler/lexer.c`, `compiler/parser.c`
 `compiler/ast.h` — not against JavaScript's, and the differences are listed
 below, because a highlighter that guesses is worse than none.
 
+**Docs status:** documents the grammar against Tandem 4.12.1 at `40ac774`,
+checked at `0f76947`. The corpus numbers below were measured against that
+checkout; the type list was corrected against that compiler, which answers
+`Unknown type` for `never`.
+
 ## Contents
 
 ```
@@ -37,7 +42,12 @@ Every one of these is a place a JavaScript-derived grammar would be subtly wrong
 | `<<` and `>>` are two adjacent `<`/`>` tokens folded by the parser; `>>>` is one token | three operators | shifts are spelled as characters, so `A<B<C>>` closes two type argument lists correctly |
 | `expr as Type` binds tighter than any binary operator, looser than a prefix one | no such operator | `as_expression` sits between `unary_expression` and `binary_expression` |
 | `for (k in o)` walks `Object.keys(o)` | same syntax, different meaning | `for_in_statement` covers `of` and `in` alike |
-| types: `number string boolean bool any void null undefined unknown never`, `T[]`, `[A, B]`, `A \| B`, `fn(a: T): R`, `(a: T) => R`, `Box<number>` | TypeScript's set | `_type` |
+| types: `any bool boolean fn null number string undefined unknown void`, `T[]`, `[A, B]`, `A \| B`, `fn(a: T): R`, `(a: T) => R`, `Box<number>` | TypeScript's set | `_type` |
+
+One row of `grammar.js` is still ahead of the compiler: `primitive_type`
+(`grammar.js:454`) lists `never`, which the checker refuses with `Unknown type
+'never'`. It costs nothing to highlight and it is the grammar's only name the
+language does not have; removing it is the next change to that rule.
 
 ## Using it
 
@@ -79,23 +89,32 @@ loses a file is a regression even if the diff looks harmless.
 
 ### Where it stands
 
-**652 of 666 files parse with no `ERROR` and no `MISSING` node.** The 14 that do
-not, split by what they are:
+**1076 of 1182 files parse with no `ERROR` and no `MISSING` node.** That is the
+whole corpus in the Tandem checkout at `40ac774` (`benchmarks/`, `examples/`,
+`tests/`, `demos/`), measured with this grammar. The 106 that do not:
 
-- **5 fixtures that are deliberately invalid Tandem** — `tests/negative/` and
-  `tests/cases/048`–`053`, a missing semicolon, a missing `(`, an unexpected
-  character, an unterminated string and an unterminated block comment. A parse
-  error is the correct answer for these.
+- **14 fixtures that are deliberately invalid Tandem** (`tests/negative/`): a
+  missing semicolon, a missing `(`, an unexpected character, an unterminated
+  string, an unterminated block comment. A parse error is the correct answer.
 - **2 `package.tdm` manifests**, which are `name = "geometry"` lines rather than
   source; `tandem fmt`, `lint` and `check` skip them by name.
-- **7 real files**, whose causes are known and narrow: a class member *named*
-  with a contextual modifier (`private: number = 0`), a method named `get`
-  (`get(): T`), an elided slot in an array pattern (`const [x, , y] = ...`), and
-  three files that hit one of those three (`065-imports`, `080-class-in-function`,
-  `demos/spinning-car`).
+- **90 real files.** 62 of them are one thing: the **operator words `kind` and
+  `is`** (`if (kind x === "string")`, `assert(e is Error)`, `parts.push(kind
+  kind)`), which the language gained after this grammar was written and which
+  the grammar still reads as plain identifiers. The other 28 are narrower: an
+  elided slot in an array pattern (`[a, , c]`), an optional destructuring
+  parameter (`{ x }?: any`), and a handful of shapes the compiler's own
+  `tests/cases` exercises that this grammar has never seen.
+
+The number moves whenever the language does. Re-run the measurement rather
+than trusting this paragraph:
+
+```fish
+scripts/verify-corpus.fish ~/Projects/tandem
+```
 
 A highlighter with a `MISSING` node in it colours the rest of the file anyway;
-the tree is worse, not empty. Fixing those three shapes is the next change.
+the tree is worse, not empty. The operator words are the next change.
 
 ## License
 
