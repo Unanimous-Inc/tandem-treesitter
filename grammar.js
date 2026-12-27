@@ -120,6 +120,7 @@ module.exports = grammar({
     [$.function_type_parameters, $.parenthesized_type],
     [$.function_type_parameters, $.parameter],
     [$.if_statement],
+    [$.switch_body],
   ],
 
   rules: {
@@ -269,13 +270,14 @@ module.exports = grammar({
         field('body', $.switch_body)
       ),
 
-    switch_body: ($) => seq('{', repeat($.switch_case), '}'),
+    // parser.c allows at most one default clause, anywhere in the switch.
+    switch_body: ($) =>
+      seq('{', repeat($.switch_case), optional($.switch_default), repeat($.switch_case), '}'),
 
     switch_case: ($) =>
-      choice(
-        seq('case', field('value', $.expression), ':', repeat($._statement)),
-        seq('default', ':', repeat($._statement))
-      ),
+      seq('case', field('value', $.expression), ':', repeat($._statement)),
+
+    switch_default: ($) => seq('default', ':', repeat($._statement)),
 
     return_statement: ($) =>
       seq('return', optional(field('value', $.expression)), ';'),
