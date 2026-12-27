@@ -1190,3 +1190,59 @@ abstract class C { *abstract get x(): f64; }
 ---
 
 (source_file)
+
+==================
+numeric separator trailing
+:error
+==================
+
+const n = 1_;
+
+---
+
+(source_file)
+
+==================
+numeric separator doubled
+:error
+==================
+
+const n = 1__0;
+
+---
+
+(source_file)
+
+==================
+numeric separator after base prefix
+:error
+==================
+
+const n = 0x_1;
+
+---
+
+(source_file)
+
+==================
+numeric separator before fraction
+:error
+==================
+
+const n = 1_.0;
+
+---
+
+(source_file)
+
+==================
+numeric separator in exponent
+:error
+==================
+
+const n = 1e_1;
+
+---
+
+(source_file)
+

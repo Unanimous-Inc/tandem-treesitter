@@ -710,3 +710,55 @@ delete (obj.foo);
                     (primary_expression
                       (identifier)))
                   (identifier))))))))))
+
+==================
+numeric separators
+==================
+
+const dec = 1_000;
+const frac = 1_0.0_1;
+const exp = 1e1_0;
+const hex = 0x1_2;
+const bin = 0b1_0;
+const oct = 0o7_7;
+const both = 1_000.5_5e1_0;
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number)))))
+
