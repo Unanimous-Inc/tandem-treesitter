@@ -506,3 +506,73 @@ const c = kind x as T as U;
               (identifier)))
           (type_identifier
             (identifier)))))))
+
+==================
+nested kind operands
+==================
+
+const a = kind kind x;
+const b = kind kind 1;
+const c = kind kind true;
+const d = kind kind { a: 1 };
+const e = kind kind new Box();
+const f = kind kind x.y;
+const g = kind kind f();
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (identifier)))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (number)))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (true)))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (object
+            (pair
+              (identifier)
+              (expression
+                (primary_expression
+                  (number)))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (new_expression
+            (qualified_name
+              (identifier))
+            (arguments))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (member_expression
+            (identifier)
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (call_expression
+            (identifier)
+            (arguments)))))))
