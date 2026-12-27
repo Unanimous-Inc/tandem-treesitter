@@ -456,7 +456,34 @@ module.exports = grammar({
     // async or a generator.
     class_member: ($) =>
       choice(
-        seq(repeat(choice($.member_modifier, $._static_modifier, $._generator_modifier)), $.method_definition),
+        seq(repeat(choice($.member_modifier, $._static_modifier)), $.method_definition),
+        seq(
+          repeat(choice($.member_modifier, $._static_modifier)),
+          $._generator_modifier,
+          repeat(choice($.member_modifier, $._static_modifier, $._generator_modifier)),
+          alias($._generator_method_definition, $.method_definition)
+        ),
+        seq(
+          $._generator_modifier,
+          repeat(choice($.member_modifier, $._static_modifier, $._generator_modifier)),
+          alias($._generator_method_definition, $.method_definition)
+        ),
+        seq(
+          repeat($.member_modifier),
+          $._static_modifier,
+          repeat(choice($.member_modifier, $._static_modifier)),
+          $._generator_modifier,
+          repeat(choice($.member_modifier, $._static_modifier, $._generator_modifier)),
+          alias($._constructor_generator_method_definition, $.method_definition)
+        ),
+        seq(
+          repeat($.member_modifier),
+          $._generator_modifier,
+          repeat(choice($.member_modifier, $._generator_modifier)),
+          $._static_modifier,
+          repeat(choice($.member_modifier, $._static_modifier, $._generator_modifier)),
+          alias($._constructor_generator_method_definition, $.method_definition)
+        ),
         seq(
           repeat(alias($._accessor_modifier, $.member_modifier)),
           alias($._accessor_definition, $.method_definition)
@@ -523,6 +550,24 @@ module.exports = grammar({
       seq(
         choice('get', 'set'),
         field('name', $._property_name),
+        optional(field('type_parameters', $.type_parameters)),
+        field('parameters', $.parameters),
+        optional(seq(':', field('return_type', $._type))),
+        field('body', $.block)
+      ),
+
+    _generator_method_definition: ($) =>
+      seq(
+        field('name', $._non_constructor_property_name),
+        optional(field('type_parameters', $.type_parameters)),
+        field('parameters', $.parameters),
+        optional(seq(':', field('return_type', $._type))),
+        field('body', $.block)
+      ),
+
+    _constructor_generator_method_definition: ($) =>
+      seq(
+        field('name', alias('constructor', $.identifier)),
         optional(field('type_parameters', $.type_parameters)),
         field('parameters', $.parameters),
         optional(seq(':', field('return_type', $._type))),
