@@ -76,36 +76,20 @@ module.exports = grammar({
     [$.type_alias_declaration, $._reserved_identifier],
     [$.delete_expression, $._reserved_identifier],
     [$.primary_expression, $.delete_expression],
-    [$._type, $.qualified_name, $.primary_expression],
     [$.generic_type, $.qualified_type],
     [$.shorthand_property_identifier_pattern, $.property_identifier],
-    [$.tuple_type, $.array_pattern, $.array],
-    [$.tuple_type, $.array_pattern],
     [$._pattern, $.primary_expression],
-    [$._type, $.qualified_name, $._pattern, $.primary_expression],
-    [$._type, $.qualified_name, $._pattern],
-    [$._type, $.parameter, $.primary_expression, $.qualified_name],
-    [$._type, $.qualified_name, $.parameter],
     [$.labelled_statement, $._property_name, $.property_identifier],
     [$.rest_pattern, $.primary_expression],
     [$.type_parameter, $.primary_expression],
-    [$.qualified_name, $.primary_expression],
     [$.primary_expression, $.parameter],
     [$.super, $.super_call],
     [$.block, $.object],
     [$.variable_declaration, $._pattern],
-    [$.binary_expression, $.await_expression, $.call_expression],
-    [$.binary_expression, $.unary_expression, $.call_expression],
-    [$.binary_expression, $.borrow_expression, $.call_expression],
-    [$.binary_expression, $.update_expression, $.call_expression],
-    [$.binary_expression, $.yield_expression, $.call_expression],
     [$.qualified_name],
     [$._pattern_key, $.property_identifier],
     [$._property_name, $.property_identifier],
     [$.for_in_statement, $._pattern],
-    [$.binary_expression, $.call_expression],
-    [$.primitive_type, $.null],
-    [$.primitive_type, $.undefined],
     [$.function_type],
     [$._type, $.qualified_name],
     [$.object_pattern, $.object],
@@ -114,11 +98,8 @@ module.exports = grammar({
     [$.variable_declaration_no_semi, $._pattern],
     [$.array_pattern, $.array],
     [$.function_declaration, $.function_expression],
-    [$.function_type_parameters, $.parameters],
-    [$.tuple_type, $.array],
     [$.enum_declaration],
     [$.function_type_parameters, $.parenthesized_type],
-    [$.function_type_parameters, $.parameter],
     [$.if_statement],
     [$.switch_body],
   ],
@@ -979,6 +960,8 @@ module.exports = grammar({
         field('argument', choice($.member_expression, $.index_expression))
       ),
 
+    // parser.c only reads call type arguments when the callee is a name or a
+    // member expression, so `new ns.Box<f64>()` is not a generic call.
     call_expression: ($) =>
       choice(
         prec.dynamic(
@@ -986,7 +969,10 @@ module.exports = grammar({
           prec(
             PREC.call,
             seq(
-              field('function', $.expression),
+              field(
+                'function',
+                choice($._identifier, $.member_expression, $.optional_expression, $.parenthesized_expression)
+              ),
               field('type_arguments', $.type_arguments),
               field('arguments', $.arguments)
             )
@@ -1016,15 +1002,25 @@ module.exports = grammar({
     optional_expression: ($) =>
       prec(PREC.member, seq(field('object', $.expression), '?.', field('rest', choice($._property_name, seq('[', $.expression, ']'), $.arguments)))),
 
+    // parser.c only reads type arguments after a simple name, and only when
+    // the matching '>' is followed by '(' (type_args_ahead). A qualified
+    // constructor takes no type arguments.
     new_expression: ($) =>
       prec.right(
         PREC.member,
-        seq(
-          'new',
-          field('constructor', $.qualified_name),
-          optional(field('type_arguments', $.type_arguments)),
-          repeat(choice(seq('.', field('property', $._property_name)), seq('[', field('index', $.expression), ']'))),
-          optional(field('arguments', $.arguments))
+        choice(
+          seq(
+            'new',
+            field('constructor', alias($._identifier, $.qualified_name)),
+            field('type_arguments', $.type_arguments),
+            field('arguments', $.arguments)
+          ),
+          seq(
+            'new',
+            field('constructor', $.qualified_name),
+            repeat(choice(seq('.', field('property', $._property_name)), seq('[', field('index', $.expression), ']'))),
+            optional(field('arguments', $.arguments))
+          )
         )
       ),
 
