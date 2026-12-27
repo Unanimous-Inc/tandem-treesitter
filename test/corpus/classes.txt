@@ -358,3 +358,141 @@ abstract class D {
           (identifier)
           (parameters)
           (primitive_type))))))
+
+==================
+constructor methods and names
+==================
+
+const constructor = 1;
+const o = { constructor: 1 };
+const x = o.constructor;
+
+class C {
+  constructor() {}
+  static constructor() {}
+  async constructor() {}
+  get constructor() {}
+  set constructor(v: f64) {}
+  static *constructor() {}
+  *static constructor() {}
+  private static *constructor() {}
+  constructor: f64;
+}
+
+abstract class A {
+  abstract static constructor();
+  static abstract constructor();
+  abstract *static constructor();
+  abstract get constructor(): f64;
+}
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (object
+          (pair
+            (identifier)
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (member_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (identifier)))))
+  (class_declaration
+    (identifier)
+    (class_body
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (primitive_type)))
+          (block)))
+      (class_member
+        (member_modifier)
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (member_modifier)
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (member_modifier)
+        (member_modifier)
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (field_definition
+          (identifier)
+          (primitive_type)))))
+  (class_declaration
+    (identifier)
+    (class_body
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)))
+      (class_member
+        (member_modifier)
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (primitive_type))))))
