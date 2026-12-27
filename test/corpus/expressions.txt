@@ -568,9 +568,7 @@ super.foo = 1;
     (expression
       (assignment_expression
         (parenthesized_expression
-          (expression
-            (primary_expression
-              (identifier))))
+          (identifier))
         (expression
           (primary_expression
             (number))))))
@@ -617,9 +615,7 @@ super.foo = 1;
     (expression
       (update_expression
         (parenthesized_expression
-          (expression
-            (primary_expression
-              (identifier)))))))
+          (identifier)))))
   (expression_statement
     (expression
       (assignment_expression
@@ -819,3 +815,149 @@ const t = `a\n\x41\u0041\u{41}\uD83D\uDE00\q${x}`;
             (expression
               (primary_expression
                 (identifier)))))))))
+
+==================
+parenthesized assignment targets
+==================
+
+(a) = 1;
+((a)) = 2;
+(a.b) = 3;
+(a[0]) = 4;
+(a = 5);
+
+---
+
+(source_file
+  (expression_statement
+    (expression
+      (assignment_expression
+        (parenthesized_expression
+          (identifier))
+        (expression
+          (primary_expression
+            (number))))))
+  (expression_statement
+    (expression
+      (assignment_expression
+        (parenthesized_expression
+          (parenthesized_expression
+            (identifier)))
+        (expression
+          (primary_expression
+            (number))))))
+  (expression_statement
+    (expression
+      (assignment_expression
+        (parenthesized_expression
+          (member_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (identifier)))
+        (expression
+          (primary_expression
+            (number))))))
+  (expression_statement
+    (expression
+      (assignment_expression
+        (parenthesized_expression
+          (index_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (expression
+              (primary_expression
+                (number)))))
+        (expression
+          (primary_expression
+            (number))))))
+  (expression_statement
+    (expression
+      (primary_expression
+        (parenthesized_expression
+          (expression
+            (assignment_expression
+              (identifier)
+              (expression
+                (primary_expression
+                  (number))))))))))
+
+==================
+parenthesized update targets
+==================
+
+(a)++;
+((a))++;
+(a.b)++;
+(a[0])++;
+++(a);
+++((a));
+++(a.b);
+++(a[0]);
+
+---
+
+(source_file
+  (expression_statement
+    (expression
+      (update_expression
+        (parenthesized_expression
+          (identifier)))))
+  (expression_statement
+    (expression
+      (update_expression
+        (parenthesized_expression
+          (parenthesized_expression
+            (identifier))))))
+  (expression_statement
+    (expression
+      (update_expression
+        (parenthesized_expression
+          (member_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (identifier))))))
+  (expression_statement
+    (expression
+      (update_expression
+        (parenthesized_expression
+          (index_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (expression
+              (primary_expression
+                (number))))))))
+  (expression_statement
+    (expression
+      (update_expression
+        (parenthesized_expression
+          (identifier)))))
+  (expression_statement
+    (expression
+      (update_expression
+        (parenthesized_expression
+          (parenthesized_expression
+            (identifier))))))
+  (expression_statement
+    (expression
+      (update_expression
+        (parenthesized_expression
+          (member_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (identifier))))))
+  (expression_statement
+    (expression
+      (update_expression
+        (parenthesized_expression
+          (index_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (expression
+              (primary_expression
+                (number)))))))))
