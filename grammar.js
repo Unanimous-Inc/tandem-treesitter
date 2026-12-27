@@ -525,9 +525,21 @@ module.exports = grammar({
     function_type_parameters: ($) =>
       seq('(', commaSep(seq(optional(seq(field('name', $._identifier), ':')), field('type', $._type))), ')'),
 
+    // The compiler's PRIMITIVE_TYPES table (compiler/parser.c). `number` and
+    // `never` are not in it: the numeric types are the integer widths, f64 and
+    // char, and the checker answers Unknown type for anything else.
     primitive_type: ($) =>
       choice(
-        'number',
+        'i8',
+        'u8',
+        'i16',
+        'u16',
+        'i32',
+        'u32',
+        'i64',
+        'u64',
+        'f64',
+        'char',
         'string',
         'boolean',
         'bool',
@@ -536,7 +548,8 @@ module.exports = grammar({
         'null',
         'undefined',
         'unknown',
-        'never'
+        'cstring',
+        'ptr'
       ),
 
     generic_type: ($) =>
