@@ -2935,6 +2935,10 @@
             "named": true
           },
           {
+            "type": "delete_expression",
+            "named": true
+          },
+          {
             "type": "false",
             "named": true
           },
@@ -2952,6 +2956,10 @@
           },
           {
             "type": "index_expression",
+            "named": true
+          },
+          {
+            "type": "kind_expression",
             "named": true
           },
           {
