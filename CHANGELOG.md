@@ -74,3 +74,11 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
   rejected. Concrete methods keep pattern parameters.
 - Add corpus tests for abstract method name parameters, concrete method pattern
   parameters and abstract pattern parameter errors.
+- Restrict accessor names to identifiers and drop type parameters from
+  accessors, matching parser.c's accessor detection that requires a name token
+  followed immediately by `(`: `get default() {}`, `set constructor(v: T) {}`,
+  `get this() {}` and `abstract get default(): f64;` parse while
+  `get class() {}`, `get async() {}`, `get x<T>() {}`,
+  `abstract get class(): f64;` and `abstract get x<T>(): f64;` are rejected.
+- Add corpus tests for contextual accessor names, keyword accessor names,
+  generic accessors and their abstract forms.
