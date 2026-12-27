@@ -36,7 +36,7 @@ test/corpus/
   statements.txt      switch defaults and for-in forms
   modules.txt         import and export forms
   expressions.txt     generic calls, new, super, arrows, this and targets
-  classes.txt         abstract members, modifiers, accessors and keyword names
+  classes.txt         abstract members, modifiers, accessor names and keyword names
   keywords.txt        keyword property names and contextual identifiers
   real-files.txt      shapes taken from real Tandem files
   negative.txt        invalid syntax and removed JavaScript operators
@@ -83,6 +83,7 @@ Every one of these is a place a JavaScript-derived grammar would be subtly wrong
 | assignment and update targets are names, members or indexes; parentheses are unwrapped, so `(a) = 1` and `((a)) = 1` parse while `(1) = 2`, `(a?.b) = 1`, `(1)++` and `(a?.b)++` are rejected | JavaScript has looser assignment targets | `assignment_expression`, `update_expression`, `_parenthesized_target` |
 | `delete` takes a member or index, not `super.foo` or a call result; a call callee is a primary, `new` or function expression | JavaScript `delete` and call syntax are looser | `delete_expression`, `call_expression` |
 | `*get x()` and `*set x()` are rejected; `*get()` is a generator method named `get` | JavaScript has no generator accessors | `class_member`, `_accessor_definition` |
+| accessor names are identifiers and take no type parameters: `get default() {}`, `set constructor(v: T) {}` and `get this() {}` parse while `get class() {}`, `get async() {}`, `get x<T>() {}` and `abstract get x<T>();` are rejected, because parser.c reads `get`/`set` as an accessor only when a name and `(` follow immediately | JavaScript accessors are ordinary methods with any property name | `_accessor_definition`, `_abstract_accessor_definition` |
 | types: `i8 u8 i16 u16 i32 u32 i64 u64 f64 char string boolean bool any void null undefined unknown cstring ptr`, `T[]`, `[A, B]`, `A \| B`, `fn(a: T): R`, `(a: T) => R`, `Box<f64>`, `ns.Type`; function type parameters take a trailing comma | TypeScript's set | `_type`; `number` and `never` are not Tandem types |
 
 ## Using it
@@ -128,7 +129,7 @@ types, contextual names, pattern parameters, destructuring defaults, function
 types, empty enums, enum values and their range and syntax errors, switch
 defaults, for-in forms, import and export forms, generic calls, `new`, `super`,
 arrows, `this` as an identifier, class member shapes, abstract method
-parameters, accessors, constructor methods and names, one constructor per
+parameters, accessor identifier names and no generic accessors, constructor methods and names, one constructor per
 class, keyword property names,
 contextual identifiers, extern `void` returns, assignment/update/delete
 targets, parenthesized targets, comparisons beside generic calls, generic call
