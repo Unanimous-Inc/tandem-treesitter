@@ -556,3 +556,40 @@ interface I {
           (primitive_type)
           (primitive_type))
         (primitive_type)))))
+
+==================
+function type trailing comma
+==================
+
+type F = fn(x: f64,): void;
+type G = (x: f64,) => void;
+
+---
+
+(source_file
+  (type_alias_declaration
+    (identifier)
+    (function_type
+      (function_type_parameters
+        (identifier)
+        (primitive_type))
+      (primitive_type)))
+  (type_alias_declaration
+    (identifier)
+    (function_type
+      (function_type_parameters
+        (identifier)
+        (primitive_type))
+      (primitive_type))))
+
+==================
+empty enum
+==================
+
+enum Empty {}
+
+---
+
+(source_file
+  (enum_declaration
+    (identifier)))

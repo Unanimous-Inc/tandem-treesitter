@@ -82,7 +82,6 @@ module.exports = grammar({
     [$.tuple_type, $.array_pattern, $.array],
     [$.tuple_type, $.array_pattern],
     [$._pattern, $.primary_expression],
-    [$.for_in_statement, $._pattern, $.primary_expression],
     [$._type, $.qualified_name, $._pattern, $.primary_expression],
     [$._type, $.qualified_name, $._pattern],
     [$._type, $.parameter, $.primary_expression, $.qualified_name],
@@ -121,6 +120,7 @@ module.exports = grammar({
     [$.function_type_parameters, $.parenthesized_type],
     [$.function_type_parameters, $.parameter],
     [$.if_statement],
+    [$.switch_body],
   ],
 
   rules: {
@@ -236,21 +236,26 @@ module.exports = grammar({
         )
       ),
 
-    // for (const x of xs), for (k in o), for await (const x of xs).
+    // for (const x of xs), for (const k in o), for await (const x of xs).
+    // parser.c requires let/const and only allows a destructuring pattern
+    // with `of`, not `in`.
     for_in_statement: ($) =>
       seq(
         'for',
         optional('await'),
         '(',
-        optional(choice('let', 'const')),
+        choice('let', 'const'),
         choice(
           seq(
             field('left', $._identifier),
-            optional(seq(':', field('type', $._type)))
+            optional(seq(':', field('type', $._type))),
+            field('operator', choice('of', 'in'))
           ),
-          field('left', $._pattern)
+          seq(
+            field('left', $._pattern),
+            field('operator', 'of')
+          )
         ),
-        field('operator', choice('of', 'in')),
         field('right', $.expression),
         ')',
         field('body', $._statement)
@@ -265,13 +270,14 @@ module.exports = grammar({
         field('body', $.switch_body)
       ),
 
-    switch_body: ($) => seq('{', repeat($.switch_case), '}'),
+    // parser.c allows at most one default clause, anywhere in the switch.
+    switch_body: ($) =>
+      seq('{', repeat($.switch_case), optional($.switch_default), repeat($.switch_case), '}'),
 
     switch_case: ($) =>
-      choice(
-        seq('case', field('value', $.expression), ':', repeat($._statement)),
-        seq('default', ':', repeat($._statement))
-      ),
+      seq('case', field('value', $.expression), ':', repeat($._statement)),
+
+    switch_default: ($) => seq('default', ':', repeat($._statement)),
 
     return_statement: ($) =>
       seq('return', optional(field('value', $.expression)), ';'),
@@ -492,13 +498,13 @@ module.exports = grammar({
         ')'
       ),
 
+    // parser.c accepts an empty enum body as well as a trailing comma.
     enum_declaration: ($) =>
       seq(
         'enum',
         field('name', $._identifier),
         '{',
-        commaSep1($.enum_member),
-        optional(','),
+        optional(seq(commaSep1($.enum_member), optional(','))),
         '}',
         optional(';')
       ),
@@ -549,8 +555,10 @@ module.exports = grammar({
         prec(2, seq(field('parameters', $.function_type_parameters), '=>', field('return_type', $._type)))
       ),
 
+    // parser.c's parse_fn_type and parse_type_params both take a trailing
+    // comma in a function type's parameter list.
     function_type_parameters: ($) =>
-      seq('(', commaSep(seq(optional(seq(field('name', $._identifier), ':')), field('type', $._type))), ')'),
+      seq('(', commaSep(seq(optional(seq(field('name', $._identifier), ':')), field('type', $._type))), optional(','), ')'),
 
     // The compiler's PRIMITIVE_TYPES table (compiler/parser.c). `number` and
     // `never` are not in it: the numeric types are the integer widths, f64 and
@@ -605,10 +613,22 @@ module.exports = grammar({
 
     _binding_pattern: ($) => choice($.object_pattern, $.array_pattern),
 
+    // parser.c requires a rest element to be last, with no comma after it;
+    // a trailing comma is allowed only after an ordinary entry.
     object_pattern: ($) =>
       seq(
         '{',
-        commaSep(
+        repeat(
+          seq(
+            choice(
+              $.pair_pattern,
+              $.object_assignment_pattern,
+              $.shorthand_property_identifier_pattern
+            ),
+            ','
+          )
+        ),
+        optional(
           choice(
             $.pair_pattern,
             $.object_assignment_pattern,
@@ -616,7 +636,6 @@ module.exports = grammar({
             $.rest_pattern
           )
         ),
-        optional(','),
         '}'
       ),
 
@@ -631,12 +650,13 @@ module.exports = grammar({
     rest_pattern: ($) => seq('...', field('value', $._identifier)),
 
     // A comma on its own is an elided slot: `const [, second] = pair`.
+    // parser.c requires a rest element to be last and forbids a default on it.
     array_pattern: ($) =>
-      seq('[', repeat(choice($.pattern_element, ',')), ']'),
+      seq('[', repeat(choice($.pattern_element, ',')), optional($.rest_pattern), ']'),
 
     pattern_element: ($) =>
       seq(
-        choice($._pattern, $.rest_pattern),
+        $._pattern,
         optional(seq('=', field('default', $.expression)))
       ),
 
@@ -1046,16 +1066,23 @@ module.exports = grammar({
 
     parameters: ($) => seq('(', commaSep($.parameter), optional(','), ')'),
 
+    // parser.c rejects `...` on a pattern and `?` on a destructuring
+    // parameter: a rest parameter must be a name, and a pattern takes a
+    // default instead of an optional marker.
     parameter: ($) =>
-      seq(
-        optional('...'),
-        choice(
+      choice(
+        seq(
+          optional('...'),
           field('name', $._identifier),
-          field('pattern', $._binding_pattern)
+          optional('?'),
+          optional(seq(':', field('type', $._type))),
+          optional(seq('=', field('value', $.expression)))
         ),
-        optional('?'),
-        optional(seq(':', field('type', $._type))),
-        optional(seq('=', field('value', $.expression)))
+        seq(
+          field('pattern', $._binding_pattern),
+          optional(seq(':', field('type', $._type))),
+          optional(seq('=', field('value', $.expression)))
+        )
       ),
 
     parenthesized_expression: ($) => seq('(', $.expression, ')'),
@@ -1100,8 +1127,13 @@ module.exports = grammar({
 
     // ---- modules ---------------------------------------------------------
 
+    // A clause import always names its module with `from`; a side-effect
+    // import is just the path string.
     import_statement: ($) =>
-      seq('import', choice($.import_clause, $.string), optional(seq('from', field('source', $.string))), ';'),
+      choice(
+        seq('import', $.import_clause, 'from', field('source', $.string), ';'),
+        seq('import', field('source', $.string), ';')
+      ),
 
     // Three forms only: named, namespace, default. Tandem has no
     // `import a, { b } from` combination.
@@ -1139,6 +1171,17 @@ module.exports = grammar({
     export_specifier: ($) =>
       seq(field('name', $._identifier), optional(seq('as', field('alias', $._identifier)))),
 
+    // parser.c's parse_export accepts N_DECL but not N_DESTRUCTURE: an
+    // exported `let`/`const` must name its binding.
+    _export_variable_declaration: ($) =>
+      seq(
+        field('kind', choice('let', 'const')),
+        field('name', $._identifier),
+        optional(seq(':', field('type', $._type))),
+        optional(seq('=', field('value', $.expression))),
+        ';'
+      ),
+
     _declaration: ($) =>
       choice(
         $.function_declaration,
@@ -1146,7 +1189,7 @@ module.exports = grammar({
         $.interface_declaration,
         $.enum_declaration,
         $.type_alias_declaration,
-        $.variable_declaration
+        alias($._export_variable_declaration, $.variable_declaration)
       ),
 
     import_expression: ($) =>

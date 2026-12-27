@@ -1,0 +1,107 @@
+==================
+import clause forms
+==================
+
+import { a, b as c } from "m";
+import * as ns from "m";
+import d from "m";
+import "side";
+
+---
+
+(source_file
+  (import_statement
+    (import_clause
+      (import_specifier
+        (identifier))
+      (import_specifier
+        (identifier)
+        (identifier)))
+    (string))
+  (import_statement
+    (import_clause
+      (identifier))
+    (string))
+  (import_statement
+    (import_clause
+      (identifier))
+    (string))
+  (import_statement
+    (string)))
+
+==================
+export declaration forms
+==================
+
+export const x = 1;
+export let y: f64;
+export fn f(): void {}
+export class C {}
+export interface I {}
+export enum E { A }
+export type T = string;
+
+---
+
+(source_file
+  (export_statement
+    (variable_declaration
+      (identifier)
+      (expression
+        (primary_expression
+          (number)))))
+  (export_statement
+    (variable_declaration
+      (identifier)
+      (primitive_type)))
+  (export_statement
+    (function_declaration
+      (identifier)
+      (parameters)
+      (primitive_type)
+      (block)))
+  (export_statement
+    (class_declaration
+      (identifier)
+      (class_body)))
+  (export_statement
+    (interface_declaration
+      (identifier)
+      (interface_body)))
+  (export_statement
+    (enum_declaration
+      (identifier)
+      (enum_member
+        (identifier))))
+  (export_statement
+    (type_alias_declaration
+      (identifier)
+      (primitive_type))))
+
+==================
+export specifier forms
+==================
+
+export { a, b as c };
+export { d } from "m";
+export * from "m";
+export * as ns from "m";
+
+---
+
+(source_file
+  (export_statement
+    (export_specifier
+      (identifier))
+    (export_specifier
+      (identifier)
+      (identifier)))
+  (export_statement
+    (export_specifier
+      (identifier))
+    (string))
+  (export_statement
+    (string))
+  (export_statement
+    (identifier)
+    (string)))

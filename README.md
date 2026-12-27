@@ -10,7 +10,7 @@ against the compiler's own front end — `compiler/lexer.c`, `compiler/parser.c`
 below, because a highlighter that guesses is worse than none.
 
 **Docs status:** documents the grammar against Tandem 4.13.0 at `e2f5bd4`,
-checked at `6b0ad81`. The corpus numbers below were measured against that
+checked at `52ac940`. The corpus numbers below were measured against that
 checkout; the primitive type list matches that compiler's `PRIMITIVE_TYPES`
 table.
 
@@ -32,6 +32,8 @@ test/corpus/
   operators.txt       kind and is as operators and as names
   declarations.txt    extern, unsafe, qualified types, contextual names
   patterns.txt        pattern parameters and destructuring defaults
+  statements.txt      switch defaults and for-in forms
+  modules.txt         import and export forms
   real-files.txt      shapes taken from real Tandem files
   negative.txt        invalid syntax and removed JavaScript operators
 ```
@@ -53,10 +55,12 @@ Every one of these is a place a JavaScript-derived grammar would be subtly wrong
 | calls take named arguments: `f(rows: 10)` | `f({ rows: 10 })` | `named_argument` |
 | `<<` and `>>` are two adjacent `<`/`>` tokens folded by the parser; `>>>` is one token | three operators | shifts are spelled as characters, so `A<B<C>>` closes two type argument lists correctly |
 | `expr as Type` binds tighter than any binary or prefix operator, looser than postfix | no such operator | `as_expression` sits between `unary_expression` and `update_expression`; `!x as T` is `!(x as T)` |
-| `for (k in o)` walks `Object.keys(o)` | same syntax, different meaning | `for_in_statement` covers `of` and `in` alike |
+| `for (const k in o)` walks `Object.keys(o)`; `let`/`const` is required and a pattern is only allowed with `of` | bare `for (k in o)` is valid | `for_in_statement` covers `of` and `in` alike |
 | `export default` takes a function, class, interface or expression; `fn () {}` and `class {}` may omit the name | default exports take declarations or expressions | `export_statement`; anonymous default functions and classes alias to `function_declaration` and `class_declaration` |
+| `export const { a } = obj;` is rejected; an exported `let`/`const` must name its binding | destructuring declarations can be exported | `_export_variable_declaration` |
+| a destructuring parameter takes a default, not `?`; a rest parameter must be a name; pattern rest elements are last and take no default | no `?` parameter marker; rest rules are similar | `parameter`, `object_pattern`, `array_pattern` |
 | interface method parameters take `?` before the name, `...` rest and a trailing comma | no interface parameter markers | `interface_parameters` |
-| types: `i8 u8 i16 u16 i32 u32 i64 u64 f64 char string boolean bool any void null undefined unknown cstring ptr`, `T[]`, `[A, B]`, `A \| B`, `fn(a: T): R`, `(a: T) => R`, `Box<f64>`, `ns.Type` | TypeScript's set | `_type`; `number` and `never` are not Tandem types |
+| types: `i8 u8 i16 u16 i32 u32 i64 u64 f64 char string boolean bool any void null undefined unknown cstring ptr`, `T[]`, `[A, B]`, `A \| B`, `fn(a: T): R`, `(a: T) => R`, `Box<f64>`, `ns.Type`; function type parameters take a trailing comma | TypeScript's set | `_type`; `number` and `never` are not Tandem types |
 
 ## Using it
 
@@ -97,8 +101,9 @@ scripts/run-tests.fish
 
 or `tree-sitter test` directly. The tests cover the operator words and their
 name readings, `as` precedence, extern and unsafe, qualified types, primitive
-types, contextual names, pattern parameters, destructuring defaults, real-file
-shapes and the deliberately invalid shapes.
+types, contextual names, pattern parameters, destructuring defaults, function
+types, empty enums, switch defaults, for-in forms, import and export forms,
+real-file shapes and the deliberately invalid shapes.
 
 ## Verifying against the real corpus
 
@@ -113,16 +118,19 @@ harmless. Pass `--cli PATH` if `tree-sitter` is not on `PATH`.
 
 ### Where it stands
 
-**1315 of 1339 files parse with no `ERROR` and no `MISSING` node.** That is
+**1311 of 1339 files parse with no `ERROR` and no `MISSING` node.** That is
 every `.tdm` file in the Tandem checkout at `e2f5bd4` (`benchmarks/`,
 `examples/`, `tests/`, `demos/`, `std/`, `lib/`, `bench/`, `playground/`,
-`tools/`), measured with this grammar. The 24 that do not:
+`tools/`), measured with this grammar. The 28 that do not:
 
-- **19 fixtures that are deliberately invalid Tandem**: 14 under
+- **23 fixtures that are deliberately invalid Tandem**: 14 under
   `tests/negative/` (malformed numbers, unterminated strings, comments,
-  templates and regular expressions) and 5 under `tests/cases/` (`048`, `049`,
-  `051`, `052`, `053`), each carrying a `//! expect:` line. A parse error is the
-  correct answer.
+  templates and regular expressions) and 9 under `tests/cases/` (`048`, `049`,
+  `051`, `052`, `053`, `1798`, `1799`, `1818`, `1819`), each carrying a `//!
+  expect:` line. A parse error is the correct answer. The four new refusals
+  (`1798` rest pattern parameter, `1799` optional pattern parameter, `1818`
+  rest element not last, `1819` rest element with a default) are the compiler's
+  own negative cases, now matched by the grammar.
 - **5 `package.tdm` manifests**, which are `name = "geometry"` lines rather than
   source; `tandem fmt`, `lint` and `check` skip them by name.
 
