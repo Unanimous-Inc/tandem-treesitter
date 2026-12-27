@@ -801,8 +801,16 @@ module.exports = grammar({
         prec.left(
           PREC.shift,
           seq(
+            field('left', choice($.expression, $.primary_expression)),
+            field('operator', seq('<', '<')),
+            field('right', $.expression)
+          )
+        ),
+        prec.left(
+          PREC.shift,
+          seq(
             field('left', $.expression),
-            field('operator', choice(seq('<', '<'), seq('>', '>'), seq('>', '>', '>'))),
+            field('operator', choice(seq('>', '>'), seq('>', '>', '>'))),
             field('right', $.expression)
           )
         )
