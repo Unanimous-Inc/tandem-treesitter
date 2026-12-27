@@ -1,0 +1,297 @@
+==================
+object pattern parameter
+==================
+
+fn dist({ x, y }: Point): f64 {
+  return x + y;
+}
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (object_pattern
+          (shorthand_property_identifier_pattern
+            (identifier))
+          (shorthand_property_identifier_pattern
+            (identifier)))
+        (type_identifier
+          (identifier))))
+    (primitive_type)
+    (block
+      (return_statement
+        (expression
+          (binary_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (expression
+              (primary_expression
+                (identifier)))))))))
+
+==================
+array pattern parameter with an elided slot
+==================
+
+fn sumFirstAndThird([a, , c]: f64[]): f64 {
+  return a + c;
+}
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (array_pattern
+          (pattern_element
+            (identifier))
+          (pattern_element
+            (identifier)))
+        (array_type
+          (primitive_type))))
+    (primitive_type)
+    (block
+      (return_statement
+        (expression
+          (binary_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (expression
+              (primary_expression
+                (identifier)))))))))
+
+==================
+rest pattern parameter
+==================
+
+fn collect(...{ x }: any): f64 {
+  return 1;
+}
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (object_pattern
+          (shorthand_property_identifier_pattern
+            (identifier)))
+        (primitive_type)))
+    (primitive_type)
+    (block
+      (return_statement
+        (expression
+          (primary_expression
+            (number)))))))
+
+==================
+optional pattern parameter
+==================
+
+fn take({ x }?: any): f64 {
+  return x;
+}
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (object_pattern
+          (shorthand_property_identifier_pattern
+            (identifier)))
+        (primitive_type)))
+    (primitive_type)
+    (block
+      (return_statement
+        (expression
+          (primary_expression
+            (identifier)))))))
+
+==================
+array pattern defaults and nesting
+==================
+
+const [c, d = 10] = [1];
+const [x, [y, z = 9]] = [[1], [2]];
+const [...rest = 1] = [1, 2];
+
+---
+
+(source_file
+  (variable_declaration
+    (array_pattern
+      (pattern_element
+        (identifier))
+      (pattern_element
+        (identifier)
+        (expression
+          (primary_expression
+            (number)))))
+    (expression
+      (primary_expression
+        (array
+          (expression
+            (primary_expression
+              (number)))))))
+  (variable_declaration
+    (array_pattern
+      (pattern_element
+        (identifier))
+      (pattern_element
+        (array_pattern
+          (pattern_element
+            (identifier))
+          (pattern_element
+            (identifier)
+            (expression
+              (primary_expression
+                (number)))))))
+    (expression
+      (primary_expression
+        (array
+          (expression
+            (primary_expression
+              (array
+                (expression
+                  (primary_expression
+                    (number))))))
+          (expression
+            (primary_expression
+              (array
+                (expression
+                  (primary_expression
+                    (number))))))))))
+  (variable_declaration
+    (array_pattern
+      (pattern_element
+        (rest_pattern
+          (identifier))
+        (expression
+          (primary_expression
+            (number)))))
+    (expression
+      (primary_expression
+        (array
+          (expression
+            (primary_expression
+              (number)))
+          (expression
+            (primary_expression
+              (number))))))))
+
+==================
+object pattern shorthand and defaults
+==================
+
+const { a, b: bee, missing = 9 } = merged;
+const { server: { host, port = 443 }, tags: [tag0, ...otherTags] } = cfg;
+
+---
+
+(source_file
+  (variable_declaration
+    (object_pattern
+      (shorthand_property_identifier_pattern
+        (identifier))
+      (pair_pattern
+        (identifier)
+        (identifier))
+      (object_assignment_pattern
+        (identifier)
+        (expression
+          (primary_expression
+            (number)))))
+    (expression
+      (primary_expression
+        (identifier))))
+  (variable_declaration
+    (object_pattern
+      (pair_pattern
+        (identifier)
+        (object_pattern
+          (shorthand_property_identifier_pattern
+            (identifier))
+          (object_assignment_pattern
+            (identifier)
+            (expression
+              (primary_expression
+                (number))))))
+      (pair_pattern
+        (identifier)
+        (array_pattern
+          (pattern_element
+            (identifier))
+          (pattern_element
+            (rest_pattern
+              (identifier))))))
+    (expression
+      (primary_expression
+        (identifier)))))
+
+==================
+for-of destructuring
+==================
+
+for (const [n, w] of pairs) {
+  sum += n;
+}
+for (const { id, ok } of recs) {
+  if (ok) ids += id;
+}
+
+---
+
+(source_file
+  (for_in_statement
+    (array_pattern
+      (pattern_element
+        (identifier))
+      (pattern_element
+        (identifier)))
+    (expression
+      (primary_expression
+        (identifier)))
+    (block
+      (expression_statement
+        (expression
+          (assignment_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (expression
+              (primary_expression
+                (identifier))))))))
+  (for_in_statement
+    (object_pattern
+      (shorthand_property_identifier_pattern
+        (identifier))
+      (shorthand_property_identifier_pattern
+        (identifier)))
+    (expression
+      (primary_expression
+        (identifier)))
+    (block
+      (if_statement
+        (expression
+          (primary_expression
+            (identifier)))
+        (expression_statement
+          (expression
+            (assignment_expression
+              (expression
+                (primary_expression
+                  (identifier)))
+              (expression
+                (primary_expression
+                  (identifier))))))))))

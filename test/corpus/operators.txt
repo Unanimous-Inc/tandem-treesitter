@@ -1,0 +1,350 @@
+==================
+kind operator on a name
+==================
+
+const t = kind value;
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (identifier)))))
+
+==================
+kind operator on a member, index and call
+==================
+
+const a = kind terminal.isTTY;
+const b = kind ascii[0];
+const c = kind os.kernelVersion();
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (member_expression
+          (identifier)
+          (identifier)))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (index_expression
+          (identifier)
+          (expression
+            (primary_expression
+              (number)))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (call_expression
+          (member_expression
+            (identifier)
+            (identifier))
+          (arguments))))))
+
+==================
+kind operator on literals and an object
+==================
+
+const a = kind 42;
+const b = kind "text";
+const c = kind { a: 1 };
+const d = kind new Box();
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (string))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (object
+          (pair
+            (identifier)
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (new_expression
+          (qualified_name
+            (identifier))
+          (arguments))))))
+
+==================
+kind as a name: call, index, arithmetic and member
+==================
+
+const a = kind(41);
+const b = kind[1];
+const c = kind - 1;
+const d = kind.length;
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (arguments
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (index_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (expression
+            (primary_expression
+              (number)))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (binary_expression
+        (expression
+          (primary_expression
+            (identifier)))
+        (expression
+          (primary_expression
+            (number))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (member_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (identifier))))))
+
+==================
+kind kind
+==================
+
+const a = kind kind;
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (identifier)))))
+
+==================
+is operator
+==================
+
+const a = value is Box;
+const b = value is ns.Box;
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (is_expression
+        (expression
+          (primary_expression
+            (identifier)))
+        (expression
+          (primary_expression
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (is_expression
+        (expression
+          (primary_expression
+            (identifier)))
+        (expression
+          (primary_expression
+            (member_expression
+              (expression
+                (primary_expression
+                  (identifier)))
+              (identifier))))))))
+
+==================
+is as a name
+==================
+
+const a = Object.is(x, y);
+const is = false;
+const b = is is is;
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (expression
+            (primary_expression
+              (member_expression
+                (expression
+                  (primary_expression
+                    (identifier)))
+                (identifier))))
+          (arguments
+            (expression
+              (primary_expression
+                (identifier)))
+            (expression
+              (primary_expression
+                (identifier))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (false))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (is_expression
+        (expression
+          (primary_expression
+            (identifier)))
+        (expression
+          (primary_expression
+            (identifier)))))))
+
+==================
+kind and is as field and parameter names
+==================
+
+class Flagged {
+  kind: string = "flagged";
+  is: boolean = false;
+}
+
+fn shapes(kind: string, is: boolean): string {
+  return kind + String(is);
+}
+
+---
+
+(source_file
+  (class_declaration
+    (identifier)
+    (class_body
+      (class_member
+        (field_definition
+          (identifier)
+          (primitive_type)
+          (expression
+            (primary_expression
+              (string)))))
+      (class_member
+        (field_definition
+          (identifier)
+          (primitive_type)
+          (expression
+            (primary_expression
+              (false)))))))
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (primitive_type))
+      (parameter
+        (identifier)
+        (primitive_type)))
+    (primitive_type)
+    (block
+      (return_statement
+        (expression
+          (binary_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (expression
+              (primary_expression
+                (call_expression
+                  (expression
+                    (primary_expression
+                      (identifier)))
+                  (arguments
+                    (expression
+                      (primary_expression
+                        (identifier)))))))))))))
+
+==================
+kind and is as object keys and named arguments
+==================
+
+const box = { kind: "prop", is: true };
+f(kind: 1, is: 2);
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (object
+          (pair
+            (identifier)
+            (expression
+              (primary_expression
+                (string))))
+          (pair
+            (identifier)
+            (expression
+              (primary_expression
+                (true))))))))
+  (expression_statement
+    (expression
+      (primary_expression
+        (call_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (arguments
+            (named_argument
+              (property_identifier
+                (identifier))
+              (expression
+                (primary_expression
+                  (number))))
+            (named_argument
+              (property_identifier
+                (identifier))
+              (expression
+                (primary_expression
+                  (number))))))))))
