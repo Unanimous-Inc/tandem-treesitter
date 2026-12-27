@@ -277,3 +277,14 @@ switch (x) {
 ---
 
 (source_file)
+
+==================
+object rest cannot have a default
+:error
+==================
+
+const { ...a = {} } = o;
+
+---
+
+(source_file)
