@@ -1,0 +1,263 @@
+==================
+abstract class and methods
+==================
+
+abstract class C {
+  abstract m(): void;
+  abstract private m2(): void;
+  private abstract m3(): void;
+  abstract async m4(): void;
+  async abstract m5(): void;
+  abstract get x(): f64;
+  abstract set x(v: f64);
+}
+
+---
+
+(source_file
+  (class_declaration
+    (identifier)
+    (class_body
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (primitive_type)))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (primitive_type)))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (primitive_type)))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (primitive_type)))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (primitive_type)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (primitive_type)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (primitive_type))))))))
+
+==================
+class member modifiers and names
+==================
+
+class C {
+  static x: f64;
+  private static y: f64;
+  async m() {}
+  *g() {}
+  get x(): f64 {}
+  set x(v: f64) {}
+  abstract: f64;
+  abstract() {}
+  new: f64;
+  class() {}
+}
+
+---
+
+(source_file
+  (class_declaration
+    (identifier)
+    (class_body
+      (class_member
+        (member_modifier)
+        (field_definition
+          (identifier)
+          (primitive_type)))
+      (class_member
+        (member_modifier)
+        (member_modifier)
+        (field_definition
+          (identifier)
+          (primitive_type)))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (primitive_type)
+          (block)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (primitive_type)))
+          (block)))
+      (class_member
+        (field_definition
+          (identifier)
+          (primitive_type)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (field_definition
+          (identifier)
+          (primitive_type)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (block))))))
+
+==================
+keyword property names
+==================
+
+const a = obj.class;
+const b = obj.if;
+const c = obj.true;
+const d = obj.async;
+const e = obj.as;
+const f2 = obj.abstract;
+class C { new: f64; class() {} }
+interface I { new: f64; class(): void; }
+const o = { class: 1, "a": 2, 3: 4 };
+const { class: c2 } = o;
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (member_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (identifier)))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (member_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (identifier)))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (member_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (identifier)))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (member_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (identifier)))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (member_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (identifier)))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (member_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (identifier)))))
+  (class_declaration
+    (identifier)
+    (class_body
+      (class_member
+        (field_definition
+          (identifier)
+          (primitive_type)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))))
+  (interface_declaration
+    (identifier)
+    (interface_body
+      (interface_member
+        (identifier)
+        (primitive_type))
+      (interface_member
+        (identifier)
+        (interface_parameters)
+        (primitive_type))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (object
+          (pair
+            (identifier)
+            (expression
+              (primary_expression
+                (number))))
+          (pair
+            (string)
+            (expression
+              (primary_expression
+                (number))))
+          (pair
+            (number)
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (object_pattern
+      (pair_pattern
+        (identifier)
+        (identifier)))
+    (expression
+      (primary_expression
+        (identifier)))))

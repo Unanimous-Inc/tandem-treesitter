@@ -76,51 +76,46 @@ module.exports = grammar({
     [$.type_alias_declaration, $._reserved_identifier],
     [$.delete_expression, $._reserved_identifier],
     [$.primary_expression, $.delete_expression],
-    [$._type, $.qualified_name, $.primary_expression],
     [$.generic_type, $.qualified_type],
     [$.shorthand_property_identifier_pattern, $.property_identifier],
-    [$.tuple_type, $.array_pattern, $.array],
-    [$.tuple_type, $.array_pattern],
     [$._pattern, $.primary_expression],
-    [$._type, $.qualified_name, $._pattern, $.primary_expression],
-    [$._type, $.qualified_name, $._pattern],
-    [$._type, $.parameter, $.primary_expression, $.qualified_name],
-    [$._type, $.qualified_name, $.parameter],
     [$.labelled_statement, $._property_name, $.property_identifier],
     [$.rest_pattern, $.primary_expression],
     [$.type_parameter, $.primary_expression],
-    [$.qualified_name, $.primary_expression],
     [$.primary_expression, $.parameter],
-    [$.super, $.super_call],
     [$.block, $.object],
     [$.variable_declaration, $._pattern],
-    [$.binary_expression, $.await_expression, $.call_expression],
-    [$.binary_expression, $.unary_expression, $.call_expression],
-    [$.binary_expression, $.borrow_expression, $.call_expression],
-    [$.binary_expression, $.update_expression, $.call_expression],
-    [$.binary_expression, $.yield_expression, $.call_expression],
     [$.qualified_name],
     [$._pattern_key, $.property_identifier],
     [$._property_name, $.property_identifier],
     [$.for_in_statement, $._pattern],
-    [$.binary_expression, $.call_expression],
-    [$.primitive_type, $.null],
-    [$.primitive_type, $.undefined],
     [$.function_type],
     [$._type, $.qualified_name],
     [$.object_pattern, $.object],
     [$._pattern_key, $._property_name, $.property_identifier],
     [$._pattern_key, $._property_name],
+    [$._pattern_key, $._object_key],
     [$.variable_declaration_no_semi, $._pattern],
     [$.array_pattern, $.array],
     [$.function_declaration, $.function_expression],
-    [$.function_type_parameters, $.parameters],
-    [$.tuple_type, $.array],
     [$.enum_declaration],
     [$.function_type_parameters, $.parenthesized_type],
-    [$.function_type_parameters, $.parameter],
     [$.if_statement],
+    [$.primitive_type, $.null],
+    [$.primitive_type, $.undefined],
     [$.switch_body],
+    [$.member_modifier, $._field_modifier],
+    [$._type, $.qualified_name, $.primary_expression],
+    [$.tuple_type, $.array_pattern, $.array],
+    [$.tuple_type, $.array_pattern],
+    [$._type, $.qualified_name, $._pattern, $.primary_expression],
+    [$._type, $.qualified_name, $._pattern],
+    [$._type, $.parameter, $.primary_expression, $.qualified_name],
+    [$._type, $.qualified_name, $.parameter],
+    [$.qualified_name, $.primary_expression],
+    [$.function_type_parameters, $.parameters],
+    [$.tuple_type, $.array],
+    [$.function_type_parameters, $.parameter],
   ],
 
   rules: {
@@ -420,14 +415,26 @@ module.exports = grammar({
     // parses too.
     class_body: ($) => seq('{', repeat($.class_member), '}'),
 
+    // parser.c ties the member shape to its modifiers: an abstract method has
+    // no body, an ordinary method has a block, and a field cannot be abstract,
+    // async or a generator.
     class_member: ($) =>
-      seq(
-        repeat($.member_modifier),
-        choice($.method_definition, $.field_definition)
+      choice(
+        seq(repeat($.member_modifier), $.method_definition),
+        seq(repeat(alias($._field_modifier, $.member_modifier)), $.field_definition),
+        seq(
+          repeat($.member_modifier),
+          'abstract',
+          repeat(choice($.member_modifier, 'abstract')),
+          alias($._abstract_method_definition, $.method_definition)
+        )
       ),
 
     member_modifier: ($) =>
-      choice('static', 'abstract', 'async', 'private', 'public', 'protected', '*'),
+      choice('static', 'async', 'private', 'public', 'protected', '*'),
+
+    _field_modifier: ($) =>
+      choice('static', 'private', 'public', 'protected'),
 
     method_definition: ($) =>
       seq(
@@ -439,7 +446,17 @@ module.exports = grammar({
         optional(field('type_parameters', $.type_parameters)),
         field('parameters', $.parameters),
         optional(seq(':', field('return_type', $._type))),
-        choice(field('body', $.block), ';')
+        field('body', $.block)
+      ),
+
+    _abstract_method_definition: ($) =>
+      seq(
+        optional(choice('get', 'set')),
+        field('name', $._property_name),
+        optional(field('type_parameters', $.type_parameters)),
+        field('parameters', $.parameters),
+        optional(seq(':', field('return_type', $._type))),
+        ';'
       ),
 
     field_definition: ($) =>
@@ -701,8 +718,6 @@ module.exports = grammar({
         $.optional_expression,
         $.parenthesized_expression,
         $._identifier,
-        $.this,
-        $.super,
         $.super_call,
         $.number,
         $.string,
@@ -758,11 +773,18 @@ module.exports = grammar({
         [['^'], PREC.bitwise_xor],
         [['&'], PREC.bitwise_and],
         [['==', '!=', '===', '!=='], PREC.equality],
-        [['<', '>', '<=', '>='], PREC.relational],
+        [['>', '<=', '>='], PREC.relational],
         [['+', '-'], PREC.additive],
         [['*', '/', '%'], PREC.multiplicative],
       ];
       return choice(
+        // `<` also starts type arguments, so a primary left operand lets the
+        // parser shift it without first reducing to expression; dynamic
+        // precedence still prefers a generic call when both parses succeed.
+        prec.left(
+          PREC.relational,
+          seq(field('left', choice($.expression, $.primary_expression)), field('operator', '<'), field('right', $.expression))
+        ),
         ...levels.map(([ops, p]) =>
           choice(
             ...ops.map((op) =>
@@ -779,8 +801,16 @@ module.exports = grammar({
         prec.left(
           PREC.shift,
           seq(
+            field('left', choice($.expression, $.primary_expression)),
+            field('operator', seq('<', '<')),
+            field('right', $.expression)
+          )
+        ),
+        prec.left(
+          PREC.shift,
+          seq(
             field('left', $.expression),
-            field('operator', choice(seq('<', '<'), seq('>', '>'), seq('>', '>', '>'))),
+            field('operator', choice(seq('>', '>'), seq('>', '>', '>'))),
             field('right', $.expression)
           )
         )
@@ -874,8 +904,6 @@ module.exports = grammar({
         $.false,
         $.null,
         $.undefined,
-        $.this,
-        $.super,
         $.super_call,
         $.new_expression,
         $.function_expression,
@@ -928,7 +956,7 @@ module.exports = grammar({
     _kind_member: ($) =>
       prec(
         PREC.kind_member,
-        seq(field('object', $._kind_operand), '.', field('property', $._property_name))
+        seq(field('object', choice($._kind_operand, $.super)), '.', field('property', $._property_name))
       ),
 
     _kind_index: ($) =>
@@ -979,6 +1007,11 @@ module.exports = grammar({
         field('argument', choice($.member_expression, $.index_expression))
       ),
 
+    // parser.c only reads call type arguments when the callee is a name or a
+    // member expression, so `new ns.Box<f64>()` is not a generic call. The
+    // callee is primary_expression rather than a narrower choice because the
+    // parser must reduce a name to expression before `<` can be read as a
+    // comparison; a narrower rule makes `a < b` shift `<` as type arguments.
     call_expression: ($) =>
       choice(
         prec.dynamic(
@@ -986,7 +1019,7 @@ module.exports = grammar({
           prec(
             PREC.call,
             seq(
-              field('function', $.expression),
+              field('function', $.primary_expression),
               field('type_arguments', $.type_arguments),
               field('arguments', $.arguments)
             )
@@ -1006,8 +1039,10 @@ module.exports = grammar({
 
     spread_element: ($) => seq('...', $.expression),
 
+    // parser.c only allows `super` as the object of a member access or as a
+    // call: `super` alone and `super?.x` are errors.
     member_expression: ($) =>
-      prec(PREC.member, seq(field('object', $.expression), '.', field('property', $._property_name))),
+      prec(PREC.member, seq(field('object', choice($.expression, $.super)), '.', field('property', $._property_name))),
 
     index_expression: ($) =>
       prec(PREC.member, seq(field('object', $.expression), '[', field('index', $.expression), ']')),
@@ -1016,15 +1051,25 @@ module.exports = grammar({
     optional_expression: ($) =>
       prec(PREC.member, seq(field('object', $.expression), '?.', field('rest', choice($._property_name, seq('[', $.expression, ']'), $.arguments)))),
 
+    // parser.c only reads type arguments after a simple name, and only when
+    // the matching '>' is followed by '(' (type_args_ahead). A qualified
+    // constructor takes no type arguments.
     new_expression: ($) =>
       prec.right(
         PREC.member,
-        seq(
-          'new',
-          field('constructor', $.qualified_name),
-          optional(field('type_arguments', $.type_arguments)),
-          repeat(choice(seq('.', field('property', $._property_name)), seq('[', field('index', $.expression), ']'))),
-          optional(field('arguments', $.arguments))
+        choice(
+          seq(
+            'new',
+            field('constructor', alias($._identifier, $.qualified_name)),
+            field('type_arguments', $.type_arguments),
+            field('arguments', $.arguments)
+          ),
+          seq(
+            'new',
+            field('constructor', $.qualified_name),
+            repeat(choice(seq('.', field('property', $._property_name)), seq('[', field('index', $.expression), ']'))),
+            optional(field('arguments', $.arguments))
+          )
         )
       ),
 
@@ -1041,26 +1086,40 @@ module.exports = grammar({
         field('body', $.block)
       ),
 
-    // (params) => body, name => body, async (params) => body, <T>(params) => body
+    // (params) => body, name => body, async (params) => body, <T>(params) => body.
+    // parser.c does not accept type parameters on an async arrow.
     arrow_function: ($) =>
       prec.right(
         2,
-        seq(
-          optional('async'),
-          choice(
+        choice(
+          seq(
             // The single-name form takes no return annotation: the parser only
             // reads one after a parenthesised parameter list, and allowing it
             // here is what let `a ? b : 3` be read as a ternary whose middle
             // was an arrow parameter's type.
             field('parameter', alias($._identifier, $.arrow_parameter)),
-            seq(
-              optional(field('type_parameters', $.type_parameters)),
-              field('parameters', $.parameters),
-              optional(seq(':', field('return_type', $._type)))
-            )
+            '=>',
+            field('body', choice($.block, $.expression))
           ),
-          '=>',
-          field('body', choice($.block, $.expression))
+          seq(
+            'async',
+            choice(
+              field('parameter', alias($._identifier, $.arrow_parameter)),
+              seq(
+                field('parameters', $.parameters),
+                optional(seq(':', field('return_type', $._type)))
+              )
+            ),
+            '=>',
+            field('body', choice($.block, $.expression))
+          ),
+          seq(
+            optional(field('type_parameters', $.type_parameters)),
+            field('parameters', $.parameters),
+            optional(seq(':', field('return_type', $._type))),
+            '=>',
+            field('body', choice($.block, $.expression))
+          )
         )
       ),
 
@@ -1097,7 +1156,7 @@ module.exports = grammar({
         '}'
       ),
 
-    pair: ($) => seq(field('key', $._property_name), ':', field('value', $.expression)),
+    pair: ($) => seq(field('key', $._object_key), ':', field('value', $.expression)),
 
     shorthand_property_identifier: ($) => $.property_identifier,
 
@@ -1105,8 +1164,13 @@ module.exports = grammar({
 
     // `async` is a real keyword, but parser.c's expect_prop_name accepts it
     // as a member name: `class C { async: f64; }` and `class C { async() {} }`.
+    // It takes only a name or keyword there, not a string or number: those are
+    // object-literal and pattern keys, not member names.
     _property_name: ($) =>
-      choice($.property_identifier, $._identifier, alias('async', $.identifier), $.string, $.number),
+      choice($.property_identifier, $._identifier, alias('async', $.identifier)),
+
+    _object_key: ($) =>
+      choice($._property_name, $.string, $.number),
 
     template_string: ($) =>
       seq(
@@ -1276,8 +1340,6 @@ module.exports = grammar({
     // decides. Inside an expression `/*` is never a regex, but at the start of a
     // statement the lexer cannot know that yet, so the precedence is explicit.
     block_comment: ($) => token(prec(2, seq('/*', /[^*]*\*+([^/*][^*]*\*+)*/, '/'))),
-
-    this: ($) => 'this',
 
     super: ($) => 'super',
 

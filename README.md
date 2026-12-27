@@ -10,7 +10,7 @@ against the compiler's own front end — `compiler/lexer.c`, `compiler/parser.c`
 below, because a highlighter that guesses is worse than none.
 
 **Docs status:** documents the grammar against Tandem 4.13.0 at `e2f5bd4`,
-checked at `52ac940`. The corpus numbers below were measured against that
+checked at `49693d8`. The corpus numbers below were measured against that
 checkout; the primitive type list matches that compiler's `PRIMITIVE_TYPES`
 table.
 
@@ -34,6 +34,8 @@ test/corpus/
   patterns.txt        pattern parameters and destructuring defaults
   statements.txt      switch defaults and for-in forms
   modules.txt         import and export forms
+  expressions.txt     generic calls, new, super, arrows and this
+  classes.txt         abstract members, modifiers and keyword names
   real-files.txt      shapes taken from real Tandem files
   negative.txt        invalid syntax and removed JavaScript operators
 ```
@@ -60,6 +62,13 @@ Every one of these is a place a JavaScript-derived grammar would be subtly wrong
 | `export const { a } = obj;` is rejected; an exported `let`/`const` must name its binding | destructuring declarations can be exported | `_export_variable_declaration` |
 | a destructuring parameter takes a default, not `?`; a rest parameter must be a name; pattern rest elements are last and take no default | no `?` parameter marker; rest rules are similar | `parameter`, `object_pattern`, `array_pattern` |
 | interface method parameters take `?` before the name, `...` rest and a trailing comma | no interface parameter markers | `interface_parameters` |
+| `this` is not a keyword: it parses as an identifier and the analyzer refuses it | `this` is a keyword | `identifier`; there is no `this` node |
+| class member shape follows its modifiers: abstract methods have no body, ordinary methods have a block, and fields cannot be abstract, async or generators | JavaScript class fields and methods are looser | `class_member`, `method_definition`, `field_definition` |
+| member, class and interface names are names or keywords, never string or number literals; object and pattern keys may be literals | JavaScript allows computed and literal member names | `_property_name`, `_object_key`, `_pattern_key` |
+| `new Box<f64>()` takes type arguments only on a simple name; `new ns.Box<f64>()` and `new Box.bar<f64>()` are rejected | JavaScript has no generic `new` | `new_expression` |
+| generic call type arguments follow a primary expression, and `a < b` stays a comparison | JavaScript has no generic calls | `call_expression`, `binary_expression` |
+| `super` is only a member object or a call: `super.foo` and `super()` parse, `super` alone, `super?.x` and `super[0]` do not | `super` is a keyword expression | `member_expression`, `super_call` |
+| an async arrow takes no type parameters; `<T>(x: T): T => x` is the generic arrow | JavaScript has no generic arrows | `arrow_function` |
 | types: `i8 u8 i16 u16 i32 u32 i64 u64 f64 char string boolean bool any void null undefined unknown cstring ptr`, `T[]`, `[A, B]`, `A \| B`, `fn(a: T): R`, `(a: T) => R`, `Box<f64>`, `ns.Type`; function type parameters take a trailing comma | TypeScript's set | `_type`; `number` and `never` are not Tandem types |
 
 ## Using it
@@ -103,7 +112,9 @@ or `tree-sitter test` directly. The tests cover the operator words and their
 name readings, `as` precedence, extern and unsafe, qualified types, primitive
 types, contextual names, pattern parameters, destructuring defaults, function
 types, empty enums, switch defaults, for-in forms, import and export forms,
-real-file shapes and the deliberately invalid shapes.
+generic calls, `new`, `super`, arrows, `this` as an identifier, class member
+shapes and keyword property names, comparisons beside generic calls, real-file
+shapes and the deliberately invalid shapes.
 
 ## Verifying against the real corpus
 
@@ -118,19 +129,20 @@ harmless. Pass `--cli PATH` if `tree-sitter` is not on `PATH`.
 
 ### Where it stands
 
-**1311 of 1339 files parse with no `ERROR` and no `MISSING` node.** That is
+**1310 of 1339 files parse with no `ERROR` and no `MISSING` node.** That is
 every `.tdm` file in the Tandem checkout at `e2f5bd4` (`benchmarks/`,
 `examples/`, `tests/`, `demos/`, `std/`, `lib/`, `bench/`, `playground/`,
-`tools/`), measured with this grammar. The 28 that do not:
+`tools/`), measured with this grammar. The 29 that do not:
 
-- **23 fixtures that are deliberately invalid Tandem**: 14 under
-  `tests/negative/` (malformed numbers, unterminated strings, comments,
-  templates and regular expressions) and 9 under `tests/cases/` (`048`, `049`,
-  `051`, `052`, `053`, `1798`, `1799`, `1818`, `1819`), each carrying a `//!
-  expect:` line. A parse error is the correct answer. The four new refusals
-  (`1798` rest pattern parameter, `1799` optional pattern parameter, `1818`
-  rest element not last, `1819` rest element with a default) are the compiler's
-  own negative cases, now matched by the grammar.
+- **24 fixtures that are deliberately invalid Tandem**: 15 under
+  `tests/negative/` (malformed numbers and property names, unterminated
+  strings, comments, templates and regular expressions) and 9 under
+  `tests/cases/` (`048`, `049`, `051`, `052`, `053`, `1798`, `1799`, `1818`,
+  `1819`), each carrying a `//! expect:` line. A parse error is the correct
+  answer. The four compiler negative cases (`1798` rest pattern parameter,
+  `1799` optional pattern parameter, `1818` rest element not last, `1819` rest
+  element with a default) and `976` (a number after `.` is not a property
+  name) are now matched by the grammar.
 - **5 `package.tdm` manifests**, which are `name = "geometry"` lines rather than
   source; `tandem fmt`, `lint` and `check` skip them by name.
 

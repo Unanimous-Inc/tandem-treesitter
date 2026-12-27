@@ -342,19 +342,11 @@
             "named": true
           },
           {
-            "type": "super",
-            "named": true
-          },
-          {
             "type": "super_call",
             "named": true
           },
           {
             "type": "template_string",
-            "named": true
-          },
-          {
-            "type": "this",
             "named": true
           },
           {
@@ -483,6 +475,10 @@
         "types": [
           {
             "type": "expression",
+            "named": true
+          },
+          {
+            "type": "primary_expression",
             "named": true
           }
         ]
@@ -792,6 +788,10 @@
             "named": true
           },
           {
+            "type": "primary_expression",
+            "named": true
+          },
+          {
             "type": "regex",
             "named": true
           },
@@ -800,19 +800,11 @@
             "named": true
           },
           {
-            "type": "super",
-            "named": true
-          },
-          {
             "type": "super_call",
             "named": true
           },
           {
             "type": "template_string",
-            "named": true
-          },
-          {
-            "type": "this",
             "named": true
           },
           {
@@ -1472,15 +1464,7 @@
             "named": true
           },
           {
-            "type": "number",
-            "named": true
-          },
-          {
             "type": "property_identifier",
-            "named": true
-          },
-          {
-            "type": "string",
             "named": true
           }
         ]
@@ -2623,19 +2607,11 @@
             "named": true
           },
           {
-            "type": "super",
-            "named": true
-          },
-          {
             "type": "super_call",
             "named": true
           },
           {
             "type": "template_string",
-            "named": true
-          },
-          {
-            "type": "this",
             "named": true
           },
           {
@@ -2722,15 +2698,7 @@
             "named": true
           },
           {
-            "type": "number",
-            "named": true
-          },
-          {
             "type": "property_identifier",
-            "named": true
-          },
-          {
-            "type": "string",
             "named": true
           }
         ]
@@ -3002,19 +2970,11 @@
             "named": true
           },
           {
-            "type": "super",
-            "named": true
-          },
-          {
             "type": "super_call",
             "named": true
           },
           {
             "type": "template_string",
-            "named": true
-          },
-          {
-            "type": "this",
             "named": true
           },
           {
@@ -3208,10 +3168,6 @@
             "named": true
           },
           {
-            "type": "this",
-            "named": true
-          },
-          {
             "type": "true",
             "named": true
           },
@@ -3238,15 +3194,7 @@
             "named": true
           },
           {
-            "type": "number",
-            "named": true
-          },
-          {
             "type": "property_identifier",
-            "named": true
-          },
-          {
-            "type": "string",
             "named": true
           }
         ]
@@ -3281,15 +3229,7 @@
             "named": true
           },
           {
-            "type": "number",
-            "named": true
-          },
-          {
             "type": "property_identifier",
-            "named": true
-          },
-          {
-            "type": "string",
             "named": true
           }
         ]
@@ -3427,15 +3367,7 @@
             "named": true
           },
           {
-            "type": "number",
-            "named": true
-          },
-          {
             "type": "property_identifier",
-            "named": true
-          },
-          {
-            "type": "string",
             "named": true
           }
         ]
@@ -3610,19 +3542,11 @@
             "named": true
           },
           {
-            "type": "super",
-            "named": true
-          },
-          {
             "type": "super_call",
             "named": true
           },
           {
             "type": "template_string",
-            "named": true
-          },
-          {
-            "type": "this",
             "named": true
           },
           {
@@ -3668,15 +3592,7 @@
             "named": true
           },
           {
-            "type": "number",
-            "named": true
-          },
-          {
             "type": "property_identifier",
-            "named": true
-          },
-          {
-            "type": "string",
             "named": true
           }
         ]
@@ -4035,19 +3951,11 @@
           "named": true
         },
         {
-          "type": "super",
-          "named": true
-        },
-        {
           "type": "super_call",
           "named": true
         },
         {
           "type": "template_string",
-          "named": true
-        },
-        {
-          "type": "this",
           "named": true
         },
         {
@@ -5161,19 +5069,11 @@
             "named": true
           },
           {
-            "type": "super",
-            "named": true
-          },
-          {
             "type": "super_call",
             "named": true
           },
           {
             "type": "template_string",
-            "named": true
-          },
-          {
-            "type": "this",
             "named": true
           },
           {
@@ -5977,10 +5877,6 @@
   {
     "type": "switch",
     "named": false
-  },
-  {
-    "type": "this",
-    "named": true
   },
   {
     "type": "throw",
