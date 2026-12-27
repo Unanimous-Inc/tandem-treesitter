@@ -1770,3 +1770,219 @@ enum E { A = 1e999999 }
 
 (source_file)
 
+
+==================
+enum value with invalid separator
+:error
+==================
+
+enum E { A = 1__0 }
+
+---
+
+(source_file)
+
+
+==================
+enum value with trailing separator
+:error
+==================
+
+enum E { A = 1_ }
+
+---
+
+(source_file)
+
+
+==================
+enum value with leading hex separator
+:error
+==================
+
+enum E { A = 0x_1 }
+
+---
+
+(source_file)
+
+
+==================
+enum value with trailing hex separator
+:error
+==================
+
+enum E { A = 0x1_ }
+
+---
+
+(source_file)
+
+
+==================
+enum value with separator before fraction
+:error
+==================
+
+enum E { A = 1_.0 }
+
+---
+
+(source_file)
+
+
+==================
+enum value with separator after dot
+:error
+==================
+
+enum E { A = 1._0 }
+
+---
+
+(source_file)
+
+
+==================
+enum value with plus sign
+:error
+==================
+
+enum E { A = +1 }
+
+---
+
+(source_file)
+
+
+==================
+enum value with double minus
+:error
+==================
+
+enum E { A = --1 }
+
+---
+
+(source_file)
+
+
+==================
+enum value with bare exponent
+:error
+==================
+
+enum E { A = 1e }
+
+---
+
+(source_file)
+
+
+==================
+enum value with incomplete exponent
+:error
+==================
+
+enum E { A = 1e+ }
+
+---
+
+(source_file)
+
+
+==================
+enum value with invalid binary digit
+:error
+==================
+
+enum E { A = 0b2 }
+
+---
+
+(source_file)
+
+
+==================
+enum value with invalid octal digit
+:error
+==================
+
+enum E { A = 0o8 }
+
+---
+
+(source_file)
+
+
+==================
+enum value with trailing dot
+:error
+==================
+
+enum E { A = 1. }
+
+---
+
+(source_file)
+
+
+==================
+enum value with leading underscore
+:error
+==================
+
+enum E { A = _1 }
+
+---
+
+(source_file)
+
+
+==================
+enum value missing
+:error
+==================
+
+enum E { A = }
+
+---
+
+(source_file)
+
+
+==================
+enum value is a string
+:error
+==================
+
+enum E { A = "1" }
+
+---
+
+(source_file)
+
+
+==================
+enum value is an identifier
+:error
+==================
+
+enum E { A = one }
+
+---
+
+(source_file)
+
+
+==================
+enum value is an expression
+:error
+==================
+
+enum E { A = 1 + 2 }
+
+---
+
+(source_file)
+
