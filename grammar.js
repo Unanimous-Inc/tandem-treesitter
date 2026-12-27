@@ -492,13 +492,13 @@ module.exports = grammar({
         ')'
       ),
 
+    // parser.c accepts an empty enum body as well as a trailing comma.
     enum_declaration: ($) =>
       seq(
         'enum',
         field('name', $._identifier),
         '{',
-        commaSep1($.enum_member),
-        optional(','),
+        optional(seq(commaSep1($.enum_member), optional(','))),
         '}',
         optional(';')
       ),
