@@ -19,3 +19,8 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
   and `(a?.b)++` are rejected.
 - Add corpus tests for parenthesized assignment and update targets and their
   invalid forms.
+- Restrict generic call callees to names, members, optional members and
+  parenthesized names/members, matching parser.c's name/member check: literals,
+  calls and optional calls/indexes before `<T>(...)` now stay comparisons.
+- Add corpus tests for generic call callee shapes and restrictions; the
+  highlight query captures the new direct callee shapes.
