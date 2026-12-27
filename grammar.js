@@ -68,6 +68,12 @@ module.exports = grammar({
   word: ($) => $.identifier,
 
   conflicts: ($) => [
+    [$.interface_declaration, $._reserved_identifier],
+    [$.enum_declaration, $._reserved_identifier],
+    [$.type_alias_declaration, $._reserved_identifier],
+    [$.class_declaration, $._reserved_identifier],
+    [$.delete_expression, $._reserved_identifier],
+    [$.primary_expression, $.delete_expression],
     [$.method_definition],
     [$.member_modifier, $._property_name],
     [$.class_member],
@@ -290,6 +296,9 @@ module.exports = grammar({
         optional(seq('finally', field('finalizer', $.block)))
       ),
 
+    // `defer` is the one contextual word the compiler treats as a statement
+    // keyword unconditionally: at statement start it always begins a defer,
+    // while inside an expression it is still an ordinary name.
     defer_statement: ($) =>
       seq('defer', choice(field('body', $.block), seq(field('body', $.expression), ';'))),
 
@@ -797,8 +806,13 @@ module.exports = grammar({
     borrow_expression: ($) =>
       prec(PREC.unary, seq('&', optional('mut'), field('argument', $.expression))),
 
+    // `delete` is the operator only when a name or `this` follows it; `delete(x)`
+    // is a call to a function named delete.
     delete_expression: ($) =>
-      prec(PREC.unary, seq('delete', field('argument', $.expression))),
+      seq(
+        'delete',
+        field('argument', choice($.member_expression, $.index_expression, $._identifier, $.this))
+      ),
 
     call_expression: ($) =>
       choice(
@@ -983,7 +997,30 @@ module.exports = grammar({
     // Words the compiler's lexer calls names but the grammar uses as
     // operators or markers. They are accepted as identifiers wherever a name
     // is expected, through `_identifier`.
-    _reserved_identifier: ($) => choice('kind', 'is'),
+    _reserved_identifier: ($) =>
+      choice(
+        'abstract',
+        'interface',
+        'enum',
+        'type',
+        'delete',
+        'mut',
+        'as',
+        'from',
+        'static',
+        'get',
+        'set',
+        'private',
+        'public',
+        'protected',
+        'extends',
+        'implements',
+        'kind',
+        'is',
+        'extern',
+        'load',
+        'unsafe'
+      ),
 
     _identifier: ($) =>
       choice($.identifier, alias($._reserved_identifier, $.identifier)),
