@@ -186,6 +186,9 @@
 (parameter
   name: (identifier) @variable.parameter)
 
+(interface_parameters
+  name: (identifier) @variable.parameter)
+
 (object_assignment_pattern
   key: (identifier) @property)
 
