@@ -370,7 +370,7 @@ const x = o.constructor;
 class C {
   constructor() {}
   static constructor() {}
-  async constructor() {}
+  static async constructor() {}
   get constructor() {}
   set constructor(v: f64) {}
   static *constructor() {}
@@ -428,6 +428,7 @@ abstract class A {
           (parameters)
           (block)))
       (class_member
+        (member_modifier)
         (member_modifier)
         (method_definition
           (identifier)
