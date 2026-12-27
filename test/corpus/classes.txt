@@ -261,3 +261,100 @@ const { class: c2 } = o;
     (expression
       (primary_expression
         (identifier)))))
+
+==================
+accessor and generator methods
+==================
+
+class C {
+  *get() {}
+  get x(): f64 {}
+  get() {}
+  async get x(): f64 {}
+  static get x(): f64 {}
+  set x(v: f64) {}
+  set() {}
+  *set() {}
+}
+
+abstract class D {
+  abstract get x(): f64;
+  abstract get(): f64;
+  abstract *get(): f64;
+}
+
+---
+
+(source_file
+  (class_declaration
+    (identifier)
+    (class_body
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (primitive_type)
+          (block)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (primitive_type)
+          (block)))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (primitive_type)
+          (block)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (primitive_type)))
+          (block)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))))
+  (class_declaration
+    (identifier)
+    (class_body
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (primitive_type)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (primitive_type)))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (primitive_type))))))
