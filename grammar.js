@@ -397,9 +397,11 @@ module.exports = grammar({
     continue_statement: ($) =>
       seq('continue', optional(field('label', $._identifier)), ';'),
 
+    // parser.c checks for a label before it checks for `defer`, so `defer:` is
+    // a loop label while a bare `defer;` is still a defer statement error.
     labelled_statement: ($) =>
       seq(
-        field('label', $._identifier),
+        field('label', choice($._identifier, alias('defer', $.identifier))),
         ':',
         field('body', choice($.for_statement, $.for_in_statement, $.while_statement, $.do_statement))
       ),
