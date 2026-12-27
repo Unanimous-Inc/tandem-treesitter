@@ -72,7 +72,7 @@ Every one of these is a place a JavaScript-derived grammar would be subtly wrong
 | a class has at most one constructor: `class C { constructor() {} constructor() {} }` is rejected, while static constructors, accessors and fields named `constructor` do not count | JavaScript classes also have one constructor, but the grammar cannot count declarations | `class_body`, `_constructor_class_member`, `_non_constructor_class_member` |
 | member, class and interface names are names or keywords, never string or number literals; object and pattern keys may be literals | JavaScript allows computed and literal member names | `_property_name`, `_object_key`, `_pattern_key` |
 | `new Box<f64>()` takes type arguments only on a simple name; `new ns.Box<f64>()` and `new Box.bar<f64>()` are rejected | JavaScript has no generic `new` | `new_expression` |
-| generic call type arguments follow a name, member, optional member or parenthesized name/member; literals, calls and optional calls/indexes stay comparisons | JavaScript has no generic calls | `call_expression`, `_generic_callee`, `binary_expression` |
+| generic call type arguments follow a name, member, optional member or parenthesized name/member; a parenthesized member is a callee only when its own postfix chain has no optional step, so `(a?.b).c<T>(...)`, `((a?.b).c)<T>(...)`, `(a.b.c)<T>(...)`, `(a[0].b)<T>(...)` and `(f().x)<T>(...)` parse while `(a?.b.c)<T>(...)`, `(a?.b().c)<T>(...)`, `(a?.b[0].c)<T>(...)`, `(a.b?.c)<T>(...)` and `(a?.b.c.d)<T>(...)` stay comparisons; literals, calls and optional calls/indexes also stay comparisons | JavaScript has no generic calls | `call_expression`, `_generic_callee`, `_parenthesized_generic_callee`, `_plain_member_expression`, `binary_expression` |
 | `super` is only a member object or a call: `super.foo` and `super()` parse, `super` alone, `super?.x` and `super[0]` do not | `super` is a keyword expression | `member_expression`, `super_call` |
 | an async arrow takes no type parameters; `<T>(x: T): T => x` is the generic arrow | JavaScript has no generic arrows | `arrow_function` |
 | keywords are tokens, not names; contextual words remain identifiers, and property/pattern keys take keywords back | JavaScript keywords are reserved everywhere | `reserved`, `_keyword_name`, `_property_name`, `_pattern_key` |
@@ -127,8 +127,9 @@ generic calls, `new`, `super`, arrows, `this` as an identifier, class member
 shapes, accessors, constructor methods and names, one constructor per class,
 keyword property names, contextual identifiers, extern `void` returns,
 assignment/update/delete targets, parenthesized targets, comparisons beside
-generic calls, generic call callees, numeric separators, string and template
-escapes, real-file shapes and the deliberately invalid shapes.
+generic calls, generic call callees, parenthesized generic callees and their
+optional-chain comparisons, numeric separators, string and template escapes,
+real-file shapes and the deliberately invalid shapes.
 
 ## Verifying against the real corpus
 
