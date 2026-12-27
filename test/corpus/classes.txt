@@ -589,3 +589,65 @@ abstract class A {
           (identifier)
           (parameters)
           (block))))))
+
+==================
+abstract method name parameters
+==================
+
+abstract class A {
+  abstract m(x: any, y?: any, ...z: any, w: any = 1): any;
+  abstract m2(x: any,): any;
+  abstract set x(v: any);
+  abstract static constructor(x: any);
+}
+
+---
+
+(source_file
+  (class_declaration
+    (identifier)
+    (class_body
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (primitive_type))
+            (parameter
+              (identifier)
+              (primitive_type))
+            (parameter
+              (identifier)
+              (primitive_type))
+            (parameter
+              (identifier)
+              (primitive_type)
+              (expression
+                (primary_expression
+                  (number)))))
+          (primitive_type)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (primitive_type)))
+          (primitive_type)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (primitive_type)))))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (primitive_type))))))))
+
