@@ -752,11 +752,13 @@ module.exports = grammar({
         $.import_expression
       ),
 
+    // parser.c's check_target accepts only a name, a member or an index;
+    // optional chains and every other expression are invalid targets.
     assignment_expression: ($) =>
       prec.right(
         PREC.assignment,
         seq(
-          field('left', $.expression),
+          field('left', choice($._identifier, $.member_expression, $.index_expression, $.parenthesized_expression)),
           field('operator', choice('=', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<=', '>>=', '>>>=')),
           field('right', $.expression)
         )
@@ -1003,8 +1005,8 @@ module.exports = grammar({
 
     update_expression: ($) =>
       choice(
-        prec.left(PREC.update, seq(field('argument', $.expression), field('operator', choice('++', '--')))),
-        prec.right(PREC.unary, seq(field('operator', choice('++', '--')), field('argument', $.expression)))
+        prec.left(PREC.update, seq(field('argument', choice($._identifier, $.member_expression, $.index_expression, $.parenthesized_expression)), field('operator', choice('++', '--')))),
+        prec.right(PREC.unary, seq(field('operator', choice('++', '--')), field('argument', choice($._identifier, $.member_expression, $.index_expression, $.parenthesized_expression))))
       ),
 
     await_expression: ($) => prec(PREC.unary, seq('await', field('argument', $.expression))),
