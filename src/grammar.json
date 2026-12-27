@@ -7448,6 +7448,62 @@
         }
       ]
     },
+    "_plain_postfix_update_expression": {
+      "type": "PREC_LEFT",
+      "value": 15,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "argument",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_identifier"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "member_expression"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "index_expression"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_parenthesized_target"
+                  },
+                  "named": true,
+                  "value": "parenthesized_expression"
+                }
+              ]
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "operator",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "++"
+                },
+                {
+                  "type": "STRING",
+                  "value": "--"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
     "_plain_expression": {
       "type": "CHOICE",
       "members": [
@@ -7469,8 +7525,13 @@
           "name": "function_expression"
         },
         {
-          "type": "SYMBOL",
-          "name": "update_expression"
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_plain_postfix_update_expression"
+          },
+          "named": true,
+          "value": "update_expression"
         }
       ]
     },
@@ -10134,6 +10195,10 @@
     [
       "member_expression",
       "_plain_member_expression"
+    ],
+    [
+      "update_expression",
+      "_plain_postfix_update_expression"
     ],
     [
       "_generic_callee",
