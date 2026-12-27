@@ -74,6 +74,10 @@ module.exports = grammar({
     [$.class_declaration, $._reserved_identifier],
     [$.delete_expression, $._reserved_identifier],
     [$.primary_expression, $.delete_expression],
+    [$._type, $.qualified_name, $.primary_expression],
+    [$.generic_type, $.qualified_type],
+    [$._type, $.parameter, $.primary_expression, $.qualified_name],
+    [$._type, $.qualified_name, $.parameter],
     [$.method_definition],
     [$.member_modifier, $._property_name],
     [$.class_member],
@@ -339,7 +343,7 @@ module.exports = grammar({
         field('name', $._identifier),
         optional(field('type_parameters', $.type_parameters)),
         optional(seq('extends', field('superclass', $.qualified_name), optional(field('type_arguments', $.type_arguments)))),
-        optional(seq('implements', commaSep1($.qualified_name))),
+        optional(seq('implements', commaSep1(seq($.qualified_name, optional($.type_arguments))))),
         field('body', $.class_body)
       ),
 
@@ -449,6 +453,7 @@ module.exports = grammar({
         $.function_type,
         $.primitive_type,
         $.generic_type,
+        $.qualified_type,
         alias($._identifier, $.type_identifier),
         $.parenthesized_type
       ),
@@ -487,6 +492,9 @@ module.exports = grammar({
 
     generic_type: ($) =>
       seq(field('name', $.qualified_name), field('type_arguments', $.type_arguments)),
+
+    // A class or interface named through a namespace: `flex.LayoutNode`.
+    qualified_type: ($) => seq(field('name', $.qualified_name)),
 
     qualified_name: ($) => seq($._identifier, repeat(seq('.', $._identifier))),
 
