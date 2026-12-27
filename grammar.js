@@ -137,8 +137,10 @@ module.exports = grammar({
     [$.member_modifier, $._accessor_modifier, $._field_modifier],
     [$._static_modifier, $._field_modifier],
     [$._static_modifier, $._accessor_modifier, $._field_modifier],
+    [$.class_member],
     [$._constructor_class_member, $._non_constructor_class_member],
     [$._non_constructor_class_member],
+    [$.class_body],
     [$._delete_member_expression, $.member_expression],
     [$.primary_expression, $._parenthesized_target],
     [$.primary_expression, $._generic_callee],
@@ -450,7 +452,14 @@ module.exports = grammar({
     // The `implements` half takes type arguments per interface in the parser;
     // they are written here on the qualified name so `implements Box<f64>`
     // parses too.
-    class_body: ($) => seq('{', repeat($.class_member), '}'),
+    class_body: ($) =>
+      seq(
+        '{',
+        repeat(alias($._non_constructor_class_member, $.class_member)),
+        optional(alias($._constructor_class_member, $.class_member)),
+        repeat(alias($._non_constructor_class_member, $.class_member)),
+        '}'
+      ),
 
     // parser.c ties the member shape to its modifiers: an abstract method has
     // no body, an ordinary method has a block, and a field cannot be abstract,
