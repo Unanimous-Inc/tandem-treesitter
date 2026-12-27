@@ -1619,3 +1619,58 @@ class C { constructor() {} get constructor() {} constructor() {} }
 ---
 
 (source_file)
+
+==================
+async constructor counts as a constructor
+:error
+==================
+
+class C { constructor() {} async constructor() {} }
+
+---
+
+(source_file)
+
+==================
+private constructor counts as a constructor
+:error
+==================
+
+class C { private constructor() {} constructor() {} }
+
+---
+
+(source_file)
+
+==================
+public constructor counts as a constructor
+:error
+==================
+
+class C { constructor() {} public constructor() {} }
+
+---
+
+(source_file)
+
+==================
+protected and private constructors collide
+:error
+==================
+
+class C { protected constructor() {} private constructor() {} }
+
+---
+
+(source_file)
+
+==================
+two async constructors collide
+:error
+==================
+
+class C { async constructor() {} async constructor() {} }
+
+---
+
+(source_file)
