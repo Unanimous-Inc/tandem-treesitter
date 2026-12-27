@@ -2479,3 +2479,91 @@ defer + 1;
 ---
 
 (source_file)
+
+==================
+kind delete rejects as after the operand
+:error
+==================
+
+const x = kind delete a.b as T;
+
+---
+
+(source_file)
+
+==================
+kind delete rejects an optional chain
+:error
+==================
+
+const x = kind delete a.b?.c;
+
+---
+
+(source_file)
+
+==================
+kind delete rejects a postfix update
+:error
+==================
+
+const x = kind delete a.b++;
+
+---
+
+(source_file)
+
+==================
+kind delete rejects a call
+:error
+==================
+
+const x = kind delete a.b();
+
+---
+
+(source_file)
+
+==================
+kind delete rejects a keyword base
+:error
+==================
+
+const x = kind delete true.a;
+
+---
+
+(source_file)
+
+==================
+kind delete rejects a class keyword base
+:error
+==================
+
+const x = kind delete class.a;
+
+---
+
+(source_file)
+
+==================
+kind delete rejects a nested kind operand
+:error
+==================
+
+const x = kind delete kind a.b;
+
+---
+
+(source_file)
+
+==================
+kind delete rejects is as the base
+:error
+==================
+
+const x = kind delete is a;
+
+---
+
+(source_file)
