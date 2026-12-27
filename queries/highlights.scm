@@ -43,7 +43,6 @@
   "for"
   "switch"
   "case"
-  "default"
   "return"
   "break"
   "continue"
@@ -58,7 +57,13 @@
 
 "defer" @keyword
 
+(switch_default "default" @keyword)
+(export_statement "default" @keyword)
+
 (member_modifier) @keyword.modifier
+
+(class_declaration "abstract" @keyword.modifier)
+(class_member "abstract" @keyword.modifier)
 
 "mut" @keyword.modifier
 
@@ -216,6 +221,15 @@
 (pair_pattern
   key: (_) @property)
 
+(pair_pattern
+  value: (identifier) @variable)
+
+(pattern_element
+  (identifier) @variable)
+
+(rest_pattern
+  value: (identifier) @variable)
+
 (import_specifier
   name: (identifier) @variable)
 
@@ -261,7 +275,6 @@
 
 (unsafe_block "unsafe" @keyword)
 
-(this) @variable.builtin
 (super) @variable.builtin
 
 ; ---- operators -----------------------------------------------------------
