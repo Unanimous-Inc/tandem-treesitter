@@ -772,7 +772,10 @@ module.exports = grammar({
     // `{`. `kind(x)`, `kind[0]` and `kind - 1` are the program's own name, so
     // the operand starts at an atom and takes its postfix chain from there.
     kind_expression: ($) =>
-      prec(PREC.unary, seq('kind', field('argument', $._kind_operand))),
+      prec(
+        PREC.unary,
+        seq('kind', field('argument', choice($._kind_operand, alias($._kind_as, $.as_expression))))
+      ),
 
     _kind_operand: ($) =>
       choice(
@@ -782,6 +785,18 @@ module.exports = grammar({
         alias($._kind_index, $.index_expression),
         alias($._kind_optional, $.optional_expression),
         alias($._kind_update, $.update_expression)
+      ),
+
+    // `kind x as T` is `kind (x as T)`: the compiler's `kind` operand is a
+    // full unary, so `as` wraps the operand before `kind` sees it.
+    _kind_as: ($) =>
+      prec.left(
+        PREC.as,
+        seq(
+          field('value', choice($._kind_operand, alias($._kind_as, $.as_expression))),
+          prec(PREC.as, 'as'),
+          field('type', $._type)
+        )
       ),
 
     _kind_atom: ($) =>
