@@ -651,3 +651,55 @@ abstract class A {
               (identifier)
               (primitive_type))))))))
 
+
+==================
+concrete method pattern parameters
+==================
+
+class B {
+  m({x}: any) {}
+  n([y]: any) {}
+  o({x}: any, [y]: any) {}
+}
+
+---
+
+(source_file
+  (class_declaration
+    (identifier)
+    (class_body
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (object_pattern
+                (shorthand_property_identifier_pattern
+                  (identifier)))
+              (primitive_type)))
+          (block)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (array_pattern
+                (pattern_element
+                  (identifier)))
+              (primitive_type)))
+          (block)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (object_pattern
+                (shorthand_property_identifier_pattern
+                  (identifier)))
+              (primitive_type))
+            (parameter
+              (array_pattern
+                (pattern_element
+                  (identifier)))
+              (primitive_type)))
+          (block))))))
