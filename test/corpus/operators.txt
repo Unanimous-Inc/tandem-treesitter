@@ -647,3 +647,80 @@ const f = kind kind delete x.y;
             (member_expression
               (identifier)
               (identifier))))))))
+
+==================
+kind delete operands
+==================
+
+const a = kind delete x.y;
+const b = kind delete x[0];
+const c = kind delete f().x;
+const d = kind delete f()[0];
+const e = kind delete x.y.z;
+const f = kind delete x.y[0];
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (delete_expression
+          (member_expression
+            (identifier)
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (delete_expression
+          (index_expression
+            (identifier)
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (delete_expression
+          (member_expression
+            (call_expression
+              (identifier)
+              (arguments))
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (delete_expression
+          (index_expression
+            (call_expression
+              (identifier)
+              (arguments))
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (delete_expression
+          (member_expression
+            (member_expression
+              (identifier)
+              (identifier))
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (delete_expression
+          (index_expression
+            (member_expression
+              (identifier)
+              (identifier))
+            (expression
+              (primary_expression
+                (number)))))))))
