@@ -631,7 +631,7 @@ module.exports = grammar({
       seq(
         field('name', $._non_constructor_property_name),
         optional(field('type_parameters', $.type_parameters)),
-        field('parameters', $.parameters),
+        field('parameters', alias($._abstract_parameters, $.parameters)),
         optional(seq(':', field('return_type', $._type))),
         ';'
       ),
@@ -640,7 +640,7 @@ module.exports = grammar({
       seq(
         field('name', alias('constructor', $.identifier)),
         optional(field('type_parameters', $.type_parameters)),
-        field('parameters', $.parameters),
+        field('parameters', alias($._abstract_parameters, $.parameters)),
         optional(seq(':', field('return_type', $._type))),
         ';'
       ),
@@ -650,10 +650,13 @@ module.exports = grammar({
         choice('get', 'set'),
         field('name', $._property_name),
         optional(field('type_parameters', $.type_parameters)),
-        field('parameters', $.parameters),
+        field('parameters', alias($._abstract_parameters, $.parameters)),
         optional(seq(':', field('return_type', $._type))),
         ';'
       ),
+
+    _abstract_parameters: ($) =>
+      seq('(', commaSep(alias($._name_parameter, $.parameter)), optional(','), ')'),
 
     field_definition: ($) =>
       seq(
