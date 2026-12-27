@@ -288,3 +288,256 @@ const { ...a = {} } = o;
 ---
 
 (source_file)
+
+==================
+new qualified constructor cannot take type arguments
+:error
+==================
+
+const x = new ns.Box<f64>();
+
+---
+
+(source_file)
+
+==================
+new property constructor cannot take type arguments
+:error
+==================
+
+const x = new Box.bar<f64>();
+
+---
+
+(source_file)
+
+==================
+new type arguments need arguments
+:error
+==================
+
+const x = new Box<f64>;
+
+---
+
+(source_file)
+
+==================
+super needs a member or call
+:error
+==================
+
+const x = super;
+
+---
+
+(source_file)
+
+==================
+super cannot be optional chained
+:error
+==================
+
+const x = super?.foo;
+
+---
+
+(source_file)
+
+==================
+super cannot be indexed
+:error
+==================
+
+const x = super[0];
+
+---
+
+(source_file)
+
+==================
+kind super alone is not an operand
+:error
+==================
+
+const x = kind super;
+
+---
+
+(source_file)
+
+==================
+async arrow cannot take type parameters
+:error
+==================
+
+const f = async <T>(x: T): T => x;
+
+---
+
+(source_file)
+
+==================
+method needs a body
+:error
+==================
+
+class C { m(): void; }
+
+---
+
+(source_file)
+
+==================
+method cannot end with a semicolon
+:error
+==================
+
+class C { m(); }
+
+---
+
+(source_file)
+
+==================
+abstract method cannot have a body
+:error
+==================
+
+abstract class C { abstract m(): void {} }
+
+---
+
+(source_file)
+
+==================
+field cannot be abstract
+:error
+==================
+
+abstract class C { abstract x: f64; }
+
+---
+
+(source_file)
+
+==================
+field cannot be async
+:error
+==================
+
+class C { async x: f64; }
+
+---
+
+(source_file)
+
+==================
+field cannot be a generator
+:error
+==================
+
+class C { *x: f64; }
+
+---
+
+(source_file)
+
+==================
+getter needs a body
+:error
+==================
+
+class C { get x(): f64; }
+
+---
+
+(source_file)
+
+==================
+abstract getter cannot have a body
+:error
+==================
+
+abstract class C { abstract get x(): f64 {} }
+
+---
+
+(source_file)
+
+==================
+member name cannot be a string
+:error
+==================
+
+const x = obj."x";
+
+---
+
+(source_file)
+
+==================
+member name cannot be a number
+:error
+==================
+
+const x = obj.1;
+
+---
+
+(source_file)
+
+==================
+class member name cannot be a string
+:error
+==================
+
+class C { "x"() {} }
+
+---
+
+(source_file)
+
+==================
+class field name cannot be a number
+:error
+==================
+
+class C { 1: f64; }
+
+---
+
+(source_file)
+
+==================
+interface member name cannot be a string
+:error
+==================
+
+interface I { "x": f64; }
+
+---
+
+(source_file)
+
+==================
+optional member name cannot be a string
+:error
+==================
+
+const x = a?."x";
+
+---
+
+(source_file)
+
+==================
+optional member name cannot be a number
+:error
+==================
+
+const x = a?.1;
+
+---
+
+(source_file)
