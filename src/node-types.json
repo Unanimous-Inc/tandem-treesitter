@@ -796,6 +796,10 @@
             "named": true
           },
           {
+            "type": "parenthesized_expression",
+            "named": true
+          },
+          {
             "type": "primary_expression",
             "named": true
           },

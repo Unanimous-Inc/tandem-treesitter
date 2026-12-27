@@ -131,27 +131,18 @@ module.exports = grammar({
     [$.enum_declaration],
     [$.function_type_parameters, $.parenthesized_type],
     [$.if_statement],
-    [$.primitive_type, $.null],
-    [$.primitive_type, $.undefined],
     [$.switch_body],
     [$.member_modifier, $._field_modifier],
     [$.member_modifier, $._accessor_modifier],
     [$.member_modifier, $._accessor_modifier, $._field_modifier],
     [$.class_member],
     [$._delete_member_expression, $.member_expression],
-    [$._type, $.qualified_name, $.primary_expression],
-    [$.tuple_type, $.array_pattern, $.array],
-    [$.tuple_type, $.array_pattern],
-    [$._type, $.qualified_name, $._pattern, $.primary_expression],
-    [$._type, $.qualified_name, $._pattern],
-    [$._type, $.qualified_name, $.parameter],
-    [$.qualified_name, $.primary_expression],
-    [$.function_type_parameters, $.parameters],
-    [$.tuple_type, $.array],
-    [$.function_type_parameters, $.parameter],
     [$.primary_expression, $._parenthesized_target],
-    [$.primary_expression, $.parameter, $._parenthesized_target],
-    [$._type, $.qualified_name, $.primary_expression, $.parameter, $._parenthesized_target],
+    [$.primary_expression, $._generic_callee],
+    [$.primary_expression, $._parenthesized_generic_callee, $._parenthesized_target],
+    [$.primary_expression, $._parenthesized_generic_callee, $.parameter, $._parenthesized_target],
+    [$._parenthesized_generic_callee, $._parenthesized_target],
+    [$._optional_member_expression, $.optional_expression],
   ],
 
   rules: {
@@ -1098,7 +1089,7 @@ module.exports = grammar({
           prec(
             PREC.call,
             seq(
-              field('function', $.primary_expression),
+              field('function', $._generic_callee),
               field('type_arguments', $.type_arguments),
               field('arguments', $.arguments)
             )
@@ -1111,6 +1102,28 @@ module.exports = grammar({
             field('arguments', $.arguments)
           )
         )
+      ),
+
+    _generic_callee: ($) =>
+      choice(
+        $._identifier,
+        $.member_expression,
+        alias($._optional_member_expression, $.optional_expression),
+        alias($._parenthesized_generic_callee, $.parenthesized_expression)
+      ),
+
+    _optional_member_expression: ($) =>
+      prec(PREC.member, seq(field('object', $.expression), '?.', field('rest', $._property_name))),
+
+    _parenthesized_generic_callee: ($) =>
+      seq(
+        '(',
+        choice(
+          $._identifier,
+          $.member_expression,
+          alias($._parenthesized_generic_callee, $.parenthesized_expression)
+        ),
+        ')'
       ),
 
     arguments: ($) =>

@@ -183,6 +183,21 @@
     (optional_expression
       rest: (identifier) @function.call)))
 
+(call_expression
+  function: (identifier) @function.call)
+
+(call_expression
+  function: (member_expression
+    property: (_) @function.call))
+
+(call_expression
+  function: (optional_expression
+    rest: (property_identifier) @function.call))
+
+(call_expression
+  function: (optional_expression
+    rest: (identifier) @function.call))
+
 ((identifier) @function.builtin
   (#any-of? @function.builtin
     "println" "print" "eprintln" "eprint" "assert" "panic" "spawn"
