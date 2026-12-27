@@ -83,7 +83,6 @@ module.exports = grammar({
     [$.rest_pattern, $.primary_expression],
     [$.type_parameter, $.primary_expression],
     [$.primary_expression, $.parameter],
-    [$.super, $.super_call],
     [$.block, $.object],
     [$.variable_declaration, $._pattern],
     [$.qualified_name],
@@ -683,7 +682,6 @@ module.exports = grammar({
         $.parenthesized_expression,
         $._identifier,
         $.this,
-        $.super,
         $.super_call,
         $.number,
         $.string,
@@ -856,7 +854,6 @@ module.exports = grammar({
         $.null,
         $.undefined,
         $.this,
-        $.super,
         $.super_call,
         $.new_expression,
         $.function_expression,
@@ -909,7 +906,7 @@ module.exports = grammar({
     _kind_member: ($) =>
       prec(
         PREC.kind_member,
-        seq(field('object', $._kind_operand), '.', field('property', $._property_name))
+        seq(field('object', choice($._kind_operand, $.super)), '.', field('property', $._property_name))
       ),
 
     _kind_index: ($) =>
@@ -992,8 +989,10 @@ module.exports = grammar({
 
     spread_element: ($) => seq('...', $.expression),
 
+    // parser.c only allows `super` as the object of a member access or as a
+    // call: `super` alone and `super?.x` are errors.
     member_expression: ($) =>
-      prec(PREC.member, seq(field('object', $.expression), '.', field('property', $._property_name))),
+      prec(PREC.member, seq(field('object', choice($.expression, $.super)), '.', field('property', $._property_name))),
 
     index_expression: ($) =>
       prec(PREC.member, seq(field('object', $.expression), '[', field('index', $.expression), ']')),
