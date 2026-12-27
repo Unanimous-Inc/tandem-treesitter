@@ -2325,3 +2325,36 @@ class C { get x<T, U>() {} }
 ---
 
 (source_file)
+
+==================
+abstract getter cannot have type parameters
+:error
+==================
+
+abstract class C { abstract get x<T>(): f64; }
+
+---
+
+(source_file)
+
+==================
+abstract setter cannot have type parameters
+:error
+==================
+
+abstract class C { abstract set x<T>(v: f64); }
+
+---
+
+(source_file)
+
+==================
+abstract getter cannot have multiple type parameters
+:error
+==================
+
+abstract class C { abstract get x<T, U>(): f64; }
+
+---
+
+(source_file)
