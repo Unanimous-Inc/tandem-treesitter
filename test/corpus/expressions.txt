@@ -417,3 +417,101 @@ const this = 1;
     (expression
       (primary_expression
         (number)))))
+
+==================
+shift expressions beside comparisons
+==================
+
+const a = x << 1;
+const b = x >> 1;
+const c = x >>> 1;
+const d = x << 1 << 2;
+const e = x > 0 ? y : z;
+const f2 = x < y;
+const g = f<f64>(1);
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (binary_expression
+        (primary_expression
+          (identifier))
+        (expression
+          (primary_expression
+            (number))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (binary_expression
+        (expression
+          (primary_expression
+            (identifier)))
+        (expression
+          (primary_expression
+            (number))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (binary_expression
+        (expression
+          (primary_expression
+            (identifier)))
+        (expression
+          (primary_expression
+            (number))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (binary_expression
+        (primary_expression
+          (identifier))
+        (expression
+          (binary_expression
+            (primary_expression
+              (number))
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (ternary_expression
+        (expression
+          (binary_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (expression
+              (primary_expression
+                (number)))))
+        (expression
+          (primary_expression
+            (identifier)))
+        (expression
+          (primary_expression
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (binary_expression
+        (primary_expression
+          (identifier))
+        (expression
+          (primary_expression
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (primary_expression
+            (identifier))
+          (type_arguments
+            (primitive_type))
+          (arguments
+            (expression
+              (primary_expression
+                (number)))))))))
