@@ -2413,3 +2413,69 @@ defer: inner: while (true) {}
 ---
 
 (source_file)
+
+==================
+bare defer is not an expression statement
+:error
+==================
+
+defer;
+
+---
+
+(source_file)
+
+==================
+defer assignment is not an expression statement
+:error
+==================
+
+defer = 1;
+
+---
+
+(source_file)
+
+==================
+defer member access is not an expression statement
+:error
+==================
+
+defer.foo;
+
+---
+
+(source_file)
+
+==================
+defer optional member access is not an expression statement
+:error
+==================
+
+defer?.foo;
+
+---
+
+(source_file)
+
+==================
+defer update is not an expression statement
+:error
+==================
+
+defer++;
+
+---
+
+(source_file)
+
+==================
+defer addition is not an expression statement
+:error
+==================
+
+defer + 1;
+
+---
+
+(source_file)
