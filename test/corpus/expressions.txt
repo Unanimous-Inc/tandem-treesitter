@@ -1447,3 +1447,143 @@ const e = (a?.b.c as any).d<f64>(1);
             (expression
               (primary_expression
                 (number)))))))))
+
+==================
+plain member objects in parenthesized generic callees
+==================
+
+const a = (a.b.c)<f64>(1);
+const b = (a[0].b)<f64>(1);
+const c = (h().x)<f64>(1);
+const d = (new Box().x)<f64>(1);
+const e = (a++.b)<f64>(1);
+const f = (a.b.c.d)<f64>(1);
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (parenthesized_expression
+            (member_expression
+              (expression
+                (primary_expression
+                  (member_expression
+                    (expression
+                      (primary_expression
+                        (identifier)))
+                    (identifier))))
+              (identifier)))
+          (type_arguments
+            (primitive_type))
+          (arguments
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (parenthesized_expression
+            (member_expression
+              (expression
+                (primary_expression
+                  (index_expression
+                    (expression
+                      (primary_expression
+                        (identifier)))
+                    (expression
+                      (primary_expression
+                        (number))))))
+              (identifier)))
+          (type_arguments
+            (primitive_type))
+          (arguments
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (parenthesized_expression
+            (member_expression
+              (expression
+                (primary_expression
+                  (call_expression
+                    (primary_expression
+                      (identifier))
+                    (arguments))))
+              (identifier)))
+          (type_arguments
+            (primitive_type))
+          (arguments
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (parenthesized_expression
+            (member_expression
+              (expression
+                (new_expression
+                  (qualified_name
+                    (identifier))
+                  (arguments)))
+              (identifier)))
+          (type_arguments
+            (primitive_type))
+          (arguments
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (parenthesized_expression
+            (member_expression
+              (expression
+                (update_expression
+                  (identifier)))
+              (identifier)))
+          (type_arguments
+            (primitive_type))
+          (arguments
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (parenthesized_expression
+            (member_expression
+              (expression
+                (primary_expression
+                  (member_expression
+                    (expression
+                      (primary_expression
+                        (member_expression
+                          (expression
+                            (primary_expression
+                              (identifier)))
+                          (identifier))))
+                    (identifier))))
+              (identifier)))
+          (type_arguments
+            (primitive_type))
+          (arguments
+            (expression
+              (primary_expression
+                (number)))))))))
