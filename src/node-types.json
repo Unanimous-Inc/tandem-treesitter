@@ -3244,10 +3244,6 @@
           {
             "type": "identifier",
             "named": true
-          },
-          {
-            "type": "property_identifier",
-            "named": true
           }
         ]
       },

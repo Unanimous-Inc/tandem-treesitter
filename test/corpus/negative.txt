@@ -2116,3 +2116,245 @@ abstract class A { abstract get x({y}: any): any; }
 ---
 
 (source_file)
+
+==================
+getter name cannot be a keyword
+:error
+==================
+
+class C { get class() {} }
+
+---
+
+(source_file)
+
+==================
+setter name cannot be a keyword
+:error
+==================
+
+class C { set true(v) {} }
+
+---
+
+(source_file)
+
+==================
+getter name cannot be async
+:error
+==================
+
+class C { get async() {} }
+
+---
+
+(source_file)
+
+==================
+getter name cannot be if
+:error
+==================
+
+class C { get if() {} }
+
+---
+
+(source_file)
+
+==================
+getter name cannot be super
+:error
+==================
+
+class C { get super() {} }
+
+---
+
+(source_file)
+
+==================
+getter name cannot be in
+:error
+==================
+
+class C { get in() {} }
+
+---
+
+(source_file)
+
+==================
+getter name cannot be of
+:error
+==================
+
+class C { get of() {} }
+
+---
+
+(source_file)
+
+==================
+getter name cannot be case
+:error
+==================
+
+class C { get case() {} }
+
+---
+
+(source_file)
+
+==================
+getter name cannot be new
+:error
+==================
+
+class C { get new() {} }
+
+---
+
+(source_file)
+
+==================
+abstract getter name cannot be a keyword
+:error
+==================
+
+abstract class C { abstract get class(): f64; }
+
+---
+
+(source_file)
+
+==================
+abstract setter name cannot be a keyword
+:error
+==================
+
+abstract class C { abstract set true(v: f64); }
+
+---
+
+(source_file)
+
+==================
+abstract getter name cannot be async
+:error
+==================
+
+abstract class C { abstract get async(): f64; }
+
+---
+
+(source_file)
+
+==================
+abstract getter name cannot be super
+:error
+==================
+
+abstract class C { abstract get super(): f64; }
+
+---
+
+(source_file)
+
+==================
+abstract getter name cannot be in
+:error
+==================
+
+abstract class C { abstract get in(): f64; }
+
+---
+
+(source_file)
+
+==================
+getter cannot have type parameters
+:error
+==================
+
+class C { get x<T>() {} }
+
+---
+
+(source_file)
+
+==================
+setter cannot have type parameters
+:error
+==================
+
+class C { set x<T>(v) {} }
+
+---
+
+(source_file)
+
+==================
+getter cannot have type parameters with a return type
+:error
+==================
+
+class C { get x<T>(): f64 { return 1; } }
+
+---
+
+(source_file)
+
+==================
+setter cannot have type parameters with a return type
+:error
+==================
+
+class C { set x<T>(v: f64): void {} }
+
+---
+
+(source_file)
+
+==================
+getter cannot have multiple type parameters
+:error
+==================
+
+class C { get x<T, U>() {} }
+
+---
+
+(source_file)
+
+==================
+abstract getter cannot have type parameters
+:error
+==================
+
+abstract class C { abstract get x<T>(): f64; }
+
+---
+
+(source_file)
+
+==================
+abstract setter cannot have type parameters
+:error
+==================
+
+abstract class C { abstract set x<T>(v: f64); }
+
+---
+
+(source_file)
+
+==================
+abstract getter cannot have multiple type parameters
+:error
+==================
+
+abstract class C { abstract get x<T, U>(): f64; }
+
+---
+
+(source_file)
