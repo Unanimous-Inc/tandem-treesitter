@@ -94,6 +94,8 @@ module.exports = grammar({
 
   extras: ($) => [/\s/, $.line_comment, $.block_comment],
 
+  externals: ($) => [$._enum_value],
+
   word: ($) => $.identifier,
 
   reserved: { global: ($) => [...KEYWORDS, 'constructor'] },
@@ -718,10 +720,13 @@ module.exports = grammar({
         optional(';')
       ),
 
+    // parser.c accepts an enum value only when its numeric literal is an
+    // integer in 32-bit range; the external scanner evaluates the literal and
+    // aliases the accepted token back to `number`.
     enum_member: ($) =>
       seq(
         field('name', $._identifier),
-        optional(seq('=', optional('-'), field('value', $.number)))
+        optional(seq('=', optional('-'), field('value', alias($._enum_value, $.number))))
       ),
 
     type_alias_declaration: ($) =>
