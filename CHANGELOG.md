@@ -52,3 +52,16 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
   (`(++a.b)<T>(...)`), matching parser.c's postfix chain.
 - Add corpus tests for parenthesized optional-chain generic callees, plain
   member objects, optional-chain comparisons and prefix update comparisons.
+- Validate enum member values with an external scanner matching parser.c's
+  `strtod` check: values must be integer literals in 32-bit range, so
+  `enum E { A = 1, B = -2, C = 1.0, D = 0x10, E = 1e2 }` parse while `1.5`,
+  `1e-2`, `2147483648`, `-2147483648`, `0x80000000`, `1e999999` and malformed
+  separators are rejected. Duplicate enum member names remain a parser.c
+  semantic check the grammar does not enforce.
+- Add corpus tests for valid enum values, signs and comments, range errors and
+  literal syntax errors.
+- Allow calls on postfix update expressions (`a++()`, `a++(1)`, `a++().x`),
+  matching parser.c's postfix chain, while prefix updates of calls (`++a()`)
+  stay rejected.
+- Add corpus tests for calls on postfix update expressions and their invalid
+  prefix forms.
