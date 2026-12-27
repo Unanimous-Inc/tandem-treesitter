@@ -74,7 +74,7 @@ Every one of these is a place a JavaScript-derived grammar would be subtly wrong
 | an async arrow takes no type parameters; `<T>(x: T): T => x` is the generic arrow | JavaScript has no generic arrows | `arrow_function` |
 | keywords are tokens, not names; contextual words remain identifiers, and property/pattern keys take keywords back | JavaScript keywords are reserved everywhere | `reserved`, `_keyword_name`, `_property_name`, `_pattern_key` |
 | extern parameter types cannot be `void`; `void` is a return type only | C allows `void` parameters in some forms | `extern_parameter`, `c_type` |
-| assignment and update targets are names, members or indexes (parenthesized targets allowed); optional chains, calls and literals are rejected | JavaScript has looser assignment targets | `assignment_expression`, `update_expression` |
+| assignment and update targets are names, members or indexes; parentheses are unwrapped, so `(a) = 1` and `((a)) = 1` parse while `(1) = 2`, `(a?.b) = 1`, `(1)++` and `(a?.b)++` are rejected | JavaScript has looser assignment targets | `assignment_expression`, `update_expression`, `_parenthesized_target` |
 | `delete` takes a member or index, not `super.foo` or a call result; a call callee is a primary, `new` or function expression | JavaScript `delete` and call syntax are looser | `delete_expression`, `call_expression` |
 | `*get x()` and `*set x()` are rejected; `*get()` is a generator method named `get` | JavaScript has no generator accessors | `class_member`, `_accessor_definition` |
 | types: `i8 u8 i16 u16 i32 u32 i64 u64 f64 char string boolean bool any void null undefined unknown cstring ptr`, `T[]`, `[A, B]`, `A \| B`, `fn(a: T): R`, `(a: T) => R`, `Box<f64>`, `ns.Type`; function type parameters take a trailing comma | TypeScript's set | `_type`; `number` and `never` are not Tandem types |
@@ -122,9 +122,9 @@ types, contextual names, pattern parameters, destructuring defaults, function
 types, empty enums, switch defaults, for-in forms, import and export forms,
 generic calls, `new`, `super`, arrows, `this` as an identifier, class member
 shapes, accessors, keyword property names, contextual identifiers, extern
-`void` returns, assignment/update/delete targets, comparisons beside generic
-calls, numeric separators, string and template escapes, real-file shapes and
-the deliberately invalid shapes.
+`void` returns, assignment/update/delete targets, parenthesized targets,
+comparisons beside generic calls, numeric separators, string and template
+escapes, real-file shapes and the deliberately invalid shapes.
 
 ## Verifying against the real corpus
 
