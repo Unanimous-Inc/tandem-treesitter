@@ -156,6 +156,8 @@ module.exports = grammar({
         $.throw_statement,
         $.try_statement,
         $.defer_statement,
+        $.extern_declaration,
+        $.unsafe_block,
         $.break_statement,
         $.continue_statement,
         $.function_declaration,
@@ -305,6 +307,48 @@ module.exports = grammar({
     // while inside an expression it is still an ordinary name.
     defer_statement: ($) =>
       seq('defer', choice(field('body', $.block), seq(field('body', $.expression), ';'))),
+
+    // `extern "m" fn cos(x: f64): f64;` declares a C function; `extern load
+    // "libz.so.1" fn ...` binds it through dlopen on first call. The signature
+    // is written in C types, not Tandem ones.
+    extern_declaration: ($) =>
+      seq(
+        'extern',
+        optional('load'),
+        field('library', $.string),
+        'fn',
+        field('name', $._identifier),
+        field('parameters', $.extern_parameters),
+        optional(seq(':', field('return_type', $.c_type))),
+        ';'
+      ),
+
+    extern_parameters: ($) =>
+      seq('(', commaSep($.extern_parameter), optional(','), ')'),
+
+    extern_parameter: ($) =>
+      seq(field('name', $._identifier), ':', field('type', $.c_type)),
+
+    c_type: ($) =>
+      choice(
+        'void',
+        'bool',
+        'i8',
+        'u8',
+        'i16',
+        'u16',
+        'i32',
+        'u32',
+        'i64',
+        'u64',
+        'f32',
+        'f64',
+        'cstring',
+        'ptr'
+      ),
+
+    // `unsafe { ... }` is the only place a C function may be called.
+    unsafe_block: ($) => seq('unsafe', field('body', $.block)),
 
     break_statement: ($) =>
       seq('break', optional(field('label', $._identifier)), ';'),
