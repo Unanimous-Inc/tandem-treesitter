@@ -2567,3 +2567,80 @@ const x = kind delete is a;
 ---
 
 (source_file)
+
+==================
+kind delete rejects as after a member chain
+:error
+==================
+
+const x = kind delete a.b.c as T;
+
+---
+
+(source_file)
+
+==================
+kind delete rejects chained as after a member chain
+:error
+==================
+
+const x = kind delete a.b.c as T as U;
+
+---
+
+(source_file)
+
+==================
+kind delete rejects an optional chain after a member chain
+:error
+==================
+
+const x = kind delete a.b.c?.d;
+
+---
+
+(source_file)
+
+==================
+kind delete rejects a postfix update after a member chain
+:error
+==================
+
+const x = kind delete a.b.c++;
+
+---
+
+(source_file)
+
+==================
+kind delete rejects a call after a member chain
+:error
+==================
+
+const x = kind delete a.b.c();
+
+---
+
+(source_file)
+
+==================
+kind delete rejects as after a call member chain
+:error
+==================
+
+const x = kind delete a.b.c().d as T;
+
+---
+
+(source_file)
+
+==================
+kind delete rejects a call on a postfix update
+:error
+==================
+
+const x = kind delete a.b.c++();
+
+---
+
+(source_file)
