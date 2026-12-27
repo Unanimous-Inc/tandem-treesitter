@@ -1231,7 +1231,15 @@ module.exports = grammar({
         prec(
           PREC.call,
           seq(
-            field('function', choice($.primary_expression, $.new_expression, $.function_expression)),
+            field(
+              'function',
+              choice(
+                $.primary_expression,
+                $.new_expression,
+                $.function_expression,
+                alias($._plain_postfix_update_expression, $.update_expression)
+              )
+            ),
             field('arguments', $.arguments)
           )
         )
