@@ -101,8 +101,21 @@ module.exports = grammar({
     [$.enum_declaration],
     [$.function_type_parameters, $.parenthesized_type],
     [$.if_statement],
+    [$.primitive_type, $.null],
+    [$.primitive_type, $.undefined],
     [$.switch_body],
     [$.member_modifier, $._field_modifier],
+    [$._type, $.qualified_name, $.primary_expression],
+    [$.tuple_type, $.array_pattern, $.array],
+    [$.tuple_type, $.array_pattern],
+    [$._type, $.qualified_name, $._pattern, $.primary_expression],
+    [$._type, $.qualified_name, $._pattern],
+    [$._type, $.parameter, $.primary_expression, $.qualified_name],
+    [$._type, $.qualified_name, $.parameter],
+    [$.qualified_name, $.primary_expression],
+    [$.function_type_parameters, $.parameters],
+    [$.tuple_type, $.array],
+    [$.function_type_parameters, $.parameter],
   ],
 
   rules: {
@@ -676,7 +689,7 @@ module.exports = grammar({
     // every name-like and literal expression through primary_expression keeps
     // the two apart.
     expression: ($) =>
-      prec(PREC.member, choice(
+      choice(
         $.primary_expression,
         $.assignment_expression,
         $.ternary_expression,
@@ -695,7 +708,7 @@ module.exports = grammar({
         $.new_expression,
         $.function_expression,
         $.arrow_function
-      )),
+      ),
 
     primary_expression: ($) =>
       choice(
@@ -760,11 +773,18 @@ module.exports = grammar({
         [['^'], PREC.bitwise_xor],
         [['&'], PREC.bitwise_and],
         [['==', '!=', '===', '!=='], PREC.equality],
-        [['<', '>', '<=', '>='], PREC.relational],
+        [['>', '<=', '>='], PREC.relational],
         [['+', '-'], PREC.additive],
         [['*', '/', '%'], PREC.multiplicative],
       ];
       return choice(
+        // `<` also starts type arguments, so a primary left operand lets the
+        // parser shift it without first reducing to expression; dynamic
+        // precedence still prefers a generic call when both parses succeed.
+        prec.left(
+          PREC.relational,
+          seq(field('left', choice($.expression, $.primary_expression)), field('operator', '<'), field('right', $.expression))
+        ),
         ...levels.map(([ops, p]) =>
           choice(
             ...ops.map((op) =>
@@ -986,12 +1006,15 @@ module.exports = grammar({
     // comparison; a narrower rule makes `a < b` shift `<` as type arguments.
     call_expression: ($) =>
       choice(
-        prec(
-          PREC.call,
-          seq(
-            field('function', $.primary_expression),
-            field('type_arguments', $.type_arguments),
-            field('arguments', $.arguments)
+        prec.dynamic(
+          2,
+          prec(
+            PREC.call,
+            seq(
+              field('function', $.primary_expression),
+              field('type_arguments', $.type_arguments),
+              field('arguments', $.arguments)
+            )
           )
         ),
         prec(
