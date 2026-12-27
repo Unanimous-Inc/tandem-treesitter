@@ -118,6 +118,9 @@ module.exports = grammar({
     [$.primitive_type, $.undefined],
     [$.switch_body],
     [$.member_modifier, $._field_modifier],
+    [$.member_modifier, $._accessor_modifier],
+    [$.member_modifier, $._accessor_modifier, $._field_modifier],
+    [$.class_member],
     [$._type, $.qualified_name, $.primary_expression],
     [$.tuple_type, $.array_pattern, $.array],
     [$.tuple_type, $.array_pattern],
@@ -441,27 +444,48 @@ module.exports = grammar({
     class_member: ($) =>
       choice(
         seq(repeat($.member_modifier), $.method_definition),
+        seq(
+          repeat(alias($._accessor_modifier, $.member_modifier)),
+          alias($._accessor_definition, $.method_definition)
+        ),
         seq(repeat(alias($._field_modifier, $.member_modifier)), $.field_definition),
         seq(
           repeat($.member_modifier),
           'abstract',
           repeat(choice($.member_modifier, 'abstract')),
           alias($._abstract_method_definition, $.method_definition)
+        ),
+        seq(
+          repeat(alias($._accessor_modifier, $.member_modifier)),
+          'abstract',
+          repeat(choice(alias($._accessor_modifier, $.member_modifier), 'abstract')),
+          alias($._abstract_accessor_definition, $.method_definition)
         )
       ),
 
     member_modifier: ($) =>
       choice('static', 'async', 'private', 'public', 'protected', '*'),
 
+    // parser.c only reads get/set as an accessor when the member is not a
+    // generator, so `*get x()` is a field error rather than a getter.
+    _accessor_modifier: ($) =>
+      choice('static', 'async', 'private', 'public', 'protected'),
+
     _field_modifier: ($) =>
       choice('static', 'private', 'public', 'protected'),
 
     method_definition: ($) =>
       seq(
-        // `get name()` is an accessor; `get()` is an ordinary method that
-        // happens to be called get, which the conflict on this rule keeps
-        // parseable.
-        optional(choice('get', 'set')),
+        field('name', $._property_name),
+        optional(field('type_parameters', $.type_parameters)),
+        field('parameters', $.parameters),
+        optional(seq(':', field('return_type', $._type))),
+        field('body', $.block)
+      ),
+
+    _accessor_definition: ($) =>
+      seq(
+        choice('get', 'set'),
         field('name', $._property_name),
         optional(field('type_parameters', $.type_parameters)),
         field('parameters', $.parameters),
@@ -471,7 +495,16 @@ module.exports = grammar({
 
     _abstract_method_definition: ($) =>
       seq(
-        optional(choice('get', 'set')),
+        field('name', $._property_name),
+        optional(field('type_parameters', $.type_parameters)),
+        field('parameters', $.parameters),
+        optional(seq(':', field('return_type', $._type))),
+        ';'
+      ),
+
+    _abstract_accessor_definition: ($) =>
+      seq(
+        choice('get', 'set'),
         field('name', $._property_name),
         optional(field('type_parameters', $.type_parameters)),
         field('parameters', $.parameters),
