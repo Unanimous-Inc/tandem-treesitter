@@ -1048,16 +1048,23 @@ module.exports = grammar({
 
     parameters: ($) => seq('(', commaSep($.parameter), optional(','), ')'),
 
+    // parser.c rejects `...` on a pattern and `?` on a destructuring
+    // parameter: a rest parameter must be a name, and a pattern takes a
+    // default instead of an optional marker.
     parameter: ($) =>
-      seq(
-        optional('...'),
-        choice(
+      choice(
+        seq(
+          optional('...'),
           field('name', $._identifier),
-          field('pattern', $._binding_pattern)
+          optional('?'),
+          optional(seq(':', field('type', $._type))),
+          optional(seq('=', field('value', $.expression)))
         ),
-        optional('?'),
-        optional(seq(':', field('type', $._type))),
-        optional(seq('=', field('value', $.expression)))
+        seq(
+          field('pattern', $._binding_pattern),
+          optional(seq(':', field('type', $._type))),
+          optional(seq('=', field('value', $.expression)))
+        )
       ),
 
     parenthesized_expression: ($) => seq('(', $.expression, ')'),
