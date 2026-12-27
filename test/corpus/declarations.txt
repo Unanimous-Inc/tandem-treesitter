@@ -371,3 +371,188 @@ m.delete("k");
             (expression
               (primary_expression
                 (string)))))))))
+
+==================
+try requires catch or finally
+==================
+
+fn a(): void { try {} catch {} }
+fn b(): void { try {} finally {} }
+fn c(): void { try {} catch (e) {} finally {} }
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (primitive_type)
+    (block
+      (try_statement
+        (block)
+        (block))))
+  (function_declaration
+    (identifier)
+    (parameters)
+    (primitive_type)
+    (block
+      (try_statement
+        (block)
+        (block))))
+  (function_declaration
+    (identifier)
+    (parameters)
+    (primitive_type)
+    (block
+      (try_statement
+        (block)
+        (identifier)
+        (block)
+        (block)))))
+
+==================
+export default declarations
+==================
+
+export default fn f(): void {}
+export default class C {}
+export default interface I {}
+export default 1;
+
+---
+
+(source_file
+  (export_statement
+    (function_declaration
+      (identifier)
+      (parameters)
+      (primitive_type)
+      (block)))
+  (export_statement
+    (class_declaration
+      (identifier)
+      (class_body)))
+  (export_statement
+    (interface_declaration
+      (identifier)
+      (interface_body)))
+  (export_statement
+    (expression
+      (primary_expression
+        (number)))))
+
+==================
+export default anonymous function and class
+==================
+
+export default fn (): void {}
+export default async fn (): void {}
+export default class {}
+export default abstract class {}
+
+---
+
+(source_file
+  (export_statement
+    (function_declaration
+      (parameters)
+      (primitive_type)
+      (block)))
+  (export_statement
+    (function_declaration
+      (parameters)
+      (primitive_type)
+      (block)))
+  (export_statement
+    (class_declaration
+      (class_body)))
+  (export_statement
+    (class_declaration
+      (class_body))))
+
+==================
+async as a class member name
+==================
+
+class C {
+  async: f64;
+  async() {}
+  async async() {}
+  static async: f64;
+  async foo() {}
+}
+
+---
+
+(source_file
+  (class_declaration
+    (identifier)
+    (class_body
+      (class_member
+        (field_definition
+          (identifier)
+          (primitive_type)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (member_modifier)
+        (field_definition
+          (identifier)
+          (primitive_type)))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block))))))
+
+==================
+interface parameter markers and trailing comma
+==================
+
+interface I {
+  f(?x: f64): void;
+  g(...?rest: f64): void;
+  h(x: f64,): void;
+  k(f64, string): void;
+}
+
+---
+
+(source_file
+  (interface_declaration
+    (identifier)
+    (interface_body
+      (interface_member
+        (identifier)
+        (interface_parameters
+          (identifier)
+          (primitive_type))
+        (primitive_type))
+      (interface_member
+        (identifier)
+        (interface_parameters
+          (identifier)
+          (primitive_type))
+        (primitive_type))
+      (interface_member
+        (identifier)
+        (interface_parameters
+          (identifier)
+          (primitive_type))
+        (primitive_type))
+      (interface_member
+        (identifier)
+        (interface_parameters
+          (primitive_type)
+          (primitive_type))
+        (primitive_type)))))
