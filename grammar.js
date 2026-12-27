@@ -475,8 +475,22 @@ module.exports = grammar({
       ),
 
     // Interface parameter lists may omit the name: (f64, string) => void.
+    // parser.c also takes a rest marker, an optional `?` before the name, and
+    // a trailing comma.
     interface_parameters: ($) =>
-      seq('(', commaSep(seq(optional('...'), optional(seq(field('name', $._identifier), ':')), field('type', $._type))), ')'),
+      seq(
+        '(',
+        commaSep(
+          seq(
+            optional('...'),
+            optional('?'),
+            optional(seq(field('name', $._identifier), ':')),
+            field('type', $._type)
+          )
+        ),
+        optional(','),
+        ')'
+      ),
 
     enum_declaration: ($) =>
       seq(
