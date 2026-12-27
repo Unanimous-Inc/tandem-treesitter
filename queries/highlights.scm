@@ -335,3 +335,4 @@
 (field_definition "?" @punctuation.delimiter)
 (parameter "?" @punctuation.delimiter)
 (interface_member "?" @punctuation.delimiter)
+(interface_parameters "?" @punctuation.delimiter)
