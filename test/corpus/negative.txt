@@ -1454,3 +1454,69 @@ prefix update rejects a parenthesized call result
 ---
 
 (source_file)
+
+==================
+abstract constructor is not allowed
+:error
+==================
+
+abstract class C { abstract constructor(); }
+
+---
+
+(source_file)
+
+==================
+abstract generator constructor is not allowed
+:error
+==================
+
+abstract class C { abstract *constructor(); }
+
+---
+
+(source_file)
+
+==================
+abstract async constructor is not allowed
+:error
+==================
+
+abstract class C { abstract async constructor(); }
+
+---
+
+(source_file)
+
+==================
+abstract async generator constructor is not allowed
+:error
+==================
+
+abstract class C { abstract async *constructor(); }
+
+---
+
+(source_file)
+
+==================
+abstract private constructor is not allowed
+:error
+==================
+
+abstract class C { abstract private constructor(); }
+
+---
+
+(source_file)
+
+==================
+abstract constructor cannot have a body
+:error
+==================
+
+abstract class C { abstract constructor() {} }
+
+---
+
+(source_file)
