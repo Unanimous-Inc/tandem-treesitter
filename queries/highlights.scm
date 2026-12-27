@@ -65,12 +65,14 @@
 "delete" @keyword.operator
 
 [
-  "typeof"
-  "instanceof"
   "in"
   "of"
   "as"
 ] @keyword.operator
+
+(kind_expression "kind" @keyword.operator)
+
+(is_expression "is" @keyword.operator)
 
 (break_statement label: (identifier) @label)
 (continue_statement label: (identifier) @label)
@@ -128,6 +130,9 @@
 (generic_type
   name: (qualified_name (identifier) @type))
 
+(qualified_type
+  (qualified_name (identifier) @type))
+
 (new_expression
   constructor: (qualified_name (identifier) @constructor))
 
@@ -141,6 +146,9 @@
 
 (method_definition
   name: (_) @function)
+
+(method_definition "get" @keyword)
+(method_definition "set" @keyword)
 
 (field_definition
   name: (_) @property)
@@ -180,6 +188,9 @@
 
 (object_assignment_pattern
   key: (identifier) @property)
+
+(shorthand_property_identifier_pattern
+  (identifier) @variable)
 
 (shorthand_property_identifier
   (property_identifier) @property)
@@ -230,6 +241,22 @@
   source: (expression
     (primary_expression
       (string) @string.special)))
+
+; ---- extern and unsafe ---------------------------------------------------
+
+(extern_declaration "extern" @keyword)
+(extern_declaration "load" @keyword)
+(extern_declaration
+  library: (string) @string.special)
+(extern_declaration
+  name: (identifier) @function)
+
+(extern_parameter
+  name: (identifier) @variable.parameter)
+
+(c_type) @type.builtin
+
+(unsafe_block "unsafe" @keyword)
 
 (this) @variable.builtin
 (super) @variable.builtin

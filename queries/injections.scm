@@ -1,5 +1,3 @@
-; Copied verbatim from Unanimous-Inc/tandem-treesitter queries/injections.scm.
-; Edit it there and re-run scripts/sync-queries.fish; this copy is what Neovim loads.
 ; Injections for Tandem.
 ;
 ; Tandem source embeds no other language: a `.tdm` file is lexed end to end by
