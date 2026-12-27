@@ -11,7 +11,8 @@
 //     '>' and the parser folds them into a shift. `>>>` is a single token.
 //     Two adjacent '<' in a type therefore close two argument lists, which is
 //     why this grammar spells shifts as characters rather than as tokens.
-//   * `as` binds tighter than any binary operator and looser than a prefix one.
+//   * `as` binds tighter than any binary or prefix operator and looser than a
+//     postfix one: `!x as T` is `!(x as T)` and `x.y as T` is `(x.y) as T`.
 //   * `abstract`, `interface`, `enum`, `type`, `defer`, `delete`, `mut`, `as`,
 //     `from`, `default`, `static`, `get`, `set`, `private`, `public`,
 //     `protected`, `extends`, `implements`, `kind`, `is`, `extern`, `load` and
@@ -42,8 +43,8 @@ const PREC = {
   shift: 10,
   additive: 11,
   multiplicative: 12,
-  as: 13,
-  unary: 14,
+  unary: 13,
+  as: 14,
   update: 15,
   call: 16,
   member: 17,
@@ -737,9 +738,30 @@ module.exports = grammar({
       prec.left(PREC.relational, seq(field('left', $.expression), 'in', field('right', $.expression))),
 
     // `expr as Type` asserts a type; it chains and binds tighter than any
-    // binary operator (parser.c: parse_unary wraps parse_as around the operand).
+    // binary or prefix operator, looser than postfix. parser.c's parse_unary
+    // wraps parse_as around parse_unary_inner, and every prefix operator calls
+    // parse_unary for its operand, so `!x as T` is `!(x as T)`. The value is a
+    // postfix/primary expression, never a prefix or delete one: a prefix
+    // operator's operand is where the `as` belongs, and `delete x.y as T` is
+    // not a property or an index.
     as_expression: ($) =>
-      prec.left(PREC.as, seq(field('value', $.expression), 'as', field('type', $._type))),
+      prec.left(
+        PREC.as,
+        seq(
+          field(
+            'value',
+            choice(
+              $.primary_expression,
+              $.new_expression,
+              $.function_expression,
+              $.update_expression,
+              $.as_expression
+            )
+          ),
+          prec(PREC.as, 'as'),
+          field('type', $._type)
+        )
+      ),
 
     unary_expression: ($) =>
       prec(PREC.unary, seq(field('operator', choice('!', '-', '~')), field('argument', $.expression))),
