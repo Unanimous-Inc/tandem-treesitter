@@ -26,3 +26,12 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
   optional chain such as `(a?.b.c)<T>(...)` still over-accepts.
 - Add corpus tests for generic call callee shapes and restrictions; the
   highlight query captures the new direct callee shapes.
+- Reserve `constructor` as a class-member name while keeping it usable as an
+  identifier and property name.
+- Reject abstract and generator constructors unless they are static, matching
+  parser.c's `is_ctor` check: `abstract constructor();`,
+  `abstract *constructor();` and `*constructor() {}` are rejected while
+  `static *constructor() {}`, `abstract static constructor();` and
+  `abstract *static constructor();` parse.
+- Add corpus tests for constructor methods and names and for invalid abstract
+  and generator constructors.
