@@ -7143,6 +7143,15 @@
                     {
                       "type": "SYMBOL",
                       "name": "function_expression"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_plain_postfix_update_expression"
+                      },
+                      "named": true,
+                      "value": "update_expression"
                     }
                   ]
                 }
