@@ -53,6 +53,17 @@ const PREC = {
   kind_member: 21,
 };
 
+// compiler/lexer.c's KEYWORDS table: these are tokens, not names. Contextual
+// words (abstract, interface, enum, type, defer, delete, mut, as, from,
+// default, static, get, set, private, public, protected, extends, implements,
+// kind, is, extern, load, unsafe) are not here and still parse as identifiers.
+const KEYWORDS = [
+  'let', 'const', 'fn', 'return', 'if', 'else', 'while', 'do', 'for', 'of',
+  'in', 'switch', 'case', 'break', 'continue', 'true', 'false', 'null',
+  'undefined', 'async', 'await', 'yield', 'class', 'new', 'super', 'import',
+  'export', 'throw', 'try', 'catch', 'finally',
+];
+
 function commaSep(rule) {
   return optional(seq(rule, repeat(seq(',', rule))));
 }
@@ -67,6 +78,8 @@ module.exports = grammar({
   extras: ($) => [/\s/, $.line_comment, $.block_comment],
 
   word: ($) => $.identifier,
+
+  reserved: { global: ($) => KEYWORDS },
 
   conflicts: ($) => [
     [$.interface_declaration, $._reserved_identifier],
@@ -678,7 +691,7 @@ module.exports = grammar({
       ),
 
     _pattern_key: ($) =>
-      choice($._identifier, $.string, $.number, $.property_identifier),
+      choice($._identifier, $.string, $.number, $.property_identifier, $._keyword_name),
 
     // ---- expressions -----------------------------------------------------
 
@@ -1165,9 +1178,13 @@ module.exports = grammar({
     // `async` is a real keyword, but parser.c's expect_prop_name accepts it
     // as a member name: `class C { async: f64; }` and `class C { async() {} }`.
     // It takes only a name or keyword there, not a string or number: those are
-    // object-literal and pattern keys, not member names.
+    // object-literal and pattern keys, not member names. Keywords are reserved
+    // as identifiers, so property names take them back through _keyword_name.
     _property_name: ($) =>
-      choice($.property_identifier, $._identifier, alias('async', $.identifier)),
+      choice($.property_identifier, $._identifier, $._keyword_name),
+
+    _keyword_name: ($) =>
+      alias(choice(...KEYWORDS), $.identifier),
 
     _object_key: ($) =>
       choice($._property_name, $.string, $.number),
