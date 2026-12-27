@@ -151,3 +151,129 @@ delete x.y as T;
 ---
 
 (source_file)
+
+==================
+rest parameter cannot be a pattern
+:error
+==================
+
+fn f(...{ x }: any): void {}
+
+---
+
+(source_file)
+
+==================
+destructuring parameter cannot be optional
+:error
+==================
+
+fn f({ x }?: any): void {}
+
+---
+
+(source_file)
+
+==================
+object rest must be last
+:error
+==================
+
+const { ...a, b } = o;
+
+---
+
+(source_file)
+
+==================
+array rest must be last
+:error
+==================
+
+const [a, ...b, c] = arr;
+
+---
+
+(source_file)
+
+==================
+array rest cannot have a default
+:error
+==================
+
+const [...a = []] = arr;
+
+---
+
+(source_file)
+
+==================
+for-of needs let or const
+:error
+==================
+
+for (x of xs) {}
+
+---
+
+(source_file)
+
+==================
+for-in cannot destructure
+:error
+==================
+
+for (const { a } in obj) {}
+
+---
+
+(source_file)
+
+==================
+import clause needs from
+:error
+==================
+
+import { a };
+
+---
+
+(source_file)
+
+==================
+side-effect import has no from
+:error
+==================
+
+import "a" from "b";
+
+---
+
+(source_file)
+
+==================
+export cannot destructure
+:error
+==================
+
+export const { a } = obj;
+
+---
+
+(source_file)
+
+==================
+switch has one default
+:error
+==================
+
+switch (x) {
+  default:
+    break;
+  default:
+    break;
+}
+
+---
+
+(source_file)
