@@ -82,7 +82,6 @@ module.exports = grammar({
     [$.tuple_type, $.array_pattern, $.array],
     [$.tuple_type, $.array_pattern],
     [$._pattern, $.primary_expression],
-    [$.for_in_statement, $._pattern, $.primary_expression],
     [$._type, $.qualified_name, $._pattern, $.primary_expression],
     [$._type, $.qualified_name, $._pattern],
     [$._type, $.parameter, $.primary_expression, $.qualified_name],
@@ -236,21 +235,26 @@ module.exports = grammar({
         )
       ),
 
-    // for (const x of xs), for (k in o), for await (const x of xs).
+    // for (const x of xs), for (const k in o), for await (const x of xs).
+    // parser.c requires let/const and only allows a destructuring pattern
+    // with `of`, not `in`.
     for_in_statement: ($) =>
       seq(
         'for',
         optional('await'),
         '(',
-        optional(choice('let', 'const')),
+        choice('let', 'const'),
         choice(
           seq(
             field('left', $._identifier),
-            optional(seq(':', field('type', $._type)))
+            optional(seq(':', field('type', $._type))),
+            field('operator', choice('of', 'in'))
           ),
-          field('left', $._pattern)
+          seq(
+            field('left', $._pattern),
+            field('operator', 'of')
+          )
         ),
-        field('operator', choice('of', 'in')),
         field('right', $.expression),
         ')',
         field('body', $._statement)
