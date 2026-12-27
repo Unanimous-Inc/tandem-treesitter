@@ -10,7 +10,7 @@ against the compiler's own front end — `compiler/lexer.c`, `compiler/parser.c`
 below, because a highlighter that guesses is worse than none.
 
 **Docs status:** documents the grammar against Tandem 4.13.0 at `e2f5bd4`,
-checked at `1f5203f`. The corpus numbers below were measured against that
+checked at `90fa109`. The corpus numbers below were measured against that
 checkout; the primitive type list matches that compiler's `PRIMITIVE_TYPES`
 table.
 
@@ -57,6 +57,8 @@ Every one of these is a place a JavaScript-derived grammar would be subtly wrong
 | `switch` has no fallthrough | falls through | each clause holds a statement list |
 | calls take named arguments: `f(rows: 10)` | `f({ rows: 10 })` | `named_argument` |
 | `<<` and `>>` are two adjacent `<`/`>` tokens folded by the parser; `>>>` is one token | three operators | shifts are spelled as characters, so `A<B<C>>` closes two type argument lists correctly |
+| `1_000`, `0x1_2`, `1_0.0_1`; `1_`, `1__0` and `0x_1` are rejected | numeric separators sit between digits | `number` requires `_` between digits of the literal's base |
+| `"\x41"`, `"\u0041"`, `"\u{1F600}"`, `"\uD83D\uDE00"`; `"\xGG"`, `"\u12"`, `"\u{}"`, `"\u{110000}"` and `"\uD800"` are rejected | JavaScript escapes are similar, but lone surrogate halves and code points past U+10FFFF are invalid | `string` and `escape_sequence` validate escapes the way `lex_escape` does |
 | `expr as Type` binds tighter than any binary or prefix operator, looser than postfix | no such operator | `as_expression` sits between `unary_expression` and `update_expression`; `!x as T` is `!(x as T)` |
 | `for (const k in o)` walks `Object.keys(o)`; `let`/`const` is required and a pattern is only allowed with `of` | bare `for (k in o)` is valid | `for_in_statement` covers `of` and `in` alike |
 | `export default` takes a function, class, interface or expression; `fn () {}` and `class {}` may omit the name | default exports take declarations or expressions | `export_statement`; anonymous default functions and classes alias to `function_declaration` and `class_declaration` |
@@ -121,7 +123,8 @@ types, empty enums, switch defaults, for-in forms, import and export forms,
 generic calls, `new`, `super`, arrows, `this` as an identifier, class member
 shapes, accessors, keyword property names, contextual identifiers, extern
 `void` returns, assignment/update/delete targets, comparisons beside generic
-calls, real-file shapes and the deliberately invalid shapes.
+calls, numeric separators, string and template escapes, real-file shapes and
+the deliberately invalid shapes.
 
 ## Verifying against the real corpus
 
@@ -136,22 +139,24 @@ harmless. Pass `--cli PATH` if `tree-sitter` is not on `PATH`.
 
 ### Where it stands
 
-**1307 of 1339 files parse with no `ERROR` and no `MISSING` node.** That is
+**1299 of 1339 files parse with no `ERROR` and no `MISSING` node.** That is
 every `.tdm` file in the Tandem checkout at `e2f5bd4` (`benchmarks/`,
 `examples/`, `tests/`, `demos/`, `std/`, `lib/`, `bench/`, `playground/`,
-`tools/`), measured with this grammar. The 32 that do not:
+`tools/`), measured with this grammar. The 40 that do not:
 
-- **27 fixtures that are deliberately invalid Tandem**: 16 under
-  `tests/negative/` (malformed numbers and property names, unterminated
-  strings, comments, templates and regular expressions, and keyword names) and
-  11 under `tests/cases/` (`048`, `049`, `051`, `052`, `053`, `054`, `265`,
-  `1798`, `1799`, `1818`, `1819`), each carrying a `//! expect:` line. A parse
-  error is the correct answer. The compiler negative cases `054` (invalid
-  assignment target), `265` (optional chain assignment), `968` (keyword name),
-  `976` (a number after `.` is not a property name), `1798` (rest pattern
-  parameter), `1799` (optional pattern parameter), `1818` (rest element not
-  last) and `1819` (rest element with a default) are now matched by the
-  grammar.
+- **35 fixtures that are deliberately invalid Tandem**: 22 under
+  `tests/negative/` (malformed numbers and property names, numeric separators,
+  unterminated strings, comments, templates and regular expressions, invalid
+  escapes, and keyword names) and 13 under `tests/cases/` (`048`, `049`, `051`,
+  `052`, `053`, `054`, `265`, `276`, `277`, `1798`, `1799`, `1818`, `1819`),
+  each carrying a `//! expect:` line. A parse error is the correct answer. The
+  compiler negative cases `054` (invalid assignment target), `265` (optional
+  chain assignment), `276` and `277` (numeric separators), `968` (keyword
+  name), `969` (numeric separator between digits), `972`, `973`, `974`, `979`
+  and `982` (invalid escapes), `976` (a number after `.` is not a property
+  name), `1798` (rest pattern parameter), `1799` (optional pattern parameter),
+  `1818` (rest element not last) and `1819` (rest element with a default) are
+  now matched by the grammar.
 - **5 `package.tdm` manifests**, which are `name = "geometry"` lines rather than
   source; `tandem fmt`, `lint` and `check` skip them by name.
 

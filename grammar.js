@@ -64,6 +64,23 @@ const KEYWORDS = [
   'export', 'throw', 'try', 'catch', 'finally',
 ];
 
+// compiler/lexer.c's lex_escape: \x takes two hex digits, \u takes four hex
+// digits or one to six in braces, and a \u escape may not name a surrogate
+// half or a code point past U+10FFFF. A surrogate pair written as two \u
+// escapes is one character. Every other escaped character is itself.
+const HEX = '[0-9a-fA-F]';
+const NON_SURROGATE_4 = `(?:[0-9a-cA-Ce-fE-F]${HEX}{3}|[dD][0-7]${HEX}{2})`;
+const BRACED_CODEPOINT = `(?:${HEX}{1,3}|${NON_SURROGATE_4}|(?:0${NON_SURROGATE_4}|[1-9a-fA-F]${HEX}{4})|(?:0(?:0${NON_SURROGATE_4}|[1-9a-fA-F]${HEX}{4})|10${HEX}{4}))`;
+const ESCAPE_SEQUENCE = new RegExp(
+  [
+    String.raw`\\[nrtbfv0e]`,
+    String.raw`\\x[0-9a-fA-F]{2}`,
+    String.raw`\\u\{${BRACED_CODEPOINT}\}`,
+    String.raw`\\u(?:${NON_SURROGATE_4}|[dD][89abAB][0-9a-fA-F]{2}\\u[dD][c-fC-F][0-9a-fA-F]{2})`,
+    String.raw`\\[^xu]`,
+  ].join('|')
+);
+
 function commaSep(rule) {
   return optional(seq(rule, repeat(seq(',', rule))));
 }
@@ -1367,13 +1384,15 @@ module.exports = grammar({
     // regular expression, which tree-sitter forbids next to `word`.
     property_identifier: ($) => $._identifier,
 
+    // A `_` must sit between two digits of the literal's base: `1_`, `1__0`
+    // and `0x_1` are rejected, matching compiler/lexer.c's lex_separator.
     number: ($) =>
       token(
         choice(
-          /0[xX][0-9a-fA-F][0-9a-fA-F_]*/,
-          /0[bB][01][01_]*/,
-          /0[oO][0-7][0-7_]*/,
-          /[0-9][0-9_]*(\.[0-9][0-9_]*)?([eE][+-]?[0-9][0-9_]*)?/
+          /0[xX][0-9a-fA-F](_?[0-9a-fA-F])*/,
+          /0[bB][01](_?[01])*/,
+          /0[oO][0-7](_?[0-7])*/,
+          /[0-9](_?[0-9])*(\.[0-9](_?[0-9])*)?([eE][+-]?[0-9](_?[0-9])*)?/
         )
       ),
 
@@ -1383,12 +1402,11 @@ module.exports = grammar({
     // most common string in the corpus.
     string: ($) =>
       choice(
-        token(seq('"', repeat(choice(/[^"\\]/, /\\[\s\S]/)), '"')),
-        token(seq("'", repeat(choice(/[^'\\]/, /\\[\s\S]/)), "'"))
+        token(seq('"', repeat(choice(/[^"\\]/, ESCAPE_SEQUENCE)), '"')),
+        token(seq("'", repeat(choice(/[^'\\]/, ESCAPE_SEQUENCE)), "'"))
       ),
 
-    escape_sequence: ($) =>
-      token.immediate(seq('\\', choice(/[0-7]{1,3}/, /x[0-9a-fA-F]{2}/, /u\{[0-9a-fA-F]+\}/, /u[0-9a-fA-F]{4}/, /[\s\S]/))),
+    escape_sequence: ($) => token.immediate(ESCAPE_SEQUENCE),
 
     regex: ($) =>
       token(

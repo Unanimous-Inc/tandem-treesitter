@@ -710,3 +710,112 @@ delete (obj.foo);
                     (primary_expression
                       (identifier)))
                   (identifier))))))))))
+
+==================
+numeric separators
+==================
+
+const dec = 1_000;
+const frac = 1_0.0_1;
+const exp = 1e1_0;
+const hex = 0x1_2;
+const bin = 0b1_0;
+const oct = 0o7_7;
+const both = 1_000.5_5e1_0;
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number)))))
+
+==================
+string escapes
+==================
+
+const a = "x\n\x41\u0041\u{41}\uD83D\uDE00\q";
+const b = 'y\t\u{1F600}';
+const c = "\\x";
+const d = "\0\e\b\f\v\r";
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (string))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (string))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (string))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (string)))))
+
+==================
+template escapes
+==================
+
+const t = `a\n\x41\u0041\u{41}\uD83D\uDE00\q${x}`;
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (template_string
+          (escape_sequence)
+          (escape_sequence)
+          (escape_sequence)
+          (escape_sequence)
+          (escape_sequence)
+          (escape_sequence)
+          (template_substitution
+            (expression
+              (primary_expression
+                (identifier)))))))))

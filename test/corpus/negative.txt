@@ -1190,3 +1190,168 @@ abstract class C { *abstract get x(): f64; }
 ---
 
 (source_file)
+
+==================
+numeric separator trailing
+:error
+==================
+
+const n = 1_;
+
+---
+
+(source_file)
+
+==================
+numeric separator doubled
+:error
+==================
+
+const n = 1__0;
+
+---
+
+(source_file)
+
+==================
+numeric separator after base prefix
+:error
+==================
+
+const n = 0x_1;
+
+---
+
+(source_file)
+
+==================
+numeric separator before fraction
+:error
+==================
+
+const n = 1_.0;
+
+---
+
+(source_file)
+
+==================
+numeric separator in exponent
+:error
+==================
+
+const n = 1e_1;
+
+---
+
+(source_file)
+
+==================
+hex escape needs two digits
+:error
+==================
+
+const s = "\xGG";
+
+---
+
+(source_file)
+
+==================
+unicode escape needs four digits
+:error
+==================
+
+const s = "\u12g4";
+
+---
+
+(source_file)
+
+==================
+unicode brace escape needs digits
+:error
+==================
+
+const s = "\u{}";
+
+---
+
+(source_file)
+
+==================
+unicode brace escape needs a close
+:error
+==================
+
+const s = "\u{41";
+
+---
+
+(source_file)
+
+==================
+unicode escape past the last code point
+:error
+==================
+
+const s = "\u{110000}";
+
+---
+
+(source_file)
+
+==================
+unicode brace escape takes at most six digits
+:error
+==================
+
+const s = "\u{1234567}";
+
+---
+
+(source_file)
+
+==================
+high surrogate half is not a character
+:error
+==================
+
+const s = "\uD800";
+
+---
+
+(source_file)
+
+==================
+low surrogate half is not a character
+:error
+==================
+
+const s = "\uDC00";
+
+---
+
+(source_file)
+
+==================
+template hex escape needs two digits
+:error
+==================
+
+const t = `\xGG`;
+
+---
+
+(source_file)
+
+==================
+template unicode escape past the last code point
+:error
+==================
+
+const t = `\u{110000}`;
+
+---
+
+(source_file)
