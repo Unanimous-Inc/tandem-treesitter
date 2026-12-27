@@ -549,8 +549,10 @@ module.exports = grammar({
         prec(2, seq(field('parameters', $.function_type_parameters), '=>', field('return_type', $._type)))
       ),
 
+    // parser.c's parse_fn_type and parse_type_params both take a trailing
+    // comma in a function type's parameter list.
     function_type_parameters: ($) =>
-      seq('(', commaSep(seq(optional(seq(field('name', $._identifier), ':')), field('type', $._type))), ')'),
+      seq('(', commaSep(seq(optional(seq(field('name', $._identifier), ':')), field('type', $._type))), optional(','), ')'),
 
     // The compiler's PRIMITIVE_TYPES table (compiler/parser.c). `number` and
     // `never` are not in it: the numeric types are the integer widths, f64 and
