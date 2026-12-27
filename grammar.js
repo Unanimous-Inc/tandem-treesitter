@@ -1036,26 +1036,40 @@ module.exports = grammar({
         field('body', $.block)
       ),
 
-    // (params) => body, name => body, async (params) => body, <T>(params) => body
+    // (params) => body, name => body, async (params) => body, <T>(params) => body.
+    // parser.c does not accept type parameters on an async arrow.
     arrow_function: ($) =>
       prec.right(
         2,
-        seq(
-          optional('async'),
-          choice(
+        choice(
+          seq(
             // The single-name form takes no return annotation: the parser only
             // reads one after a parenthesised parameter list, and allowing it
             // here is what let `a ? b : 3` be read as a ternary whose middle
             // was an arrow parameter's type.
             field('parameter', alias($._identifier, $.arrow_parameter)),
-            seq(
-              optional(field('type_parameters', $.type_parameters)),
-              field('parameters', $.parameters),
-              optional(seq(':', field('return_type', $._type)))
-            )
+            '=>',
+            field('body', choice($.block, $.expression))
           ),
-          '=>',
-          field('body', choice($.block, $.expression))
+          seq(
+            'async',
+            choice(
+              field('parameter', alias($._identifier, $.arrow_parameter)),
+              seq(
+                field('parameters', $.parameters),
+                optional(seq(':', field('return_type', $._type)))
+              )
+            ),
+            '=>',
+            field('body', choice($.block, $.expression))
+          ),
+          seq(
+            optional(field('type_parameters', $.type_parameters)),
+            field('parameters', $.parameters),
+            optional(seq(':', field('return_type', $._type))),
+            '=>',
+            field('body', choice($.block, $.expression))
+          )
         )
       ),
 
