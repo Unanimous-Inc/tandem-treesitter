@@ -94,6 +94,7 @@ module.exports = grammar({
     [$.object_pattern, $.object],
     [$._pattern_key, $._property_name, $.property_identifier],
     [$._pattern_key, $._property_name],
+    [$._pattern_key, $._object_key],
     [$.variable_declaration_no_semi, $._pattern],
     [$.array_pattern, $.array],
     [$.function_declaration, $.function_expression],
@@ -1129,7 +1130,7 @@ module.exports = grammar({
         '}'
       ),
 
-    pair: ($) => seq(field('key', $._property_name), ':', field('value', $.expression)),
+    pair: ($) => seq(field('key', $._object_key), ':', field('value', $.expression)),
 
     shorthand_property_identifier: ($) => $.property_identifier,
 
@@ -1137,8 +1138,13 @@ module.exports = grammar({
 
     // `async` is a real keyword, but parser.c's expect_prop_name accepts it
     // as a member name: `class C { async: f64; }` and `class C { async() {} }`.
+    // It takes only a name or keyword there, not a string or number: those are
+    // object-literal and pattern keys, not member names.
     _property_name: ($) =>
-      choice($.property_identifier, $._identifier, alias('async', $.identifier), $.string, $.number),
+      choice($.property_identifier, $._identifier, alias('async', $.identifier)),
+
+    _object_key: ($) =>
+      choice($._property_name, $.string, $.number),
 
     template_string: ($) =>
       seq(
