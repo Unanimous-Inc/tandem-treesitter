@@ -600,7 +600,7 @@ module.exports = grammar({
     _accessor_definition: ($) =>
       seq(
         choice('get', 'set'),
-        field('name', $._property_name),
+        field('name', $._identifier),
         optional(field('type_parameters', $.type_parameters)),
         field('parameters', $.parameters),
         optional(seq(':', field('return_type', $._type))),
@@ -648,7 +648,7 @@ module.exports = grammar({
     _abstract_accessor_definition: ($) =>
       seq(
         choice('get', 'set'),
-        field('name', $._property_name),
+        field('name', $._identifier),
         optional(field('type_parameters', $.type_parameters)),
         field('parameters', alias($._abstract_parameters, $.parameters)),
         optional(seq(':', field('return_type', $._type))),
