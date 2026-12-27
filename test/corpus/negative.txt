@@ -1575,3 +1575,102 @@ class C { *constructor(); }
 ---
 
 (source_file)
+
+==================
+class has more than one constructor
+:error
+==================
+
+class C { constructor() {} constructor() {} }
+
+---
+
+(source_file)
+
+==================
+static constructor does not separate two constructors
+:error
+==================
+
+class C { constructor() {} static constructor() {} constructor() {} }
+
+---
+
+(source_file)
+
+==================
+field does not separate two constructors
+:error
+==================
+
+class C { constructor() {} constructor: f64; constructor() {} }
+
+---
+
+(source_file)
+
+==================
+accessor does not separate two constructors
+:error
+==================
+
+class C { constructor() {} get constructor() {} constructor() {} }
+
+---
+
+(source_file)
+
+==================
+async constructor counts as a constructor
+:error
+==================
+
+class C { constructor() {} async constructor() {} }
+
+---
+
+(source_file)
+
+==================
+private constructor counts as a constructor
+:error
+==================
+
+class C { private constructor() {} constructor() {} }
+
+---
+
+(source_file)
+
+==================
+public constructor counts as a constructor
+:error
+==================
+
+class C { constructor() {} public constructor() {} }
+
+---
+
+(source_file)
+
+==================
+protected and private constructors collide
+:error
+==================
+
+class C { protected constructor() {} private constructor() {} }
+
+---
+
+(source_file)
+
+==================
+two async constructors collide
+:error
+==================
+
+class C { async constructor() {} async constructor() {} }
+
+---
+
+(source_file)

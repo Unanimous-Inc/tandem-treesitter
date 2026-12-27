@@ -35,3 +35,9 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
   `abstract *static constructor();` parse.
 - Add corpus tests for constructor methods and names and for invalid abstract
   and generator constructors.
+- Allow at most one constructor per class, matching parser.c's duplicate
+  constructor check: `class C { constructor() {} constructor() {} }` is
+  rejected, while static constructors, accessors and fields named `constructor`
+  do not count.
+- Add corpus tests for one constructor per class and duplicate constructor
+  errors.

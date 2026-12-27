@@ -10,7 +10,7 @@ against the compiler's own front end — `compiler/lexer.c`, `compiler/parser.c`
 below, because a highlighter that guesses is worse than none.
 
 **Docs status:** documents the grammar against Tandem 4.13.0 at `e2f5bd4`,
-checked at `56d25aa`. The corpus numbers below were measured against that
+checked at `9056f6f`. The corpus numbers below were measured against that
 checkout; the primitive type list matches that compiler's `PRIMITIVE_TYPES`
 table.
 
@@ -69,6 +69,7 @@ Every one of these is a place a JavaScript-derived grammar would be subtly wrong
 | class member shape follows its modifiers: abstract methods have no body, ordinary methods have a block, and fields cannot be abstract, async or generators | JavaScript class fields and methods are looser | `class_member`, `method_definition`, `field_definition` |
 | a constructor cannot be abstract or a generator unless it is static: `abstract constructor();`, `abstract *constructor();` and `*constructor() {}` are rejected while `static *constructor() {}`, `abstract static constructor();` and `abstract *static constructor();` parse | JavaScript constructors are ordinary methods | `class_member`, `_constructor_abstract_method_definition`, `_constructor_generator_method_definition` |
 | `constructor` is a class-member name, not a reserved word: `const constructor = 1;`, `o.constructor` and `{ constructor: 1 }` parse | JavaScript reserves `constructor` only in class bodies | `_identifier`, `_non_constructor_property_name` |
+| a class has at most one constructor: `class C { constructor() {} constructor() {} }` is rejected, while static constructors, accessors and fields named `constructor` do not count | JavaScript classes also have one constructor, but the grammar cannot count declarations | `class_body`, `_constructor_class_member`, `_non_constructor_class_member` |
 | member, class and interface names are names or keywords, never string or number literals; object and pattern keys may be literals | JavaScript allows computed and literal member names | `_property_name`, `_object_key`, `_pattern_key` |
 | `new Box<f64>()` takes type arguments only on a simple name; `new ns.Box<f64>()` and `new Box.bar<f64>()` are rejected | JavaScript has no generic `new` | `new_expression` |
 | generic call type arguments follow a name, member, optional member or parenthesized name/member; literals, calls and optional calls/indexes stay comparisons | JavaScript has no generic calls | `call_expression`, `_generic_callee`, `binary_expression` |
@@ -123,11 +124,11 @@ name readings, `as` precedence, extern and unsafe, qualified types, primitive
 types, contextual names, pattern parameters, destructuring defaults, function
 types, empty enums, switch defaults, for-in forms, import and export forms,
 generic calls, `new`, `super`, arrows, `this` as an identifier, class member
-shapes, accessors, constructor methods and names, keyword property names,
-contextual identifiers, extern `void` returns, assignment/update/delete
-targets, parenthesized targets, comparisons beside generic calls, generic call
-callees, numeric separators, string and template escapes, real-file shapes and
-the deliberately invalid shapes.
+shapes, accessors, constructor methods and names, one constructor per class,
+keyword property names, contextual identifiers, extern `void` returns,
+assignment/update/delete targets, parenthesized targets, comparisons beside
+generic calls, generic call callees, numeric separators, string and template
+escapes, real-file shapes and the deliberately invalid shapes.
 
 ## Verifying against the real corpus
 

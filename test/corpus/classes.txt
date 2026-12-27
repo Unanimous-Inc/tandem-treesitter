@@ -370,7 +370,7 @@ const x = o.constructor;
 class C {
   constructor() {}
   static constructor() {}
-  async constructor() {}
+  static async constructor() {}
   get constructor() {}
   set constructor(v: f64) {}
   static *constructor() {}
@@ -428,6 +428,7 @@ abstract class A {
           (parameters)
           (block)))
       (class_member
+        (member_modifier)
         (member_modifier)
         (method_definition
           (identifier)
@@ -496,3 +497,95 @@ abstract class A {
           (identifier)
           (parameters)
           (primitive_type))))))
+
+==================
+one constructor per class
+==================
+
+class C {
+  constructor() {}
+  static constructor() {}
+  static *constructor() {}
+  get constructor() {}
+  set constructor(v: f64) {}
+  constructor: f64;
+}
+
+class D {
+  static constructor() {}
+  constructor() {}
+}
+
+abstract class A {
+  abstract static constructor();
+  constructor() {}
+}
+
+---
+
+(source_file
+  (class_declaration
+    (identifier)
+    (class_body
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (member_modifier)
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (primitive_type)))
+          (block)))
+      (class_member
+        (field_definition
+          (identifier)
+          (primitive_type)))))
+  (class_declaration
+    (identifier)
+    (class_body
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))))
+  (class_declaration
+    (identifier)
+    (class_body
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (block))))))

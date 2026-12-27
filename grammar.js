@@ -138,6 +138,9 @@ module.exports = grammar({
     [$._static_modifier, $._field_modifier],
     [$._static_modifier, $._accessor_modifier, $._field_modifier],
     [$.class_member],
+    [$._constructor_class_member, $._non_constructor_class_member],
+    [$._non_constructor_class_member],
+    [$.class_body],
     [$._delete_member_expression, $.member_expression],
     [$.primary_expression, $._parenthesized_target],
     [$.primary_expression, $._generic_callee],
@@ -449,14 +452,36 @@ module.exports = grammar({
     // The `implements` half takes type arguments per interface in the parser;
     // they are written here on the qualified name so `implements Box<f64>`
     // parses too.
-    class_body: ($) => seq('{', repeat($.class_member), '}'),
+    class_body: ($) =>
+      seq(
+        '{',
+        repeat(alias($._non_constructor_class_member, $.class_member)),
+        optional(alias($._constructor_class_member, $.class_member)),
+        repeat(alias($._non_constructor_class_member, $.class_member)),
+        '}'
+      ),
 
     // parser.c ties the member shape to its modifiers: an abstract method has
     // no body, an ordinary method has a block, and a field cannot be abstract,
-    // async or a generator.
+    // async or a generator. A class has at most one constructor.
     class_member: ($) =>
+      choice($._constructor_class_member, $._non_constructor_class_member),
+
+    _constructor_class_member: ($) =>
+      seq(repeat($.member_modifier), alias($._constructor_method_definition, $.method_definition)),
+
+    _non_constructor_class_member: ($) =>
       choice(
-        seq(repeat(choice($.member_modifier, $._static_modifier)), $.method_definition),
+        seq(
+          repeat(choice($.member_modifier, $._static_modifier)),
+          alias($._non_constructor_method_definition, $.method_definition)
+        ),
+        seq(
+          repeat($.member_modifier),
+          $._static_modifier,
+          repeat(choice($.member_modifier, $._static_modifier)),
+          alias($._constructor_method_definition, $.method_definition)
+        ),
         seq(
           repeat(choice($.member_modifier, $._static_modifier)),
           $._generator_modifier,
@@ -540,6 +565,24 @@ module.exports = grammar({
     method_definition: ($) =>
       seq(
         field('name', $._property_name),
+        optional(field('type_parameters', $.type_parameters)),
+        field('parameters', $.parameters),
+        optional(seq(':', field('return_type', $._type))),
+        field('body', $.block)
+      ),
+
+    _constructor_method_definition: ($) =>
+      seq(
+        field('name', alias('constructor', $.identifier)),
+        optional(field('type_parameters', $.type_parameters)),
+        field('parameters', $.parameters),
+        optional(seq(':', field('return_type', $._type))),
+        field('body', $.block)
+      ),
+
+    _non_constructor_method_definition: ($) =>
+      seq(
+        field('name', $._non_constructor_property_name),
         optional(field('type_parameters', $.type_parameters)),
         field('parameters', $.parameters),
         optional(seq(':', field('return_type', $._type))),
