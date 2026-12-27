@@ -379,7 +379,7 @@ module.exports = grammar({
       ),
 
     // The `implements` half takes type arguments per interface in the parser;
-    // they are written here on the qualified name so `implements Box<number>`
+    // they are written here on the qualified name so `implements Box<f64>`
     // parses too.
     class_body: ($) => seq('{', repeat($.class_member), '}'),
 
@@ -443,7 +443,7 @@ module.exports = grammar({
         )
       ),
 
-    // Interface parameter lists may omit the name: (number, string) => void.
+    // Interface parameter lists may omit the name: (f64, string) => void.
     interface_parameters: ($) =>
       seq('(', commaSep(seq(optional('...'), optional(seq(field('name', $._identifier), ':')), field('type', $._type))), ')'),
 
@@ -492,12 +492,12 @@ module.exports = grammar({
     union_type: ($) => prec.left(1, seq($._type, '|', $._type)),
 
     // An array type outranks the index-postfix reading of the same `[`, so
-    // `y as number[]` is a cast to an array rather than an index into a cast.
+    // `y as f64[]` is a cast to an array rather than an index into a cast.
     array_type: ($) => prec.left(PREC.member, seq($._type, '[', ']')),
 
     tuple_type: ($) => seq('[', commaSep($._type), optional(','), ']'),
 
-    // Concrete syntax only: `fn(number, string): void` or `(a: number) => void`.
+    // Concrete syntax only: `fn(f64, string): void` or `(a: f64) => void`.
     function_type: ($) =>
       choice(
         seq('fn', optional(field('parameters', $.function_type_parameters)), optional(seq(':', field('return_type', $._type)))),

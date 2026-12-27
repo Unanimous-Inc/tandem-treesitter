@@ -53,7 +53,7 @@ Every one of these is a place a JavaScript-derived grammar would be subtly wrong
 | `<<` and `>>` are two adjacent `<`/`>` tokens folded by the parser; `>>>` is one token | three operators | shifts are spelled as characters, so `A<B<C>>` closes two type argument lists correctly |
 | `expr as Type` binds tighter than any binary operator, looser than a prefix one | no such operator | `as_expression` sits between `unary_expression` and `binary_expression` |
 | `for (k in o)` walks `Object.keys(o)` | same syntax, different meaning | `for_in_statement` covers `of` and `in` alike |
-| types: `i8 u8 i16 u16 i32 u32 i64 u64 f64 char string boolean bool any void null undefined unknown cstring ptr`, `T[]`, `[A, B]`, `A \| B`, `fn(a: T): R`, `(a: T) => R`, `Box<number>`, `ns.Type` | TypeScript's set | `_type`; `number` and `never` are not Tandem types |
+| types: `i8 u8 i16 u16 i32 u32 i64 u64 f64 char string boolean bool any void null undefined unknown cstring ptr`, `T[]`, `[A, B]`, `A \| B`, `fn(a: T): R`, `(a: T) => R`, `Box<f64>`, `ns.Type` | TypeScript's set | `_type`; `number` and `never` are not Tandem types |
 
 ## Using it
 
