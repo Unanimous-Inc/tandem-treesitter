@@ -333,12 +333,19 @@ module.exports = grammar({
     extern_parameters: ($) =>
       seq('(', commaSep($.extern_parameter), optional(','), ')'),
 
+    // parser.c rejects 'void' as an extern parameter type: leave the
+    // parameter off instead. It is still a valid return type.
     extern_parameter: ($) =>
-      seq(field('name', $._identifier), ':', field('type', $.c_type)),
+      seq(field('name', $._identifier), ':', field('type', alias($._c_param_type, $.c_type))),
 
     c_type: ($) =>
       choice(
         'void',
+        $._c_param_type
+      ),
+
+    _c_param_type: ($) =>
+      choice(
         'bool',
         'i8',
         'u8',
