@@ -276,18 +276,21 @@ module.exports = grammar({
 
     throw_statement: ($) => seq('throw', field('value', $.expression), ';'),
 
+    // parser.c requires at least one of catch or finally: a bare `try {}` is
+    // a parse error.
     try_statement: ($) =>
       seq(
         'try',
         field('body', $.block),
-        optional(
+        choice(
           seq(
             'catch',
             optional(seq('(', field('parameter', $._identifier), ')')),
-            field('handler', $.block)
-          )
-        ),
-        optional(seq('finally', field('finalizer', $.block)))
+            field('handler', $.block),
+            optional(seq('finally', field('finalizer', $.block)))
+          ),
+          seq('finally', field('finalizer', $.block))
+        )
       ),
 
     // `defer` is the one contextual word the compiler treats as a statement
