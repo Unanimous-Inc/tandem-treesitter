@@ -81,3 +81,32 @@ for await (const x of xs) {}
       (primary_expression
         (identifier)))
     (block)))
+
+==================
+defer label on while and do loops
+==================
+
+defer: while (true) { break defer; }
+defer: do { continue defer; } while (true);
+
+---
+
+(source_file
+  (labelled_statement
+    (identifier)
+    (while_statement
+      (expression
+        (primary_expression
+          (true)))
+      (block
+        (break_statement
+          (identifier)))))
+  (labelled_statement
+    (identifier)
+    (do_statement
+      (block
+        (continue_statement
+          (identifier)))
+      (expression
+        (primary_expression
+          (true))))))
