@@ -144,12 +144,14 @@ module.exports = grammar({
     [$.tuple_type, $.array_pattern],
     [$._type, $.qualified_name, $._pattern, $.primary_expression],
     [$._type, $.qualified_name, $._pattern],
-    [$._type, $.parameter, $.primary_expression, $.qualified_name],
     [$._type, $.qualified_name, $.parameter],
     [$.qualified_name, $.primary_expression],
     [$.function_type_parameters, $.parameters],
     [$.tuple_type, $.array],
     [$.function_type_parameters, $.parameter],
+    [$.primary_expression, $._parenthesized_target],
+    [$.primary_expression, $.parameter, $._parenthesized_target],
+    [$._type, $.qualified_name, $.primary_expression, $.parameter, $._parenthesized_target],
   ],
 
   rules: {
@@ -809,7 +811,7 @@ module.exports = grammar({
       prec.right(
         PREC.assignment,
         seq(
-          field('left', choice($._identifier, $.member_expression, $.index_expression, $.parenthesized_expression)),
+          field('left', choice($._identifier, $.member_expression, $.index_expression, alias($._parenthesized_target, $.parenthesized_expression))),
           field('operator', choice('=', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<=', '>>=', '>>>=')),
           field('right', $.expression)
         )
@@ -1225,6 +1227,20 @@ module.exports = grammar({
       ),
 
     parenthesized_expression: ($) => seq('(', $.expression, ')'),
+
+    // parser.c's check_target unwraps parentheses, so `(a) = 1` and `((a)) = 1`
+    // are targets while `(1) = 2` and `(a?.b) = 1` are not.
+    _parenthesized_target: ($) =>
+      seq(
+        '(',
+        choice(
+          $._identifier,
+          $.member_expression,
+          $.index_expression,
+          alias($._parenthesized_target, $.parenthesized_expression)
+        ),
+        ')'
+      ),
 
     array: ($) => seq('[', commaSep(choice($.spread_element, $.expression)), optional(','), ']'),
 
