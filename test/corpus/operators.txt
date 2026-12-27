@@ -576,3 +576,74 @@ const g = kind kind f();
           (call_expression
             (identifier)
             (arguments)))))))
+
+==================
+nested kind with as, update and optional operands
+==================
+
+const a = kind kind x as T;
+const b = kind kind x as T as U;
+const c = kind kind x.y as T;
+const d = kind kind x++;
+const e = kind kind x?.y;
+const f = kind kind delete x.y;
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (as_expression
+            (identifier)
+            (type_identifier
+              (identifier)))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (as_expression
+            (as_expression
+              (identifier)
+              (type_identifier
+                (identifier)))
+            (type_identifier
+              (identifier)))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (as_expression
+            (member_expression
+              (identifier)
+              (identifier))
+            (type_identifier
+              (identifier)))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (update_expression
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (optional_expression
+            (identifier)
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (delete_expression
+            (member_expression
+              (identifier)
+              (identifier))))))))
