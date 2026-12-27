@@ -626,3 +626,131 @@ extern load "libz.so" fn h(x: f64,): f64;
         (identifier)
         (c_type)))
     (c_type)))
+
+==================
+enum values
+==================
+
+enum Color { Red, Green = 5, Blue }
+enum Values {
+  Zero = 0,
+  One = 1,
+  Max = 2147483647,
+  Neg = -2147483647,
+  NegZero = -0,
+  Hex = 0x7fffffff,
+  Bin = 0b1111111111111111111111111111111,
+  Oct = 0o17777777777,
+  Sep = 1_000,
+  Float = 1.0,
+  Exp = 1e2,
+  FracExp = 1.5e1,
+  Under = 1_0.0_0,
+}
+
+---
+
+(source_file
+  (enum_declaration
+    (identifier)
+    (enum_member
+      (identifier))
+    (enum_member
+      (identifier)
+      (number))
+    (enum_member
+      (identifier)))
+  (enum_declaration
+    (identifier)
+    (enum_member
+      (identifier)
+      (number))
+    (enum_member
+      (identifier)
+      (number))
+    (enum_member
+      (identifier)
+      (number))
+    (enum_member
+      (identifier)
+      (number))
+    (enum_member
+      (identifier)
+      (number))
+    (enum_member
+      (identifier)
+      (number))
+    (enum_member
+      (identifier)
+      (number))
+    (enum_member
+      (identifier)
+      (number))
+    (enum_member
+      (identifier)
+      (number))
+    (enum_member
+      (identifier)
+      (number))
+    (enum_member
+      (identifier)
+      (number))
+    (enum_member
+      (identifier)
+      (number))
+    (enum_member
+      (identifier)
+      (number))))
+
+
+==================
+enum value signs and comments
+==================
+
+enum E {
+  A = - 1,
+  B = -/*c*/2,
+  C = 3/*c*/,
+  D = /*c*/4,
+  E = - 0x10,
+  F = 1e+2,
+  G = 1e-0,
+  H = 0e999999,
+  I = 1e-999999,
+}
+
+---
+
+(source_file
+  (enum_declaration
+    (identifier)
+    (enum_member
+      (identifier)
+      (number))
+    (enum_member
+      (identifier)
+      (block_comment)
+      (number))
+    (enum_member
+      (identifier)
+      (number))
+    (block_comment)
+    (enum_member
+      (identifier)
+      (block_comment)
+      (number))
+    (enum_member
+      (identifier)
+      (number))
+    (enum_member
+      (identifier)
+      (number))
+    (enum_member
+      (identifier)
+      (number))
+    (enum_member
+      (identifier)
+      (number))
+    (enum_member
+      (identifier)
+      (number))))
