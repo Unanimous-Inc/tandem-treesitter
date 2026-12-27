@@ -16,7 +16,22 @@ const e = a?.b<f64>(1);
     (expression
       (primary_expression
         (call_expression
-          (primary_expression
+          (identifier)
+          (type_arguments
+            (primitive_type))
+          (arguments
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (member_expression
+            (expression
+              (primary_expression
+                (identifier)))
             (identifier))
           (type_arguments
             (primitive_type))
@@ -29,12 +44,15 @@ const e = a?.b<f64>(1);
     (expression
       (primary_expression
         (call_expression
-          (primary_expression
-            (member_expression
-              (expression
-                (primary_expression
-                  (identifier)))
-              (identifier)))
+          (member_expression
+            (expression
+              (primary_expression
+                (member_expression
+                  (expression
+                    (primary_expression
+                      (identifier)))
+                  (identifier))))
+            (identifier))
           (type_arguments
             (primitive_type))
           (arguments
@@ -46,16 +64,8 @@ const e = a?.b<f64>(1);
     (expression
       (primary_expression
         (call_expression
-          (primary_expression
-            (member_expression
-              (expression
-                (primary_expression
-                  (member_expression
-                    (expression
-                      (primary_expression
-                        (identifier)))
-                    (identifier))))
-              (identifier)))
+          (parenthesized_expression
+            (identifier))
           (type_arguments
             (primitive_type))
           (arguments
@@ -67,28 +77,11 @@ const e = a?.b<f64>(1);
     (expression
       (primary_expression
         (call_expression
-          (primary_expression
-            (parenthesized_expression
-              (expression
-                (primary_expression
-                  (identifier)))))
-          (type_arguments
-            (primitive_type))
-          (arguments
+          (optional_expression
             (expression
               (primary_expression
-                (number))))))))
-  (variable_declaration
-    (identifier)
-    (expression
-      (primary_expression
-        (call_expression
-          (primary_expression
-            (optional_expression
-              (expression
-                (primary_expression
-                  (identifier)))
-              (identifier)))
+                (identifier)))
+            (identifier))
           (type_arguments
             (primitive_type))
           (arguments
@@ -136,8 +129,7 @@ const c = f<f64>(1) < g<f64>(2);
       (binary_expression
         (primary_expression
           (call_expression
-            (primary_expression
-              (identifier))
+            (identifier)
             (type_arguments
               (primitive_type))
             (arguments
@@ -147,8 +139,7 @@ const c = f<f64>(1) < g<f64>(2);
         (expression
           (primary_expression
             (call_expression
-              (primary_expression
-                (identifier))
+              (identifier)
               (type_arguments
                 (primitive_type))
               (arguments
@@ -505,8 +496,7 @@ const g = f<f64>(1);
     (expression
       (primary_expression
         (call_expression
-          (primary_expression
-            (identifier))
+          (identifier)
           (type_arguments
             (primitive_type))
           (arguments
