@@ -30,7 +30,7 @@ scripts/
   run-tests.fish      run the tree-sitter corpus tests
   verify-corpus.fish  parse every .tdm in a tandem checkout and report failures
 test/corpus/
-  operators.txt       kind and is as operators and as names
+  operators.txt       kind and is as operators, nested kind/delete operands and names
   declarations.txt    extern, unsafe, qualified types, enum values, contextual names
   patterns.txt        pattern parameters and destructuring defaults
   statements.txt      switch defaults, for-in forms and defer labels
@@ -52,6 +52,7 @@ Every one of these is a place a JavaScript-derived grammar would be subtly wrong
 | every statement ends in `;` | ASI | nothing is terminated by a line break |
 | `abstract`, `interface`, `enum`, `type`, `defer`, `delete`, `mut`, `as`, `from`, `default`, `static`, `get`, `set`, `private`, `public`, `protected`, `extends`, `implements`, `kind`, `is`, `extern`, `load`, `unsafe` are contextual names | reserved words | they still parse as identifiers, and highlight as keywords only where the node they build says so |
 | `kind expr` is a prefix operator word; `a is B` is a binary operator word | `typeof`, `instanceof` | neither word is reserved: `kind(x)`, `kind[0]`, `kind - 1`, `Object.is` and `const is = false` still read as names |
+| `kind` takes a full unary operand, including nested `kind` and `delete`: `kind kind x`, `kind kind x as T`, `kind delete x.y` and `kind delete f<T>().x` parse while `kind delete x.y as T`, `kind delete x.y?.z`, `kind delete x.y++`, `kind delete x.y()` and `kind delete true.x` are rejected; `kind` is not a postfix base, so `kind x.y` is `kind (x.y)` and `(kind x).y` needs parentheses | JavaScript has no `kind` operator | `kind_expression`, `_kind_operand`, `_kind_delete` |
 | `extern "m" fn cos(x: f64): f64;` and `unsafe { }` | no FFI surface | `extern_declaration` and `unsafe_block`; `extern load "lib" fn ...` binds through dlopen |
 | `flex.LayoutNode`, `web.Request` | qualified types are not a thing | `qualified_type`; `implements Has<f64>` takes type arguments |
 | `fn dist({ x, y }: Point)` | destructuring parameters | `parameter` takes an object or array pattern; array slots take defaults and nest |
@@ -125,7 +126,7 @@ scripts/run-tests.fish
 ```
 
 or `tree-sitter test` directly. The tests cover the operator words and their
-name readings, `as` precedence, extern and unsafe, qualified types, primitive
+name readings, nested `kind`/`delete` operands, `as` precedence, extern and unsafe, qualified types, primitive
 types, contextual names, pattern parameters, destructuring defaults, function
 types, empty enums, enum values and their range and syntax errors, switch
 defaults, for-in forms, defer loop labels, import and export forms, generic calls, `new`, `super`,
