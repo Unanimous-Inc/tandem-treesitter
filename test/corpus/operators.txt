@@ -418,9 +418,7 @@ const f = x++ as T;
     (expression
       (as_expression
         (update_expression
-          (expression
-            (primary_expression
-              (identifier))))
+          (identifier))
         (type_identifier
           (identifier))))))
 

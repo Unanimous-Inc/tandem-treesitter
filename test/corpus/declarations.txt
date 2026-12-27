@@ -253,13 +253,11 @@ class Half {
             (expression_statement
               (expression
                 (assignment_expression
-                  (expression
-                    (primary_expression
-                      (member_expression
-                        (expression
-                          (primary_expression
-                            (identifier)))
-                        (identifier))))
+                  (member_expression
+                    (expression
+                      (primary_expression
+                        (identifier)))
+                    (identifier))
                   (expression
                     (primary_expression
                       (identifier))))))))))))
