@@ -138,8 +138,10 @@ module.exports = grammar({
     [$.class_member],
     [$._delete_member_expression, $.member_expression],
     [$.primary_expression, $._parenthesized_target],
-    [$.primary_expression, $.parameter, $._parenthesized_target],
     [$.primary_expression, $._generic_callee],
+    [$.primary_expression, $._parenthesized_generic_callee, $._parenthesized_target],
+    [$.primary_expression, $._parenthesized_generic_callee, $.parameter, $._parenthesized_target],
+    [$._parenthesized_generic_callee, $._parenthesized_target],
     [$._optional_member_expression, $.optional_expression],
   ],
 
@@ -1106,11 +1108,23 @@ module.exports = grammar({
       choice(
         $._identifier,
         $.member_expression,
-        alias($._optional_member_expression, $.optional_expression)
+        alias($._optional_member_expression, $.optional_expression),
+        alias($._parenthesized_generic_callee, $.parenthesized_expression)
       ),
 
     _optional_member_expression: ($) =>
       prec(PREC.member, seq(field('object', $.expression), '?.', field('rest', $._property_name))),
+
+    _parenthesized_generic_callee: ($) =>
+      seq(
+        '(',
+        choice(
+          $._identifier,
+          $.member_expression,
+          alias($._parenthesized_generic_callee, $.parenthesized_expression)
+        ),
+        ')'
+      ),
 
     arguments: ($) =>
       seq('(', commaSep(choice($.spread_element, $.named_argument, $.expression)), optional(','), ')'),
