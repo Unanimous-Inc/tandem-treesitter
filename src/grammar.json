@@ -3032,7 +3032,7 @@
           "name": "name",
           "content": {
             "type": "SYMBOL",
-            "name": "_property_name"
+            "name": "_identifier"
           }
         },
         {
@@ -3407,7 +3407,7 @@
           "name": "name",
           "content": {
             "type": "SYMBOL",
-            "name": "_property_name"
+            "name": "_identifier"
           }
         },
         {
