@@ -82,3 +82,15 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
   `abstract get class(): f64;` and `abstract get x<T>(): f64;` are rejected.
 - Add corpus tests for contextual accessor names, keyword accessor names,
   generic accessors and their abstract forms.
+- Allow `defer` as a loop label, matching parser.c's label check that runs
+  before its `defer` statement check: `defer: while (true) { break defer; }`,
+  `defer: for (;;) { continue defer; }`,
+  `defer: for (const x of xs) { break defer; }`,
+  `defer: for (const k in o) { continue defer; }`,
+  `defer: for await (const x of xs) { break defer; }` and
+  `defer: do { break defer; } while (true);` parse while `defer: switch (x) {}`,
+  `defer: { }`, `defer: x;`, `defer;`, `defer = 1;`, `defer.foo;` and
+  `defer?.foo;` are rejected.
+- Add corpus tests for `defer` labels on while, do, for, for-of, for-in and
+  for-await loops, invalid `defer` label targets and bare `defer` statement
+  errors.
