@@ -9,8 +9,8 @@ against the compiler's own front end — `compiler/lexer.c`, `compiler/parser.c`
 `compiler/ast.h` — not against JavaScript's, and the differences are listed
 below, because a highlighter that guesses is worse than none.
 
-**Docs status:** documents the grammar against Tandem 4.12.1 at `40ac774`,
-checked at `0f76947`. The corpus numbers below were measured against that
+**Docs status:** documents the grammar against Tandem 4.13.0 at `08e11b5`,
+checked at `04ae09a`. The corpus numbers below were measured against that
 checkout; the type list was corrected against that compiler, which answers
 `Unknown type` for `never`.
 
@@ -45,7 +45,7 @@ Every one of these is a place a JavaScript-derived grammar would be subtly wrong
 | types: `any bool boolean fn null number string undefined unknown void`, `T[]`, `[A, B]`, `A \| B`, `fn(a: T): R`, `(a: T) => R`, `Box<number>` | TypeScript's set | `_type` |
 
 One row of `grammar.js` is still ahead of the compiler: `primitive_type`
-(`grammar.js:454`) lists `never`, which the checker refuses with `Unknown type
+(`grammar.js:465`) lists `never`, which the checker refuses with `Unknown type
 'never'`. It costs nothing to highlight and it is the grammar's only name the
 language does not have; removing it is the next change to that rule.
 
@@ -89,22 +89,25 @@ loses a file is a regression even if the diff looks harmless.
 
 ### Where it stands
 
-**1076 of 1182 files parse with no `ERROR` and no `MISSING` node.** That is the
-whole corpus in the Tandem checkout at `40ac774` (`benchmarks/`, `examples/`,
-`tests/`, `demos/`), measured with this grammar. The 106 that do not:
+**1156 of 1291 files parse with no `ERROR` and no `MISSING` node.** That is the
+whole corpus in the Tandem checkout at `08e11b5` (`benchmarks/`, `examples/`,
+`tests/`, `demos/`), measured with this grammar. The 135 that do not:
 
-- **14 fixtures that are deliberately invalid Tandem** (`tests/negative/`): a
+- **15 files under `tests/negative/`**: 14 deliberately invalid fixtures (a
   missing semicolon, a missing `(`, an unexpected character, an unterminated
-  string, an unterminated block comment. A parse error is the correct answer.
-- **2 `package.tdm` manifests**, which are `name = "geometry"` lines rather than
+  string, an unterminated block comment), where a parse error is the correct
+  answer, plus `983-an-exported-alias-is-not-a-value.ok.tdm`, a valid file whose
+  qualified type names the grammar does not parse yet.
+- **5 `package.tdm` manifests**, which are `name = "geometry"` lines rather than
   source; `tandem fmt`, `lint` and `check` skip them by name.
-- **90 real files.** 62 of them are one thing: the **operator words `kind` and
-  `is`** (`if (kind x === "string")`, `assert(e is Error)`, `parts.push(kind
-  kind)`), which the language gained after this grammar was written and which
-  the grammar still reads as plain identifiers. The other 28 are narrower: an
-  elided slot in an array pattern (`[a, , c]`), an optional destructuring
-  parameter (`{ x }?: any`), and a handful of shapes the compiler's own
-  `tests/cases` exercises that this grammar has never seen.
+- **115 real files.** 68 have every error on a line using the **operator words
+  `kind` and `is`** (`if (kind x === "string")`, `assert(e is Error)`,
+  `parts.push(kind kind)`), which the language gained after this grammar was
+  written and which the grammar still reads as plain identifiers. 10 more have
+  some `kind`/`is` errors alongside other shapes. The remaining 37 have none:
+  the `extern` FFI declarations, class accessors and generic inheritance, layout
+  and TUI cases, pattern and destructuring cases, and a handful of shapes the
+  compiler's own `tests/cases` exercises that this grammar has never seen.
 
 The number moves whenever the language does. Re-run the measurement rather
 than trusting this paragraph:
