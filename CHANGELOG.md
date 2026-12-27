@@ -94,3 +94,19 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
 - Add corpus tests for `defer` labels on while, do, for, for-of, for-in and
   for-await loops, invalid `defer` label targets and bare `defer` statement
   errors.
+- Allow nested `kind` and `delete` operands, matching parser.c's unary
+  operand: `kind kind x`, `kind kind 1`, `kind kind { a: 1 }`,
+  `kind kind new Box()`, `kind kind x.y`, `kind kind f()`,
+  `kind kind x as T`, `kind kind x as T as U`, `kind kind x.y as T`,
+  `kind kind x++`, `kind kind x?.y`, `kind kind delete x.y`,
+  `kind delete x.y`, `kind delete x[0]`, `kind delete f().x`,
+  `kind delete f()[0]`, `kind delete x.y.z`, `kind delete x.y[0]`,
+  `kind delete x++.y`, `kind delete x++[0]`, `kind delete f<T>().x`,
+  `kind delete x.y<T>().z`, `kind delete (x).y`, `kind delete(x) as T` and
+  `kind delete(x).y as T` parse. `kind` is not a postfix base, so
+  `kind delete x.y as T`, `kind delete x.y?.z`, `kind delete x.y++`,
+  `kind delete x.y()`, `kind delete true.x`, `kind delete class.x`,
+  `kind delete kind x.y` and `kind delete is x` are rejected.
+- Add corpus tests for nested `kind` operands, `kind` with `as`, update and
+  optional operands, `kind delete` operands, `kind delete` postfix chains and
+  invalid `kind delete` operands and chains.
