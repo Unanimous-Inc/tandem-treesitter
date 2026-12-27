@@ -1,0 +1,76 @@
+==================
+missing semicolon
+:error
+==================
+
+let x = 1
+
+---
+
+(source_file)
+
+==================
+missing parens on if
+:error
+==================
+
+if x { }
+
+---
+
+(source_file)
+
+==================
+unexpected character
+:error
+==================
+
+let x = 1 @ 2;
+
+---
+
+(source_file)
+
+==================
+unterminated string
+:error
+==================
+
+let s = "abc;
+
+---
+
+(source_file)
+
+==================
+unterminated block comment
+:error
+==================
+
+/* never closed
+
+---
+
+(source_file)
+
+==================
+typeof is not a Tandem operator
+:error
+==================
+
+const t = typeof x;
+
+---
+
+(source_file)
+
+==================
+instanceof is not a Tandem operator
+:error
+==================
+
+const t = x instanceof Box;
+
+---
+
+(source_file)
