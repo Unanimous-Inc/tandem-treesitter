@@ -151,6 +151,7 @@ module.exports = grammar({
     [$.expression, $._plain_expression],
     [$.call_expression, $._plain_call_expression],
     [$.member_expression, $._plain_member_expression],
+    [$.update_expression, $._plain_postfix_update_expression],
     [$._generic_callee, $._plain_generic_callee],
     [$.primary_expression, $._generic_callee, $._plain_generic_callee],
   ],
@@ -1309,12 +1310,29 @@ module.exports = grammar({
         alias($._parenthesized_generic_callee, $.parenthesized_expression)
       ),
 
+    _plain_postfix_update_expression: ($) =>
+      prec.left(
+        PREC.update,
+        seq(
+          field(
+            'argument',
+            choice(
+              $._identifier,
+              $.member_expression,
+              $.index_expression,
+              alias($._parenthesized_target, $.parenthesized_expression)
+            )
+          ),
+          field('operator', choice('++', '--'))
+        )
+      ),
+
     _plain_expression: ($) =>
       choice(
         alias($._plain_primary_expression, $.primary_expression),
         $.new_expression,
         $.function_expression,
-        $.update_expression
+        alias($._plain_postfix_update_expression, $.update_expression)
       ),
 
     _plain_primary_expression: ($) =>
