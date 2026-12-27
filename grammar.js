@@ -607,10 +607,22 @@ module.exports = grammar({
 
     _binding_pattern: ($) => choice($.object_pattern, $.array_pattern),
 
+    // parser.c requires a rest element to be last, with no comma after it;
+    // a trailing comma is allowed only after an ordinary entry.
     object_pattern: ($) =>
       seq(
         '{',
-        commaSep(
+        repeat(
+          seq(
+            choice(
+              $.pair_pattern,
+              $.object_assignment_pattern,
+              $.shorthand_property_identifier_pattern
+            ),
+            ','
+          )
+        ),
+        optional(
           choice(
             $.pair_pattern,
             $.object_assignment_pattern,
@@ -618,7 +630,6 @@ module.exports = grammar({
             $.rest_pattern
           )
         ),
-        optional(','),
         '}'
       ),
 
@@ -633,12 +644,13 @@ module.exports = grammar({
     rest_pattern: ($) => seq('...', field('value', $._identifier)),
 
     // A comma on its own is an elided slot: `const [, second] = pair`.
+    // parser.c requires a rest element to be last and forbids a default on it.
     array_pattern: ($) =>
-      seq('[', repeat(choice($.pattern_element, ',')), ']'),
+      seq('[', repeat(choice($.pattern_element, ',')), optional($.rest_pattern), ']'),
 
     pattern_element: ($) =>
       seq(
-        choice($._pattern, $.rest_pattern),
+        $._pattern,
         optional(seq('=', field('default', $.expression)))
       ),
 
