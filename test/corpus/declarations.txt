@@ -1,0 +1,373 @@
+==================
+extern linked declaration
+==================
+
+extern "m" fn cos(x: f64): f64;
+
+---
+
+(source_file
+  (extern_declaration
+    (string)
+    (identifier)
+    (extern_parameters
+      (extern_parameter
+        (identifier)
+        (c_type)))
+    (c_type)))
+
+==================
+extern load declaration
+==================
+
+extern load "libz.so.1" fn zlibVersion(): cstring;
+
+---
+
+(source_file
+  (extern_declaration
+    (string)
+    (identifier)
+    (extern_parameters)
+    (c_type)))
+
+==================
+extern declaration with no return type
+==================
+
+extern "c" fn getpid();
+
+---
+
+(source_file
+  (extern_declaration
+    (string)
+    (identifier)
+    (extern_parameters)))
+
+==================
+unsafe block
+==================
+
+unsafe {
+  let x = 1;
+}
+
+---
+
+(source_file
+  (unsafe_block
+    (block
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (number)))))))
+
+==================
+qualified type names
+==================
+
+fn rect(node: flex.LayoutNode): ui.TextRenderable {
+  return node;
+}
+
+const options: pg.ConnectOptions = {};
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (qualified_type
+          (qualified_name
+            (identifier)
+            (identifier)))))
+    (qualified_type
+      (qualified_name
+        (identifier)
+        (identifier)))
+    (block
+      (return_statement
+        (expression
+          (primary_expression
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (qualified_type
+      (qualified_name
+        (identifier)
+        (identifier)))
+    (expression
+      (primary_expression
+        (object)))))
+
+==================
+generic implements
+==================
+
+class Impl implements Has<f64> {}
+
+---
+
+(source_file
+  (class_declaration
+    (identifier)
+    (qualified_name
+      (identifier))
+    (type_arguments
+      (primitive_type))
+    (class_body)))
+
+==================
+primitive types
+==================
+
+let a: i8 = 1;
+let b: u64 = 2;
+let c: f64 = 3;
+let d: char = "x";
+let e: cstring = s;
+let f: ptr = p;
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (primitive_type)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (primitive_type)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (primitive_type)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (primitive_type)
+    (expression
+      (primary_expression
+        (string))))
+  (variable_declaration
+    (identifier)
+    (primitive_type)
+    (expression
+      (primary_expression
+        (identifier))))
+  (variable_declaration
+    (identifier)
+    (primitive_type)
+    (expression
+      (primary_expression
+        (identifier)))))
+
+==================
+class field named private and method named get
+==================
+
+class Half {
+  private: f64 = 0;
+  get(self: Half): f64 { return self.private * 2; }
+  get value(self: Half): f64 { return self.private; }
+  set value(self: Half, v: f64) { self.private = v; }
+}
+
+---
+
+(source_file
+  (class_declaration
+    (identifier)
+    (class_body
+      (class_member
+        (field_definition
+          (identifier)
+          (primitive_type)
+          (expression
+            (primary_expression
+              (number)))))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (type_identifier
+                (identifier))))
+          (primitive_type)
+          (block
+            (return_statement
+              (expression
+                (binary_expression
+                  (expression
+                    (primary_expression
+                      (member_expression
+                        (expression
+                          (primary_expression
+                            (identifier)))
+                        (identifier))))
+                  (expression
+                    (primary_expression
+                      (number)))))))))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (type_identifier
+                (identifier))))
+          (primitive_type)
+          (block
+            (return_statement
+              (expression
+                (primary_expression
+                  (member_expression
+                    (expression
+                      (primary_expression
+                        (identifier)))
+                    (identifier))))))))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (type_identifier
+                (identifier)))
+            (parameter
+              (identifier)
+              (primitive_type)))
+          (block
+            (expression_statement
+              (expression
+                (assignment_expression
+                  (expression
+                    (primary_expression
+                      (member_expression
+                        (expression
+                          (primary_expression
+                            (identifier)))
+                        (identifier))))
+                  (expression
+                    (primary_expression
+                      (identifier))))))))))))
+
+==================
+contextual words as identifiers
+==================
+
+const type = 1;
+const delete = 2;
+const abstract = 3;
+const get = 4;
+const set = 5;
+const extern = 6;
+const load = 7;
+const unsafe = 8;
+const defer = 9;
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number)))))
+
+==================
+delete operator and delete method
+==================
+
+delete obj.key;
+delete obj[0];
+m.delete("k");
+
+---
+
+(source_file
+  (expression_statement
+    (expression
+      (delete_expression
+        (member_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (identifier)))))
+  (expression_statement
+    (expression
+      (delete_expression
+        (index_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (expression
+            (primary_expression
+              (number)))))))
+  (expression_statement
+    (expression
+      (primary_expression
+        (call_expression
+          (expression
+            (primary_expression
+              (member_expression
+                (expression
+                  (primary_expression
+                    (identifier)))
+                (identifier))))
+          (arguments
+            (expression
+              (primary_expression
+                (string)))))))))
