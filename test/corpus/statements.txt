@@ -1,0 +1,83 @@
+==================
+switch default placement
+==================
+
+switch (x) {
+  default:
+    break;
+  case 1:
+    break;
+}
+
+switch (y) {
+  case 1:
+    break;
+  default:
+    break;
+}
+
+---
+
+(source_file
+  (switch_statement
+    (expression
+      (primary_expression
+        (identifier)))
+    (switch_body
+      (switch_default
+        (break_statement))
+      (switch_case
+        (expression
+          (primary_expression
+            (number)))
+        (break_statement))))
+  (switch_statement
+    (expression
+      (primary_expression
+        (identifier)))
+    (switch_body
+      (switch_case
+        (expression
+          (primary_expression
+            (number)))
+        (break_statement))
+      (switch_default
+        (break_statement)))))
+
+==================
+for-in forms
+==================
+
+for (const x of xs) {}
+for (const k in o) {}
+for (let x: f64 in o) {}
+for await (const x of xs) {}
+
+---
+
+(source_file
+  (for_in_statement
+    (identifier)
+    (expression
+      (primary_expression
+        (identifier)))
+    (block))
+  (for_in_statement
+    (identifier)
+    (expression
+      (primary_expression
+        (identifier)))
+    (block))
+  (for_in_statement
+    (identifier)
+    (primitive_type)
+    (expression
+      (primary_expression
+        (identifier)))
+    (block))
+  (for_in_statement
+    (identifier)
+    (expression
+      (primary_expression
+        (identifier)))
+    (block)))
