@@ -506,3 +506,325 @@ const c = kind x as T as U;
               (identifier)))
           (type_identifier
             (identifier)))))))
+
+==================
+nested kind operands
+==================
+
+const a = kind kind x;
+const b = kind kind 1;
+const c = kind kind true;
+const d = kind kind { a: 1 };
+const e = kind kind new Box();
+const f = kind kind x.y;
+const g = kind kind f();
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (identifier)))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (number)))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (true)))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (object
+            (pair
+              (identifier)
+              (expression
+                (primary_expression
+                  (number)))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (new_expression
+            (qualified_name
+              (identifier))
+            (arguments))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (member_expression
+            (identifier)
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (call_expression
+            (identifier)
+            (arguments)))))))
+
+==================
+nested kind with as, update and optional operands
+==================
+
+const a = kind kind x as T;
+const b = kind kind x as T as U;
+const c = kind kind x.y as T;
+const d = kind kind x++;
+const e = kind kind x?.y;
+const f = kind kind delete x.y;
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (as_expression
+            (identifier)
+            (type_identifier
+              (identifier)))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (as_expression
+            (as_expression
+              (identifier)
+              (type_identifier
+                (identifier)))
+            (type_identifier
+              (identifier)))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (as_expression
+            (member_expression
+              (identifier)
+              (identifier))
+            (type_identifier
+              (identifier)))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (update_expression
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (optional_expression
+            (identifier)
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (kind_expression
+          (delete_expression
+            (member_expression
+              (identifier)
+              (identifier))))))))
+
+==================
+kind delete operands
+==================
+
+const a = kind delete x.y;
+const b = kind delete x[0];
+const c = kind delete f().x;
+const d = kind delete f()[0];
+const e = kind delete x.y.z;
+const f = kind delete x.y[0];
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (delete_expression
+          (member_expression
+            (identifier)
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (delete_expression
+          (index_expression
+            (identifier)
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (delete_expression
+          (member_expression
+            (call_expression
+              (identifier)
+              (arguments))
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (delete_expression
+          (index_expression
+            (call_expression
+              (identifier)
+              (arguments))
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (delete_expression
+          (member_expression
+            (member_expression
+              (identifier)
+              (identifier))
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (delete_expression
+          (index_expression
+            (member_expression
+              (identifier)
+              (identifier))
+            (expression
+              (primary_expression
+                (number)))))))))
+
+==================
+kind delete postfix chains
+==================
+
+const a = kind delete x++.y;
+const b = kind delete x++[0];
+const c = kind delete f<T>().x;
+const d = kind delete x.y<T>().z;
+const e = kind delete (x).y;
+const f = kind delete(x) as T;
+const g = kind delete(x).y as T;
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (delete_expression
+          (member_expression
+            (update_expression
+              (identifier))
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (delete_expression
+          (index_expression
+            (update_expression
+              (identifier))
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (delete_expression
+          (member_expression
+            (call_expression
+              (identifier)
+              (type_arguments
+                (type_identifier
+                  (identifier)))
+              (arguments))
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (delete_expression
+          (member_expression
+            (call_expression
+              (member_expression
+                (identifier)
+                (identifier))
+              (type_arguments
+                (type_identifier
+                  (identifier)))
+              (arguments))
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (member_expression
+          (call_expression
+            (identifier)
+            (arguments
+              (expression
+                (primary_expression
+                  (identifier)))))
+          (identifier)))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (as_expression
+          (call_expression
+            (identifier)
+            (arguments
+              (expression
+                (primary_expression
+                  (identifier)))))
+          (type_identifier
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (as_expression
+          (member_expression
+            (call_expression
+              (identifier)
+              (arguments
+                (expression
+                  (primary_expression
+                    (identifier)))))
+            (identifier))
+          (type_identifier
+            (identifier)))))))

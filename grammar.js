@@ -143,19 +143,18 @@ module.exports = grammar({
     [$._constructor_class_member, $._non_constructor_class_member],
     [$._non_constructor_class_member],
     [$.class_body],
-    [$._delete_member_expression, $.member_expression],
     [$.primary_expression, $._parenthesized_target],
     [$.primary_expression, $._generic_callee],
     [$.primary_expression, $._parenthesized_generic_callee, $._name_parameter, $._parenthesized_target],
     [$._parenthesized_generic_callee, $._parenthesized_target],
-    [$._optional_member_expression, $.optional_expression],
     [$.primary_expression, $._plain_primary_expression],
-    [$.expression, $._plain_expression],
     [$.call_expression, $._plain_call_expression],
     [$.member_expression, $._plain_member_expression],
     [$.update_expression, $._plain_postfix_update_expression],
     [$._generic_callee, $._plain_generic_callee],
     [$.primary_expression, $._generic_callee, $._plain_generic_callee],
+    [$.expression, $._expression_without_kind],
+    [$._expression_without_kind, $._plain_expression],
   ],
 
   rules: {
@@ -912,6 +911,30 @@ module.exports = grammar({
         $.arrow_function
       ),
 
+    // parser.c's `kind` is a unary expression, not a postfix base: `kind x.y`
+    // is `kind (x.y)` and `kind x as T` is `kind (x as T)`. Parentheses are
+    // what make a kind expression a member, index, optional or call object.
+    _expression_without_kind: ($) =>
+      choice(
+        $.primary_expression,
+        $.assignment_expression,
+        $.ternary_expression,
+        $.binary_expression,
+        $.logical_expression,
+        $.is_expression,
+        $.in_expression,
+        $.as_expression,
+        $.unary_expression,
+        $.update_expression,
+        $.await_expression,
+        $.yield_expression,
+        $.borrow_expression,
+        $.delete_expression,
+        $.new_expression,
+        $.function_expression,
+        $.arrow_function
+      ),
+
     primary_expression: ($) =>
       choice(
         $.call_expression,
@@ -1077,6 +1100,13 @@ module.exports = grammar({
 
     _kind_operand: ($) =>
       choice(
+        $._kind_operand_plain,
+        $.kind_expression,
+        alias($._kind_delete, $.delete_expression)
+      ),
+
+    _kind_operand_plain: ($) =>
+      choice(
         $._kind_atom,
         alias($._kind_call, $.call_expression),
         alias($._kind_member, $.member_expression),
@@ -1086,12 +1116,14 @@ module.exports = grammar({
       ),
 
     // `kind x as T` is `kind (x as T)`: the compiler's `kind` operand is a
-    // full unary, so `as` wraps the operand before `kind` sees it.
+    // full unary, so `as` wraps the operand before `kind` sees it. Nested
+    // `kind` and `delete` operands are not bases for `as`: parser.c reads
+    // `kind delete x.y as T` as `delete (x.y as T)` and rejects it.
     _kind_as: ($) =>
       prec.left(
         PREC.as,
         seq(
-          field('value', choice($._kind_operand, alias($._kind_as, $.as_expression))),
+          field('value', choice($._kind_operand_plain, alias($._kind_as, $.as_expression))),
           prec(PREC.as, 'as'),
           field('type', $._type)
         )
@@ -1151,7 +1183,7 @@ module.exports = grammar({
       prec(
         PREC.kind_call,
         seq(
-          field('function', $._kind_operand),
+          field('function', $._kind_operand_plain),
           optional(field('type_arguments', $.type_arguments)),
           field('arguments', $.arguments)
         )
@@ -1160,20 +1192,20 @@ module.exports = grammar({
     _kind_member: ($) =>
       prec(
         PREC.kind_member,
-        seq(field('object', choice($._kind_operand, $.super)), '.', field('property', $._property_name))
+        seq(field('object', choice($._kind_operand_plain, $.super)), '.', field('property', $._property_name))
       ),
 
     _kind_index: ($) =>
       prec(
         PREC.kind_member,
-        seq(field('object', $._kind_operand), '[', field('index', $.expression), ']')
+        seq(field('object', $._kind_operand_plain), '[', field('index', $.expression), ']')
       ),
 
     _kind_optional: ($) =>
       prec(
         PREC.kind_member,
         seq(
-          field('object', $._kind_operand),
+          field('object', $._kind_operand_plain),
           '?.',
           field('rest', choice($._property_name, seq('[', $.expression, ']'), $.arguments))
         )
@@ -1182,7 +1214,97 @@ module.exports = grammar({
     _kind_update: ($) =>
       prec.left(
         PREC.kind_member,
-        seq(field('argument', $._kind_operand), field('operator', choice('++', '--')))
+        seq(field('argument', $._kind_operand_plain), field('operator', choice('++', '--')))
+      ),
+
+    // `kind delete x.y`: parser.c starts the delete operator only when a name
+    // follows it, and accepts only a member or index as the operand. The
+    // chain may contain calls, indexes, members and postfix updates, but no
+    // optional step or `as`, which would make the delete operand invalid.
+    _kind_delete: ($) =>
+      prec(
+        PREC.kind_member,
+        seq(
+          'delete',
+          field(
+            'argument',
+            choice(
+              alias($._kind_delete_member, $.member_expression),
+              alias($._kind_delete_index, $.index_expression)
+            )
+          )
+        )
+      ),
+
+    _kind_delete_primary: ($) =>
+      choice(
+        $._identifier,
+        alias($._kind_delete_call, $.call_expression),
+        alias($._kind_delete_member, $.member_expression),
+        alias($._kind_delete_index, $.index_expression),
+        alias($._kind_delete_update, $.update_expression)
+      ),
+
+    _kind_delete_call: ($) =>
+      choice(
+        prec.dynamic(
+          2,
+          prec(
+            PREC.kind_member + 1,
+            seq(
+              field(
+                'function',
+                choice($._identifier, alias($._kind_delete_member, $.member_expression))
+              ),
+              field('type_arguments', $.type_arguments),
+              field('arguments', $.arguments)
+            )
+          )
+        ),
+        prec(
+          PREC.kind_member + 1,
+          seq(
+            field('function', $._kind_delete_primary),
+            field('arguments', $.arguments)
+          )
+        )
+      ),
+
+    _kind_delete_member: ($) =>
+      prec(
+        PREC.kind_member + 1,
+        seq(
+          field('object', $._kind_delete_primary),
+          '.',
+          field('property', $._property_name)
+        )
+      ),
+
+    _kind_delete_index: ($) =>
+      prec(
+        PREC.kind_member + 1,
+        seq(
+          field('object', $._kind_delete_primary),
+          '[',
+          field('index', $.expression),
+          ']'
+        )
+      ),
+
+    _kind_delete_update: ($) =>
+      prec.left(
+        PREC.kind_member + 1,
+        seq(
+          field(
+            'argument',
+            choice(
+              $._identifier,
+              alias($._kind_delete_member, $.member_expression),
+              alias($._kind_delete_index, $.index_expression)
+            )
+          ),
+          field('operator', choice('++', '--'))
+        )
       ),
 
     update_expression: ($) =>
@@ -1385,14 +1507,14 @@ module.exports = grammar({
     // parser.c only allows `super` as the object of a member access or as a
     // call: `super` alone and `super?.x` are errors.
     member_expression: ($) =>
-      prec(PREC.member, seq(field('object', choice($.expression, $.super)), '.', field('property', $._property_name))),
+      prec(PREC.member, seq(field('object', choice(alias($._expression_without_kind, $.expression), $.super)), '.', field('property', $._property_name))),
 
     index_expression: ($) =>
-      prec(PREC.member, seq(field('object', $.expression), '[', field('index', $.expression), ']')),
+      prec(PREC.member, seq(field('object', alias($._expression_without_kind, $.expression)), '[', field('index', $.expression), ']')),
 
     // a?.b, a?.[k], a?.()
     optional_expression: ($) =>
-      prec(PREC.member, seq(field('object', $.expression), '?.', field('rest', choice($._property_name, seq('[', $.expression, ']'), $.arguments)))),
+      prec(PREC.member, seq(field('object', alias($._expression_without_kind, $.expression)), '?.', field('rest', choice($._property_name, seq('[', $.expression, ']'), $.arguments)))),
 
     // parser.c only reads type arguments after a simple name, and only when
     // the matching '>' is followed by '(' (type_args_ahead). A qualified
