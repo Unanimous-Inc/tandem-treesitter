@@ -601,7 +601,6 @@ module.exports = grammar({
       seq(
         choice('get', 'set'),
         field('name', $._identifier),
-        optional(field('type_parameters', $.type_parameters)),
         field('parameters', $.parameters),
         optional(seq(':', field('return_type', $._type))),
         field('body', $.block)
@@ -649,7 +648,6 @@ module.exports = grammar({
       seq(
         choice('get', 'set'),
         field('name', $._identifier),
-        optional(field('type_parameters', $.type_parameters)),
         field('parameters', alias($._abstract_parameters, $.parameters)),
         optional(seq(':', field('return_type', $._type))),
         ';'
