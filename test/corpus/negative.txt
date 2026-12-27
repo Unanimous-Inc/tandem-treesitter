@@ -1986,3 +1986,26 @@ enum E { A = 1 + 2 }
 
 (source_file)
 
+
+==================
+prefix update call is not a target
+:error
+==================
+
+++a();
+
+---
+
+(source_file)
+
+
+==================
+prefix update of postfix update call is not a target
+:error
+==================
+
+++a++();
+
+---
+
+(source_file)
