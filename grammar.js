@@ -1071,11 +1071,21 @@ module.exports = grammar({
     import_specifier: ($) =>
       seq(field('name', $._identifier), optional(seq('as', field('alias', $._identifier)))),
 
+    // `export default` takes a function, class, interface or expression, not
+    // an enum, type alias or variable declaration (parser.c's parse_export).
     export_statement: ($) =>
       seq(
         'export',
         choice(
-          seq('default', choice($._declaration, seq($.expression, ';'))),
+          seq(
+            'default',
+            choice(
+              $.function_declaration,
+              $.class_declaration,
+              $.interface_declaration,
+              seq($.expression, ';')
+            )
+          ),
           seq('*', optional(seq('as', field('name', $._identifier))), 'from', field('source', $.string), ';'),
           seq('{', commaSep($.export_specifier), optional(','), '}', optional(seq('from', field('source', $.string))), ';'),
           $._declaration
