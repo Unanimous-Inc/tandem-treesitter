@@ -13,3 +13,9 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
 - Add corpus tests for numeric separators and valid and invalid escapes. The
   corpus now parses 1299 of 1339 files, with 40 expected failures (35 invalid
   fixtures and 5 package manifests).
+- Restrict parenthesized assignment and update targets to names, members,
+  indexes and nested targets, matching `check_target`: `(a) = 1`, `((a)) = 1`,
+  `(a.b) = 1` and `(a[0]) = 1` parse, while `(1) = 2`, `(a?.b) = 1`, `(1)++`
+  and `(a?.b)++` are rejected.
+- Add corpus tests for parenthesized assignment and update targets and their
+  invalid forms.
