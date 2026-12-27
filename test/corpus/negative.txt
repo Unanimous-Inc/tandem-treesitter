@@ -2215,3 +2215,58 @@ class C { get new() {} }
 ---
 
 (source_file)
+
+==================
+abstract getter name cannot be a keyword
+:error
+==================
+
+abstract class C { abstract get class(): f64; }
+
+---
+
+(source_file)
+
+==================
+abstract setter name cannot be a keyword
+:error
+==================
+
+abstract class C { abstract set true(v: f64); }
+
+---
+
+(source_file)
+
+==================
+abstract getter name cannot be async
+:error
+==================
+
+abstract class C { abstract get async(): f64; }
+
+---
+
+(source_file)
+
+==================
+abstract getter name cannot be super
+:error
+==================
+
+abstract class C { abstract get super(): f64; }
+
+---
+
+(source_file)
+
+==================
+abstract getter name cannot be in
+:error
+==================
+
+abstract class C { abstract get in(): f64; }
+
+---
+
+(source_file)
