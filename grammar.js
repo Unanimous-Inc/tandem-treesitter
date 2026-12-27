@@ -101,6 +101,7 @@ module.exports = grammar({
     [$.function_type_parameters, $.parenthesized_type],
     [$.if_statement],
     [$.switch_body],
+    [$.member_modifier, $._field_modifier],
   ],
 
   rules: {
@@ -400,14 +401,26 @@ module.exports = grammar({
     // parses too.
     class_body: ($) => seq('{', repeat($.class_member), '}'),
 
+    // parser.c ties the member shape to its modifiers: an abstract method has
+    // no body, an ordinary method has a block, and a field cannot be abstract,
+    // async or a generator.
     class_member: ($) =>
-      seq(
-        repeat($.member_modifier),
-        choice($.method_definition, $.field_definition)
+      choice(
+        seq(repeat($.member_modifier), $.method_definition),
+        seq(repeat(alias($._field_modifier, $.member_modifier)), $.field_definition),
+        seq(
+          repeat($.member_modifier),
+          'abstract',
+          repeat(choice($.member_modifier, 'abstract')),
+          alias($._abstract_method_definition, $.method_definition)
+        )
       ),
 
     member_modifier: ($) =>
-      choice('static', 'abstract', 'async', 'private', 'public', 'protected', '*'),
+      choice('static', 'async', 'private', 'public', 'protected', '*'),
+
+    _field_modifier: ($) =>
+      choice('static', 'private', 'public', 'protected'),
 
     method_definition: ($) =>
       seq(
@@ -419,7 +432,17 @@ module.exports = grammar({
         optional(field('type_parameters', $.type_parameters)),
         field('parameters', $.parameters),
         optional(seq(':', field('return_type', $._type))),
-        choice(field('body', $.block), ';')
+        field('body', $.block)
+      ),
+
+    _abstract_method_definition: ($) =>
+      seq(
+        optional(choice('get', 'set')),
+        field('name', $._property_name),
+        optional(field('type_parameters', $.type_parameters)),
+        field('parameters', $.parameters),
+        optional(seq(':', field('return_type', $._type))),
+        ';'
       ),
 
     field_definition: ($) =>
