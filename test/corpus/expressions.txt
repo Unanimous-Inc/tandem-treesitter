@@ -882,3 +882,82 @@ parenthesized assignment targets
               (expression
                 (primary_expression
                   (number))))))))))
+
+==================
+parenthesized update targets
+==================
+
+(a)++;
+((a))++;
+(a.b)++;
+(a[0])++;
+++(a);
+++((a));
+++(a.b);
+++(a[0]);
+
+---
+
+(source_file
+  (expression_statement
+    (expression
+      (update_expression
+        (parenthesized_expression
+          (identifier)))))
+  (expression_statement
+    (expression
+      (update_expression
+        (parenthesized_expression
+          (parenthesized_expression
+            (identifier))))))
+  (expression_statement
+    (expression
+      (update_expression
+        (parenthesized_expression
+          (member_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (identifier))))))
+  (expression_statement
+    (expression
+      (update_expression
+        (parenthesized_expression
+          (index_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (expression
+              (primary_expression
+                (number))))))))
+  (expression_statement
+    (expression
+      (update_expression
+        (parenthesized_expression
+          (identifier)))))
+  (expression_statement
+    (expression
+      (update_expression
+        (parenthesized_expression
+          (parenthesized_expression
+            (identifier))))))
+  (expression_statement
+    (expression
+      (update_expression
+        (parenthesized_expression
+          (member_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (identifier))))))
+  (expression_statement
+    (expression
+      (update_expression
+        (parenthesized_expression
+          (index_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (expression
+              (primary_expression
+                (number)))))))))
