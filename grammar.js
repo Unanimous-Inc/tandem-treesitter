@@ -70,6 +70,8 @@ module.exports = grammar({
 
   conflicts: ($) => [
     [$.interface_declaration, $._reserved_identifier],
+    [$._default_class_declaration, $._reserved_identifier],
+    [$._default_function_declaration, $.function_expression],
     [$.enum_declaration, $._reserved_identifier],
     [$.type_alias_declaration, $._reserved_identifier],
     [$.delete_expression, $._reserved_identifier],
@@ -369,6 +371,20 @@ module.exports = grammar({
         field('body', $.block)
       ),
 
+    // `export default fn () {}` and `export default class {}` may omit the
+    // name; parser.c allows that only for a default export.
+    _default_function_declaration: ($) =>
+      seq(
+        optional('async'),
+        'fn',
+        optional('*'),
+        optional(field('name', $._identifier)),
+        optional(field('type_parameters', $.type_parameters)),
+        field('parameters', $.parameters),
+        optional(seq(':', field('return_type', $._type))),
+        field('body', $.block)
+      ),
+
     // ---- classes ---------------------------------------------------------
 
     class_declaration: ($) =>
@@ -376,6 +392,17 @@ module.exports = grammar({
         optional('abstract'),
         'class',
         field('name', $._identifier),
+        optional(field('type_parameters', $.type_parameters)),
+        optional(seq('extends', field('superclass', $.qualified_name), optional(field('type_arguments', $.type_arguments)))),
+        optional(seq('implements', commaSep1(seq($.qualified_name, optional($.type_arguments))))),
+        field('body', $.class_body)
+      ),
+
+    _default_class_declaration: ($) =>
+      seq(
+        optional('abstract'),
+        'class',
+        optional(field('name', $._identifier)),
         optional(field('type_parameters', $.type_parameters)),
         optional(seq('extends', field('superclass', $.qualified_name), optional(field('type_arguments', $.type_arguments)))),
         optional(seq('implements', commaSep1(seq($.qualified_name, optional($.type_arguments))))),
@@ -1080,8 +1107,8 @@ module.exports = grammar({
           seq(
             'default',
             choice(
-              $.function_declaration,
-              $.class_declaration,
+              alias($._default_function_declaration, $.function_declaration),
+              alias($._default_class_declaration, $.class_declaration),
               $.interface_declaration,
               seq($.expression, ';')
             )
