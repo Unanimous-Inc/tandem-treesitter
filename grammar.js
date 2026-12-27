@@ -1169,6 +1169,17 @@ module.exports = grammar({
     export_specifier: ($) =>
       seq(field('name', $._identifier), optional(seq('as', field('alias', $._identifier)))),
 
+    // parser.c's parse_export accepts N_DECL but not N_DESTRUCTURE: an
+    // exported `let`/`const` must name its binding.
+    _export_variable_declaration: ($) =>
+      seq(
+        field('kind', choice('let', 'const')),
+        field('name', $._identifier),
+        optional(seq(':', field('type', $._type))),
+        optional(seq('=', field('value', $.expression))),
+        ';'
+      ),
+
     _declaration: ($) =>
       choice(
         $.function_declaration,
@@ -1176,7 +1187,7 @@ module.exports = grammar({
         $.interface_declaration,
         $.enum_declaration,
         $.type_alias_declaration,
-        $.variable_declaration
+        alias($._export_variable_declaration, $.variable_declaration)
       ),
 
     import_expression: ($) =>
