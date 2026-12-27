@@ -76,6 +76,11 @@ module.exports = grammar({
     [$.primary_expression, $.delete_expression],
     [$._type, $.qualified_name, $.primary_expression],
     [$.generic_type, $.qualified_type],
+    [$.shorthand_property_identifier_pattern, $.property_identifier],
+    [$.tuple_type, $.array_pattern, $.array],
+    [$.tuple_type, $.array_pattern],
+    [$._type, $.qualified_name, $._pattern, $.primary_expression],
+    [$._type, $.qualified_name, $._pattern],
     [$._type, $.parameter, $.primary_expression, $.qualified_name],
     [$._type, $.qualified_name, $.parameter],
     [$.method_definition],
@@ -558,6 +563,8 @@ module.exports = grammar({
 
     _pattern: ($) => choice($.object_pattern, $.array_pattern, $._identifier),
 
+    _binding_pattern: ($) => choice($.object_pattern, $.array_pattern),
+
     object_pattern: ($) =>
       seq(
         '{',
@@ -565,6 +572,7 @@ module.exports = grammar({
           choice(
             $.pair_pattern,
             $.object_assignment_pattern,
+            $.shorthand_property_identifier_pattern,
             $.rest_pattern
           )
         ),
@@ -578,11 +586,19 @@ module.exports = grammar({
     object_assignment_pattern: ($) =>
       seq(field('key', $._identifier), '=', field('default', $.expression)),
 
+    shorthand_property_identifier_pattern: ($) => $._identifier,
+
     rest_pattern: ($) => seq('...', field('value', $._identifier)),
 
     // A comma on its own is an elided slot: `const [, second] = pair`.
     array_pattern: ($) =>
-      seq('[', repeat(choice($._pattern, $.rest_pattern, ',')), ']'),
+      seq('[', repeat(choice($.pattern_element, ',')), ']'),
+
+    pattern_element: ($) =>
+      seq(
+        choice($._pattern, $.rest_pattern),
+        optional(seq('=', field('default', $.expression)))
+      ),
 
     _pattern_key: ($) =>
       choice($._identifier, $.string, $.number, $.property_identifier),
@@ -956,7 +972,10 @@ module.exports = grammar({
     parameter: ($) =>
       seq(
         optional('...'),
-        field('name', $._identifier),
+        choice(
+          field('name', $._identifier),
+          field('pattern', $._binding_pattern)
+        ),
         optional('?'),
         optional(seq(':', field('type', $._type))),
         optional(seq('=', field('value', $.expression)))
