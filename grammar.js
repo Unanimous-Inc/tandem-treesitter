@@ -144,10 +144,16 @@ module.exports = grammar({
     [$._delete_member_expression, $.member_expression],
     [$.primary_expression, $._parenthesized_target],
     [$.primary_expression, $._generic_callee],
-    [$.primary_expression, $._parenthesized_generic_callee, $._parenthesized_target],
     [$.primary_expression, $._parenthesized_generic_callee, $.parameter, $._parenthesized_target],
     [$._parenthesized_generic_callee, $._parenthesized_target],
     [$._optional_member_expression, $.optional_expression],
+    [$.primary_expression, $._plain_primary_expression],
+    [$.expression, $._plain_expression],
+    [$.call_expression, $._plain_call_expression],
+    [$.member_expression, $._plain_member_expression],
+    [$.update_expression, $._plain_postfix_update_expression],
+    [$._generic_callee, $._plain_generic_callee],
+    [$.primary_expression, $._generic_callee, $._plain_generic_callee],
   ],
 
   rules: {
@@ -1237,15 +1243,117 @@ module.exports = grammar({
     _optional_member_expression: ($) =>
       prec(PREC.member, seq(field('object', $.expression), '?.', field('rest', $._property_name))),
 
+    // parser.c wraps a postfix chain in N_OPT_CHAIN when any `?.` appears in
+    // it, so a parenthesized callee is a member only when its own postfix
+    // spine has no optional step. `(a?.b.c)<T>(...)` is a comparison, while
+    // `(a?.b).c<T>(...)` and `((a?.b).c)<T>(...)` are generic calls.
     _parenthesized_generic_callee: ($) =>
       seq(
         '(',
         choice(
           $._identifier,
-          $.member_expression,
+          alias($._plain_member_expression, $.member_expression),
           alias($._parenthesized_generic_callee, $.parenthesized_expression)
         ),
         ')'
+      ),
+
+    _plain_member_expression: ($) =>
+      prec(
+        PREC.member,
+        seq(
+          field('object', choice(alias($._plain_expression, $.expression), $.super)),
+          '.',
+          field('property', $._property_name)
+        )
+      ),
+
+    _plain_index_expression: ($) =>
+      prec(
+        PREC.member,
+        seq(field('object', alias($._plain_expression, $.expression)), '[', field('index', $.expression), ']')
+      ),
+
+    _plain_call_expression: ($) =>
+      choice(
+        prec.dynamic(
+          2,
+          prec(
+            PREC.call,
+            seq(
+              field('function', $._plain_generic_callee),
+              field('type_arguments', $.type_arguments),
+              field('arguments', $.arguments)
+            )
+          )
+        ),
+        prec(
+          PREC.call,
+          seq(
+            field(
+              'function',
+              choice(
+                alias($._plain_primary_expression, $.primary_expression),
+                $.new_expression,
+                $.function_expression
+              )
+            ),
+            field('arguments', $.arguments)
+          )
+        )
+      ),
+
+    _plain_generic_callee: ($) =>
+      choice(
+        $._identifier,
+        alias($._plain_member_expression, $.member_expression),
+        alias($._parenthesized_generic_callee, $.parenthesized_expression)
+      ),
+
+    _plain_postfix_update_expression: ($) =>
+      prec.left(
+        PREC.update,
+        seq(
+          field(
+            'argument',
+            choice(
+              $._identifier,
+              $.member_expression,
+              $.index_expression,
+              alias($._parenthesized_target, $.parenthesized_expression)
+            )
+          ),
+          field('operator', choice('++', '--'))
+        )
+      ),
+
+    _plain_expression: ($) =>
+      choice(
+        alias($._plain_primary_expression, $.primary_expression),
+        $.new_expression,
+        $.function_expression,
+        alias($._plain_postfix_update_expression, $.update_expression)
+      ),
+
+    _plain_primary_expression: ($) =>
+      choice(
+        alias($._plain_call_expression, $.call_expression),
+        alias($._plain_member_expression, $.member_expression),
+        alias($._plain_index_expression, $.index_expression),
+        $.parenthesized_expression,
+        $._identifier,
+        $.super_call,
+        $.number,
+        $.string,
+        $.template_string,
+        $.regex,
+        $.true,
+        $.false,
+        $.null,
+        $.undefined,
+        $.array,
+        $.object,
+        $.import_expression
       ),
 
     arguments: ($) =>

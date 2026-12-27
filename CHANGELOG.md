@@ -23,7 +23,7 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
   parenthesized names/members, matching parser.c's name/member check for
   unparenthesized callees: literals, calls and optional calls/indexes before
   `<T>(...)` now stay comparisons. A parenthesized member containing an
-  optional chain such as `(a?.b.c)<T>(...)` still over-accepts.
+  optional chain such as `(a?.b.c)<T>(...)` was not yet restricted.
 - Add corpus tests for generic call callee shapes and restrictions; the
   highlight query captures the new direct callee shapes.
 - Reserve `constructor` as a class-member name while keeping it usable as an
@@ -41,3 +41,14 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
   do not count.
 - Add corpus tests for one constructor per class and duplicate constructor
   errors.
+- Restrict parenthesized generic callees to plain members: a parenthesized
+  member is a generic callee only when its own postfix chain has no optional
+  step, matching parser.c's `N_OPT_CHAIN` wrapping. `(a?.b).c<T>(...)`,
+  `((a?.b).c)<T>(...)`, `(a.b.c)<T>(...)`, `(a[0].b)<T>(...)`,
+  `(f().x)<T>(...)` and `(new Box().x)<T>(...)` parse, while
+  `(a?.b.c)<T>(...)`, `(a?.b().c)<T>(...)`, `(a?.b[0].c)<T>(...)`,
+  `(a.b?.c)<T>(...)` and `(a?.b.c.d)<T>(...)` stay comparisons. Plain member
+  objects keep postfix updates (`(a++.b)<T>(...)`) and reject prefix updates
+  (`(++a.b)<T>(...)`), matching parser.c's postfix chain.
+- Add corpus tests for parenthesized optional-chain generic callees, plain
+  member objects, optional-chain comparisons and prefix update comparisons.
