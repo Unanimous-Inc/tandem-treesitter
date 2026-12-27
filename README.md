@@ -69,7 +69,7 @@ Every one of these is a place a JavaScript-derived grammar would be subtly wrong
 | class member shape follows its modifiers: abstract methods have no body, ordinary methods have a block, and fields cannot be abstract, async or generators | JavaScript class fields and methods are looser | `class_member`, `method_definition`, `field_definition` |
 | member, class and interface names are names or keywords, never string or number literals; object and pattern keys may be literals | JavaScript allows computed and literal member names | `_property_name`, `_object_key`, `_pattern_key` |
 | `new Box<f64>()` takes type arguments only on a simple name; `new ns.Box<f64>()` and `new Box.bar<f64>()` are rejected | JavaScript has no generic `new` | `new_expression` |
-| generic call type arguments follow a primary expression, and `a < b` stays a comparison | JavaScript has no generic calls | `call_expression`, `binary_expression` |
+| generic call type arguments follow a name, member, optional member or parenthesized name/member; literals, calls and optional calls/indexes stay comparisons | JavaScript has no generic calls | `call_expression`, `_generic_callee`, `binary_expression` |
 | `super` is only a member object or a call: `super.foo` and `super()` parse, `super` alone, `super?.x` and `super[0]` do not | `super` is a keyword expression | `member_expression`, `super_call` |
 | an async arrow takes no type parameters; `<T>(x: T): T => x` is the generic arrow | JavaScript has no generic arrows | `arrow_function` |
 | keywords are tokens, not names; contextual words remain identifiers, and property/pattern keys take keywords back | JavaScript keywords are reserved everywhere | `reserved`, `_keyword_name`, `_property_name`, `_pattern_key` |
@@ -123,8 +123,9 @@ types, empty enums, switch defaults, for-in forms, import and export forms,
 generic calls, `new`, `super`, arrows, `this` as an identifier, class member
 shapes, accessors, keyword property names, contextual identifiers, extern
 `void` returns, assignment/update/delete targets, parenthesized targets,
-comparisons beside generic calls, numeric separators, string and template
-escapes, real-file shapes and the deliberately invalid shapes.
+comparisons beside generic calls, generic call callees, numeric separators,
+string and template escapes, real-file shapes and the deliberately invalid
+shapes.
 
 ## Verifying against the real corpus
 
