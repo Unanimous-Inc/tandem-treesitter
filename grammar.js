@@ -1125,8 +1125,13 @@ module.exports = grammar({
 
     // ---- modules ---------------------------------------------------------
 
+    // A clause import always names its module with `from`; a side-effect
+    // import is just the path string.
     import_statement: ($) =>
-      seq('import', choice($.import_clause, $.string), optional(seq('from', field('source', $.string))), ';'),
+      choice(
+        seq('import', $.import_clause, 'from', field('source', $.string), ';'),
+        seq('import', field('source', $.string), ';')
+      ),
 
     // Three forms only: named, namespace, default. Tandem has no
     // `import a, { b } from` combination.
