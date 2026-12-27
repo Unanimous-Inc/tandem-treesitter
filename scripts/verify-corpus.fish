@@ -44,12 +44,7 @@ if not command -q $cli
     exit 2
 end
 
-set -l files
-for directory in benchmarks examples tests demos
-    if test -d $checkout/$directory
-        set files $files (find $checkout/$directory -name '*.tdm' -type f | sort)
-    end
-end
+set -l files (find $checkout -name '*.tdm' -type f | sort)
 
 if test (count $files) -eq 0
     echo "verify-corpus: no .tdm files under $checkout" >&2

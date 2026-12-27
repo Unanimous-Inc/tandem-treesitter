@@ -103,17 +103,17 @@ shapes.
 scripts/verify-corpus.fish ~/Projects/tandem
 ```
 
-It parses every `.tdm` file under `benchmarks/`, `examples/`, `tests/` and
-`demos/` with the generated parser and reports how many parsed and how many
+It parses every `.tdm` file in the checkout with the generated parser and reports how many parsed and how many
 produced `ERROR` or `MISSING` nodes. The corpus is the acceptance test: a
 grammar change that loses a file is a regression even if the diff looks
 harmless. Pass `--cli PATH` if `tree-sitter` is not on `PATH`.
 
 ### Where it stands
 
-**1270 of 1294 files parse with no `ERROR` and no `MISSING` node.** That is the
-whole corpus in the Tandem checkout at `3bfdb61` (`benchmarks/`, `examples/`,
-`tests/`, `demos/`), measured with this grammar. The 24 that do not:
+**1315 of 1339 files parse with no `ERROR` and no `MISSING` node.** That is
+every `.tdm` file in the Tandem checkout at `3bfdb61` (`benchmarks/`,
+`examples/`, `tests/`, `demos/`, `std/`, `lib/`, `bench/`, `playground/`,
+`tools/`), measured with this grammar. The 24 that do not:
 
 - **19 fixtures that are deliberately invalid Tandem**: 14 under
   `tests/negative/` (a missing semicolon, a missing `(`, an unexpected
