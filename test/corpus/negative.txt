@@ -2270,3 +2270,58 @@ abstract class C { abstract get in(): f64; }
 ---
 
 (source_file)
+
+==================
+getter cannot have type parameters
+:error
+==================
+
+class C { get x<T>() {} }
+
+---
+
+(source_file)
+
+==================
+setter cannot have type parameters
+:error
+==================
+
+class C { set x<T>(v) {} }
+
+---
+
+(source_file)
+
+==================
+getter cannot have type parameters with a return type
+:error
+==================
+
+class C { get x<T>(): f64 { return 1; } }
+
+---
+
+(source_file)
+
+==================
+setter cannot have type parameters with a return type
+:error
+==================
+
+class C { set x<T>(v: f64): void {} }
+
+---
+
+(source_file)
+
+==================
+getter cannot have multiple type parameters
+:error
+==================
+
+class C { get x<T, U>() {} }
+
+---
+
+(source_file)
