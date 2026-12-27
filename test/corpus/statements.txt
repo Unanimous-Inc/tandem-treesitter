@@ -81,3 +81,121 @@ for await (const x of xs) {}
       (primary_expression
         (identifier)))
     (block)))
+
+==================
+defer label on while and do loops
+==================
+
+defer: while (true) { break defer; }
+defer: do { continue defer; } while (true);
+
+---
+
+(source_file
+  (labelled_statement
+    (identifier)
+    (while_statement
+      (expression
+        (primary_expression
+          (true)))
+      (block
+        (break_statement
+          (identifier)))))
+  (labelled_statement
+    (identifier)
+    (do_statement
+      (block
+        (continue_statement
+          (identifier)))
+      (expression
+        (primary_expression
+          (true))))))
+
+==================
+defer label on for loops
+==================
+
+defer: for (;;) { break defer; }
+defer: for (let i = 0; i < 3; i++) { continue defer; }
+
+---
+
+(source_file
+  (labelled_statement
+    (identifier)
+    (for_statement
+      (block
+        (break_statement
+          (identifier)))))
+  (labelled_statement
+    (identifier)
+    (for_statement
+      (variable_declaration_no_semi
+        (identifier)
+        (expression
+          (primary_expression
+            (number))))
+      (expression
+        (binary_expression
+          (primary_expression
+            (identifier))
+          (expression
+            (primary_expression
+              (number)))))
+      (expression
+        (update_expression
+          (identifier)))
+      (block
+        (continue_statement
+          (identifier))))))
+
+==================
+defer label on for-of and for-in loops
+==================
+
+defer: for (const x of xs) { break defer; }
+defer: for (const k in o) { continue defer; }
+
+---
+
+(source_file
+  (labelled_statement
+    (identifier)
+    (for_in_statement
+      (identifier)
+      (expression
+        (primary_expression
+          (identifier)))
+      (block
+        (break_statement
+          (identifier)))))
+  (labelled_statement
+    (identifier)
+    (for_in_statement
+      (identifier)
+      (expression
+        (primary_expression
+          (identifier)))
+      (block
+        (continue_statement
+          (identifier))))))
+
+==================
+defer label on for-await loops
+==================
+
+defer: for await (const x of xs) { break defer; }
+
+---
+
+(source_file
+  (labelled_statement
+    (identifier)
+    (for_in_statement
+      (identifier)
+      (expression
+        (primary_expression
+          (identifier)))
+      (block
+        (break_statement
+          (identifier))))))
