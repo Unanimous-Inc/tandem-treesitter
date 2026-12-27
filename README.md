@@ -33,7 +33,7 @@ test/corpus/
   operators.txt       kind and is as operators and as names
   declarations.txt    extern, unsafe, qualified types, enum values, contextual names
   patterns.txt        pattern parameters and destructuring defaults
-  statements.txt      switch defaults and for-in forms
+  statements.txt      switch defaults, for-in forms and defer labels
   modules.txt         import and export forms
   expressions.txt     generic calls, new, super, arrows, this and targets
   classes.txt         abstract members, modifiers, accessor names and keyword names
@@ -83,6 +83,7 @@ Every one of these is a place a JavaScript-derived grammar would be subtly wrong
 | assignment and update targets are names, members or indexes; parentheses are unwrapped, so `(a) = 1` and `((a)) = 1` parse while `(1) = 2`, `(a?.b) = 1`, `(1)++` and `(a?.b)++` are rejected | JavaScript has looser assignment targets | `assignment_expression`, `update_expression`, `_parenthesized_target` |
 | `delete` takes a member or index, not `super.foo` or a call result; a call callee is a primary, `new` or function expression | JavaScript `delete` and call syntax are looser | `delete_expression`, `call_expression` |
 | `*get x()` and `*set x()` are rejected; `*get()` is a generator method named `get` | JavaScript has no generator accessors | `class_member`, `_accessor_definition` |
+| `defer { ... }` and `defer expr;` are statements, and `defer` is also a valid loop label: `defer: while (true) { break defer; }` and `defer: for await (const x of xs) {}` parse while `defer;`, `defer = 1;`, `defer.foo;` and `defer: switch (x) {}` are rejected, because parser.c checks for a label before it checks for `defer` | JavaScript has no `defer` statement | `defer_statement`, `labelled_statement` |
 | accessor names are identifiers and take no type parameters: `get default() {}`, `set constructor(v: T) {}` and `get this() {}` parse while `get class() {}`, `get async() {}`, `get x<T>() {}` and `abstract get x<T>();` are rejected, because parser.c reads `get`/`set` as an accessor only when a name and `(` follow immediately | JavaScript accessors are ordinary methods with any property name | `_accessor_definition`, `_abstract_accessor_definition` |
 | types: `i8 u8 i16 u16 i32 u32 i64 u64 f64 char string boolean bool any void null undefined unknown cstring ptr`, `T[]`, `[A, B]`, `A \| B`, `fn(a: T): R`, `(a: T) => R`, `Box<f64>`, `ns.Type`; function type parameters take a trailing comma | TypeScript's set | `_type`; `number` and `never` are not Tandem types |
 
@@ -127,7 +128,7 @@ or `tree-sitter test` directly. The tests cover the operator words and their
 name readings, `as` precedence, extern and unsafe, qualified types, primitive
 types, contextual names, pattern parameters, destructuring defaults, function
 types, empty enums, enum values and their range and syntax errors, switch
-defaults, for-in forms, import and export forms, generic calls, `new`, `super`,
+defaults, for-in forms, defer loop labels, import and export forms, generic calls, `new`, `super`,
 arrows, `this` as an identifier, class member shapes, abstract method
 parameters, accessor identifier names and no generic accessors, constructor methods and names, one constructor per
 class, keyword property names,
