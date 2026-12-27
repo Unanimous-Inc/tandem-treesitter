@@ -1674,3 +1674,99 @@ class C { async constructor() {} async constructor() {} }
 ---
 
 (source_file)
+
+==================
+enum value out of range
+:error
+==================
+
+enum E { A = 2147483648 }
+
+---
+
+(source_file)
+
+
+==================
+negative enum value out of range
+:error
+==================
+
+enum E { A = -2147483648 }
+
+---
+
+(source_file)
+
+
+==================
+fractional enum value
+:error
+==================
+
+enum E { A = 1.5 }
+
+---
+
+(source_file)
+
+
+==================
+negative exponent enum value
+:error
+==================
+
+enum E { A = 1e-2 }
+
+---
+
+(source_file)
+
+
+==================
+hex enum value out of range
+:error
+==================
+
+enum E { A = 0x80000000 }
+
+---
+
+(source_file)
+
+
+==================
+binary enum value out of range
+:error
+==================
+
+enum E { A = 0b10000000000000000000000000000000 }
+
+---
+
+(source_file)
+
+
+==================
+octal enum value out of range
+:error
+==================
+
+enum E { A = 0o20000000000 }
+
+---
+
+(source_file)
+
+
+==================
+overflowing exponent enum value
+:error
+==================
+
+enum E { A = 1e999999 }
+
+---
+
+(source_file)
+
