@@ -11,7 +11,8 @@
 //     '>' and the parser folds them into a shift. `>>>` is a single token.
 //     Two adjacent '<' in a type therefore close two argument lists, which is
 //     why this grammar spells shifts as characters rather than as tokens.
-//   * `as` binds tighter than any binary operator and looser than a prefix one.
+//   * `as` binds tighter than any binary or prefix operator and looser than a
+//     postfix one: `!x as T` is `!(x as T)` and `x.y as T` is `(x.y) as T`.
 //   * `abstract`, `interface`, `enum`, `type`, `defer`, `delete`, `mut`, `as`,
 //     `from`, `default`, `static`, `get`, `set`, `private`, `public`,
 //     `protected`, `extends`, `implements`, `kind`, `is`, `extern`, `load` and
@@ -42,8 +43,8 @@ const PREC = {
   shift: 10,
   additive: 11,
   multiplicative: 12,
-  as: 13,
-  unary: 14,
+  unary: 13,
+  as: 14,
   update: 15,
   call: 16,
   member: 17,
@@ -69,6 +70,8 @@ module.exports = grammar({
 
   conflicts: ($) => [
     [$.interface_declaration, $._reserved_identifier],
+    [$._default_class_declaration, $._reserved_identifier],
+    [$._default_function_declaration, $.function_expression],
     [$.enum_declaration, $._reserved_identifier],
     [$.type_alias_declaration, $._reserved_identifier],
     [$.delete_expression, $._reserved_identifier],
@@ -275,18 +278,21 @@ module.exports = grammar({
 
     throw_statement: ($) => seq('throw', field('value', $.expression), ';'),
 
+    // parser.c requires at least one of catch or finally: a bare `try {}` is
+    // a parse error.
     try_statement: ($) =>
       seq(
         'try',
         field('body', $.block),
-        optional(
+        choice(
           seq(
             'catch',
             optional(seq('(', field('parameter', $._identifier), ')')),
-            field('handler', $.block)
-          )
-        ),
-        optional(seq('finally', field('finalizer', $.block)))
+            field('handler', $.block),
+            optional(seq('finally', field('finalizer', $.block)))
+          ),
+          seq('finally', field('finalizer', $.block))
+        )
       ),
 
     // `defer` is the one contextual word the compiler treats as a statement
@@ -365,6 +371,20 @@ module.exports = grammar({
         field('body', $.block)
       ),
 
+    // `export default fn () {}` and `export default class {}` may omit the
+    // name; parser.c allows that only for a default export.
+    _default_function_declaration: ($) =>
+      seq(
+        optional('async'),
+        'fn',
+        optional('*'),
+        optional(field('name', $._identifier)),
+        optional(field('type_parameters', $.type_parameters)),
+        field('parameters', $.parameters),
+        optional(seq(':', field('return_type', $._type))),
+        field('body', $.block)
+      ),
+
     // ---- classes ---------------------------------------------------------
 
     class_declaration: ($) =>
@@ -372,6 +392,17 @@ module.exports = grammar({
         optional('abstract'),
         'class',
         field('name', $._identifier),
+        optional(field('type_parameters', $.type_parameters)),
+        optional(seq('extends', field('superclass', $.qualified_name), optional(field('type_arguments', $.type_arguments)))),
+        optional(seq('implements', commaSep1(seq($.qualified_name, optional($.type_arguments))))),
+        field('body', $.class_body)
+      ),
+
+    _default_class_declaration: ($) =>
+      seq(
+        optional('abstract'),
+        'class',
+        optional(field('name', $._identifier)),
         optional(field('type_parameters', $.type_parameters)),
         optional(seq('extends', field('superclass', $.qualified_name), optional(field('type_arguments', $.type_arguments)))),
         optional(seq('implements', commaSep1(seq($.qualified_name, optional($.type_arguments))))),
@@ -444,8 +475,22 @@ module.exports = grammar({
       ),
 
     // Interface parameter lists may omit the name: (f64, string) => void.
+    // parser.c also takes a rest marker, an optional `?` before the name, and
+    // a trailing comma.
     interface_parameters: ($) =>
-      seq('(', commaSep(seq(optional('...'), optional(seq(field('name', $._identifier), ':')), field('type', $._type))), ')'),
+      seq(
+        '(',
+        commaSep(
+          seq(
+            optional('...'),
+            optional('?'),
+            optional(seq(field('name', $._identifier), ':')),
+            field('type', $._type)
+          )
+        ),
+        optional(','),
+        ')'
+      ),
 
     enum_declaration: ($) =>
       seq(
@@ -737,9 +782,30 @@ module.exports = grammar({
       prec.left(PREC.relational, seq(field('left', $.expression), 'in', field('right', $.expression))),
 
     // `expr as Type` asserts a type; it chains and binds tighter than any
-    // binary operator (parser.c: parse_unary wraps parse_as around the operand).
+    // binary or prefix operator, looser than postfix. parser.c's parse_unary
+    // wraps parse_as around parse_unary_inner, and every prefix operator calls
+    // parse_unary for its operand, so `!x as T` is `!(x as T)`. The value is a
+    // postfix/primary expression, never a prefix or delete one: a prefix
+    // operator's operand is where the `as` belongs, and `delete x.y as T` is
+    // not a property or an index.
     as_expression: ($) =>
-      prec.left(PREC.as, seq(field('value', $.expression), 'as', field('type', $._type))),
+      prec.left(
+        PREC.as,
+        seq(
+          field(
+            'value',
+            choice(
+              $.primary_expression,
+              $.new_expression,
+              $.function_expression,
+              $.update_expression,
+              $.as_expression
+            )
+          ),
+          prec(PREC.as, 'as'),
+          field('type', $._type)
+        )
+      ),
 
     unary_expression: ($) =>
       prec(PREC.unary, seq(field('operator', choice('!', '-', '~')), field('argument', $.expression))),
@@ -750,7 +816,10 @@ module.exports = grammar({
     // `{`. `kind(x)`, `kind[0]` and `kind - 1` are the program's own name, so
     // the operand starts at an atom and takes its postfix chain from there.
     kind_expression: ($) =>
-      prec(PREC.unary, seq('kind', field('argument', $._kind_operand))),
+      prec(
+        PREC.unary,
+        seq('kind', field('argument', choice($._kind_operand, alias($._kind_as, $.as_expression))))
+      ),
 
     _kind_operand: ($) =>
       choice(
@@ -760,6 +829,18 @@ module.exports = grammar({
         alias($._kind_index, $.index_expression),
         alias($._kind_optional, $.optional_expression),
         alias($._kind_update, $.update_expression)
+      ),
+
+    // `kind x as T` is `kind (x as T)`: the compiler's `kind` operand is a
+    // full unary, so `as` wraps the operand before `kind` sees it.
+    _kind_as: ($) =>
+      prec.left(
+        PREC.as,
+        seq(
+          field('value', choice($._kind_operand, alias($._kind_as, $.as_expression))),
+          prec(PREC.as, 'as'),
+          field('type', $._type)
+        )
       ),
 
     _kind_atom: ($) =>
@@ -869,12 +950,13 @@ module.exports = grammar({
     borrow_expression: ($) =>
       prec(PREC.unary, seq('&', optional('mut'), field('argument', $.expression))),
 
-    // `delete` is the operator only when a name or `this` follows it; `delete(x)`
-    // is a call to a function named delete.
+    // `delete` is the operator only when a member or index follows it;
+    // `delete(x)` is a call to a function named delete, and `delete x` is not
+    // a property or an index (parser.c rejects it).
     delete_expression: ($) =>
       seq(
         'delete',
-        field('argument', choice($.member_expression, $.index_expression, $._identifier, $.this))
+        field('argument', choice($.member_expression, $.index_expression))
       ),
 
     call_expression: ($) =>
@@ -994,8 +1076,10 @@ module.exports = grammar({
 
     _ternary_qmark: ($) => '?',
 
+    // `async` is a real keyword, but parser.c's expect_prop_name accepts it
+    // as a member name: `class C { async: f64; }` and `class C { async() {} }`.
     _property_name: ($) =>
-      choice($.property_identifier, $._identifier, $.string, $.number),
+      choice($.property_identifier, $._identifier, alias('async', $.identifier), $.string, $.number),
 
     template_string: ($) =>
       seq(
@@ -1031,11 +1115,21 @@ module.exports = grammar({
     import_specifier: ($) =>
       seq(field('name', $._identifier), optional(seq('as', field('alias', $._identifier)))),
 
+    // `export default` takes a function, class, interface or expression, not
+    // an enum, type alias or variable declaration (parser.c's parse_export).
     export_statement: ($) =>
       seq(
         'export',
         choice(
-          seq('default', choice($._declaration, seq($.expression, ';'))),
+          seq(
+            'default',
+            choice(
+              alias($._default_function_declaration, $.function_declaration),
+              alias($._default_class_declaration, $.class_declaration),
+              $.interface_declaration,
+              seq($.expression, ';')
+            )
+          ),
           seq('*', optional(seq('as', field('name', $._identifier))), 'from', field('source', $.string), ';'),
           seq('{', commaSep($.export_specifier), optional(','), '}', optional(seq('from', field('source', $.string))), ';'),
           $._declaration

@@ -348,3 +348,167 @@ f(kind: 1, is: 2);
               (expression
                 (primary_expression
                   (number))))))))))
+
+==================
+as binds tighter than prefix operators
+==================
+
+const a = !x as T;
+const b = -x as T;
+const c = await x as T;
+const d = &x as T;
+const e = yield x as T;
+const f = x++ as T;
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (unary_expression
+        (expression
+          (as_expression
+            (primary_expression
+              (identifier))
+            (type_identifier
+              (identifier)))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (unary_expression
+        (expression
+          (as_expression
+            (primary_expression
+              (identifier))
+            (type_identifier
+              (identifier)))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (await_expression
+        (expression
+          (as_expression
+            (primary_expression
+              (identifier))
+            (type_identifier
+              (identifier)))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (borrow_expression
+        (expression
+          (as_expression
+            (primary_expression
+              (identifier))
+            (type_identifier
+              (identifier)))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (yield_expression
+        (expression
+          (as_expression
+            (primary_expression
+              (identifier))
+            (type_identifier
+              (identifier)))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (as_expression
+        (update_expression
+          (expression
+            (primary_expression
+              (identifier))))
+        (type_identifier
+          (identifier))))))
+
+==================
+as binds tighter than binary operators and chains
+==================
+
+const a = x as T + 1;
+const b = x as T as U;
+const c = x.y as T;
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (binary_expression
+        (expression
+          (as_expression
+            (primary_expression
+              (identifier))
+            (type_identifier
+              (identifier))))
+        (expression
+          (primary_expression
+            (number))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (as_expression
+        (as_expression
+          (primary_expression
+            (identifier))
+          (type_identifier
+            (identifier)))
+        (type_identifier
+          (identifier)))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (as_expression
+        (primary_expression
+          (member_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (identifier)))
+        (type_identifier
+          (identifier))))))
+
+==================
+kind operand takes as
+==================
+
+const a = kind x as T;
+const b = kind foo() as T;
+const c = kind x as T as U;
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (as_expression
+          (identifier)
+          (type_identifier
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (as_expression
+          (call_expression
+            (identifier)
+            (arguments))
+          (type_identifier
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (as_expression
+          (as_expression
+            (identifier)
+            (type_identifier
+              (identifier)))
+          (type_identifier
+            (identifier)))))))

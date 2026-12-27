@@ -1,0 +1,256 @@
+==================
+exported alias qualified type
+==================
+
+import * as kinds from "./lib/kind-names.tdm";
+
+const n: kinds.Id = 3;
+const h: kinds.Handler = (v: f64) => { println(v); };
+h(n);
+println(kinds.KIND);
+
+---
+
+(source_file
+  (import_statement
+    (import_clause
+      (identifier))
+    (string))
+  (variable_declaration
+    (identifier)
+    (qualified_type
+      (qualified_name
+        (identifier)
+        (identifier)))
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (qualified_type
+      (qualified_name
+        (identifier)
+        (identifier)))
+    (expression
+      (arrow_function
+        (parameters
+          (parameter
+            (identifier)
+            (primitive_type)))
+        (block
+          (expression_statement
+            (expression
+              (primary_expression
+                (call_expression
+                  (expression
+                    (primary_expression
+                      (identifier)))
+                  (arguments
+                    (expression
+                      (primary_expression
+                        (identifier))))))))))))
+  (expression_statement
+    (expression
+      (primary_expression
+        (call_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (arguments
+            (expression
+              (primary_expression
+                (identifier))))))))
+  (expression_statement
+    (expression
+      (primary_expression
+        (call_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (arguments
+            (expression
+              (primary_expression
+                (member_expression
+                  (expression
+                    (primary_expression
+                      (identifier)))
+                  (identifier))))))))))
+
+==================
+kind, is, ternary and as in a real file
+==================
+
+const host: string = kind options.host === "string" ? options.host as string : "127.0.0.1";
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (primitive_type)
+    (expression
+      (ternary_expression
+        (expression
+          (binary_expression
+            (expression
+              (kind_expression
+                (member_expression
+                  (identifier)
+                  (identifier))))
+            (expression
+              (primary_expression
+                (string)))))
+        (expression
+          (as_expression
+            (primary_expression
+              (member_expression
+                (expression
+                  (primary_expression
+                    (identifier)))
+                (identifier)))
+            (primitive_type)))
+        (expression
+          (primary_expression
+            (string)))))))
+
+==================
+extern declaration and unsafe call
+==================
+
+extern "c" fn strlen(s: cstring): u64;
+
+fn len(s: string): u64 {
+  unsafe {
+    return strlen(s);
+  }
+}
+
+---
+
+(source_file
+  (extern_declaration
+    (string)
+    (identifier)
+    (extern_parameters
+      (extern_parameter
+        (identifier)
+        (c_type)))
+    (c_type))
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (primitive_type)))
+    (primitive_type)
+    (block
+      (unsafe_block
+        (block
+          (return_statement
+            (expression
+              (primary_expression
+                (call_expression
+                  (expression
+                    (primary_expression
+                      (identifier)))
+                  (arguments
+                    (expression
+                      (primary_expression
+                        (identifier)))))))))))))
+
+==================
+pattern parameter against an interface
+==================
+
+interface Point { x: f64; y: f64; }
+
+fn dist({ x, y }: Point): f64 {
+  return x + y;
+}
+
+---
+
+(source_file
+  (interface_declaration
+    (identifier)
+    (interface_body
+      (interface_member
+        (identifier)
+        (primitive_type))
+      (interface_member
+        (identifier)
+        (primitive_type))))
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (object_pattern
+          (shorthand_property_identifier_pattern
+            (identifier))
+          (shorthand_property_identifier_pattern
+            (identifier)))
+        (type_identifier
+          (identifier))))
+    (primitive_type)
+    (block
+      (return_statement
+        (expression
+          (binary_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (expression
+              (primary_expression
+                (identifier)))))))))
+
+==================
+optional interface member and private async method
+==================
+
+interface Opt {
+  a: f64;
+  b?: string;
+  m?(): f64;
+}
+
+class Async {
+  private async value(self: Async): f64 {
+    return 1;
+  }
+}
+
+---
+
+(source_file
+  (interface_declaration
+    (identifier)
+    (interface_body
+      (interface_member
+        (identifier)
+        (primitive_type))
+      (interface_member
+        (identifier)
+        (primitive_type))
+      (interface_member
+        (identifier)
+        (interface_parameters)
+        (primitive_type))))
+  (class_declaration
+    (identifier)
+    (class_body
+      (class_member
+        (member_modifier)
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (type_identifier
+                (identifier))))
+          (primitive_type)
+          (block
+            (return_statement
+              (expression
+                (primary_expression
+                  (number))))))))))

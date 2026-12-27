@@ -74,3 +74,80 @@ const t = x instanceof Box;
 ---
 
 (source_file)
+
+==================
+try without catch or finally
+:error
+==================
+
+fn f(): void { try {} }
+
+---
+
+(source_file)
+
+==================
+export default enum
+:error
+==================
+
+export default enum E { A }
+
+---
+
+(source_file)
+
+==================
+export default type alias
+:error
+==================
+
+export default type X = f64;
+
+---
+
+(source_file)
+
+==================
+export default variable declaration
+:error
+==================
+
+export default let x = 1;
+
+---
+
+(source_file)
+
+==================
+delete needs a member or index
+:error
+==================
+
+delete x;
+
+---
+
+(source_file)
+
+==================
+interface optional marker follows the rest marker
+:error
+==================
+
+interface I { f(x?: f64): void; }
+
+---
+
+(source_file)
+
+==================
+as cannot wrap delete
+:error
+==================
+
+delete x.y as T;
+
+---
+
+(source_file)
