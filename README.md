@@ -10,7 +10,7 @@ against the compiler's own front end — `compiler/lexer.c`, `compiler/parser.c`
 below, because a highlighter that guesses is worse than none.
 
 **Docs status:** documents the grammar against Tandem 4.13.0 at `e2f5bd4`,
-checked at `a18f01c`. The corpus numbers below were measured against that
+checked at `56d25aa`. The corpus numbers below were measured against that
 checkout; the primitive type list matches that compiler's `PRIMITIVE_TYPES`
 table.
 
