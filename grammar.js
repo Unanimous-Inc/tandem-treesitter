@@ -96,7 +96,7 @@ module.exports = grammar({
 
   word: ($) => $.identifier,
 
-  reserved: { global: ($) => KEYWORDS },
+  reserved: { global: ($) => [...KEYWORDS, 'constructor'] },
 
   conflicts: ($) => [
     [$.interface_declaration, $._reserved_identifier],
@@ -1403,7 +1403,7 @@ module.exports = grammar({
       ),
 
     _identifier: ($) =>
-      choice($.identifier, alias($._reserved_identifier, $.identifier)),
+      choice($.identifier, alias($._reserved_identifier, $.identifier), alias('constructor', $.identifier)),
 
     identifier: ($) => /[A-Za-z_][A-Za-z0-9_]*/,
 
