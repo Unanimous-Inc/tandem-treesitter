@@ -2358,3 +2358,58 @@ abstract class C { abstract get x<T, U>(): f64; }
 ---
 
 (source_file)
+
+==================
+defer label cannot label a switch
+:error
+==================
+
+defer: switch (x) {}
+
+---
+
+(source_file)
+
+==================
+defer label cannot label a block
+:error
+==================
+
+defer: { }
+
+---
+
+(source_file)
+
+==================
+defer label cannot label an expression
+:error
+==================
+
+defer: x;
+
+---
+
+(source_file)
+
+==================
+defer label cannot label an if
+:error
+==================
+
+defer: if (x) {}
+
+---
+
+(source_file)
+
+==================
+defer label cannot label another label
+:error
+==================
+
+defer: inner: while (true) {}
+
+---
+
+(source_file)
