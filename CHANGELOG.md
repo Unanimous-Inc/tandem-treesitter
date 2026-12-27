@@ -65,3 +65,12 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
   stay rejected.
 - Add corpus tests for calls on postfix update expressions and their invalid
   prefix forms.
+- Restrict abstract method parameters to name parameters, matching parser.c's
+  `bind_param_patterns` check that needs a body to bind a pattern in:
+  `abstract m(x: any, y?: any, ...z: any, w: any = 1);` parses while
+  `abstract m({x}: any);`, `abstract m([x]: any);`,
+  `abstract m(x: any, {y}: any);`, `abstract m({x}: any = {});`,
+  `abstract set x({y}: any);` and `abstract static constructor({x}: any);` are
+  rejected. Concrete methods keep pattern parameters.
+- Add corpus tests for abstract method name parameters, concrete method pattern
+  parameters and abstract pattern parameter errors.
