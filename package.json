@@ -5,7 +5,24 @@
   "repository": "https://github.com/Unanimous-Inc/tandem-treesitter",
   "license": "MIT",
   "main": "bindings/node",
-  "keywords": ["parser", "tandem", "tree-sitter"],
-  "tree-sitter": [{ "scope": "source.tandem", "file-types": ["tdm"] }],
-  "devDependencies": { "tree-sitter-cli": "^0.27.3" }
+  "keywords": [
+    "parser",
+    "tandem",
+    "tree-sitter"
+  ],
+  "tree-sitter": [
+    {
+      "scope": "source.tandem",
+      "file-types": [
+        "tdm"
+      ]
+    }
+  ],
+  "devDependencies": {
+    "tree-sitter-cli": "^0.27.3"
+  },
+  "scripts": {
+    "generate": "tree-sitter generate",
+    "test": "tree-sitter test"
+  }
 }
