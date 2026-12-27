@@ -702,3 +702,55 @@ enum Values {
       (identifier)
       (number))))
 
+
+==================
+enum value signs and comments
+==================
+
+enum E {
+  A = - 1,
+  B = -/*c*/2,
+  C = 3/*c*/,
+  D = /*c*/4,
+  E = - 0x10,
+  F = 1e+2,
+  G = 1e-0,
+  H = 0e999999,
+  I = 1e-999999,
+}
+
+---
+
+(source_file
+  (enum_declaration
+    (identifier)
+    (enum_member
+      (identifier)
+      (number))
+    (enum_member
+      (identifier)
+      (block_comment)
+      (number))
+    (enum_member
+      (identifier)
+      (number))
+    (block_comment)
+    (enum_member
+      (identifier)
+      (block_comment)
+      (number))
+    (enum_member
+      (identifier)
+      (number))
+    (enum_member
+      (identifier)
+      (number))
+    (enum_member
+      (identifier)
+      (number))
+    (enum_member
+      (identifier)
+      (number))
+    (enum_member
+      (identifier)
+      (number))))
