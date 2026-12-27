@@ -253,11 +253,10 @@ class C extends B {
               (expression
                 (primary_expression
                   (call_expression
-                    (expression
-                      (primary_expression
-                        (member_expression
-                          (super)
-                          (identifier))))
+                    (primary_expression
+                      (member_expression
+                        (super)
+                        (identifier)))
                     (arguments)))))
             (expression_statement
               (expression
@@ -403,9 +402,8 @@ const this = 1;
     (expression
       (primary_expression
         (call_expression
-          (expression
-            (primary_expression
-              (identifier)))
+          (primary_expression
+            (identifier))
           (arguments)))))
   (variable_declaration
     (identifier)

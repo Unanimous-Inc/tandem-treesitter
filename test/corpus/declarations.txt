@@ -358,13 +358,12 @@ m.delete("k");
     (expression
       (primary_expression
         (call_expression
-          (expression
-            (primary_expression
-              (member_expression
-                (expression
-                  (primary_expression
-                    (identifier)))
-                (identifier))))
+          (primary_expression
+            (member_expression
+              (expression
+                (primary_expression
+                  (identifier)))
+              (identifier)))
           (arguments
             (expression
               (primary_expression
