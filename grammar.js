@@ -705,7 +705,6 @@ module.exports = grammar({
         $.optional_expression,
         $.parenthesized_expression,
         $._identifier,
-        $.this,
         $.super_call,
         $.number,
         $.string,
@@ -877,7 +876,6 @@ module.exports = grammar({
         $.false,
         $.null,
         $.undefined,
-        $.this,
         $.super_call,
         $.new_expression,
         $.function_expression,
@@ -1314,8 +1312,6 @@ module.exports = grammar({
     // decides. Inside an expression `/*` is never a regex, but at the start of a
     // statement the lexer cannot know that yet, so the precedence is explicit.
     block_comment: ($) => token(prec(2, seq('/*', /[^*]*\*+([^/*][^*]*\*+)*/, '/'))),
-
-    this: ($) => 'this',
 
     super: ($) => 'super',
 
