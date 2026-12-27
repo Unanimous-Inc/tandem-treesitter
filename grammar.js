@@ -1058,8 +1058,8 @@ module.exports = grammar({
 
     update_expression: ($) =>
       choice(
-        prec.left(PREC.update, seq(field('argument', choice($._identifier, $.member_expression, $.index_expression, $.parenthesized_expression)), field('operator', choice('++', '--')))),
-        prec.right(PREC.unary, seq(field('operator', choice('++', '--')), field('argument', choice($._identifier, $.member_expression, $.index_expression, $.parenthesized_expression))))
+        prec.left(PREC.update, seq(field('argument', choice($._identifier, $.member_expression, $.index_expression, alias($._parenthesized_target, $.parenthesized_expression))), field('operator', choice('++', '--')))),
+        prec.right(PREC.unary, seq(field('operator', choice('++', '--')), field('argument', choice($._identifier, $.member_expression, $.index_expression, alias($._parenthesized_target, $.parenthesized_expression)))))
       ),
 
     await_expression: ($) => prec(PREC.unary, seq('await', field('argument', $.expression))),
