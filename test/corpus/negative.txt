@@ -1355,3 +1355,102 @@ const t = `\u{110000}`;
 ---
 
 (source_file)
+
+==================
+parenthesized number cannot be assigned to
+:error
+==================
+
+(1) = 2;
+
+---
+
+(source_file)
+
+==================
+parenthesized optional chain cannot be assigned through
+:error
+==================
+
+(a?.b) = 1;
+
+---
+
+(source_file)
+
+==================
+parenthesized call result cannot be assigned to
+:error
+==================
+
+(f()) = 1;
+
+---
+
+(source_file)
+
+==================
+parenthesized number cannot be updated
+:error
+==================
+
+(1)++;
+
+---
+
+(source_file)
+
+==================
+parenthesized optional chain cannot be updated
+:error
+==================
+
+(a?.b)++;
+
+---
+
+(source_file)
+
+==================
+parenthesized call result cannot be updated
+:error
+==================
+
+(f())++;
+
+---
+
+(source_file)
+
+==================
+prefix update needs a parenthesized target
+:error
+==================
+
+++(1);
+
+---
+
+(source_file)
+
+==================
+prefix update rejects a parenthesized optional chain
+:error
+==================
+
+++(a?.b);
+
+---
+
+(source_file)
+
+==================
+prefix update rejects a parenthesized call result
+:error
+==================
+
+++(f());
+
+---
+
+(source_file)
