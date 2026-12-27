@@ -4014,8 +4014,13 @@
                   "type": "FIELD",
                   "name": "value",
                   "content": {
-                    "type": "SYMBOL",
-                    "name": "number"
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_enum_value"
+                    },
+                    "named": true,
+                    "value": "number"
                   }
                 }
               ]
@@ -10211,7 +10216,12 @@
     ]
   ],
   "precedences": [],
-  "externals": [],
+  "externals": [
+    {
+      "type": "SYMBOL",
+      "name": "_enum_value"
+    }
+  ],
   "inline": [],
   "supertypes": [],
   "reserved": {
