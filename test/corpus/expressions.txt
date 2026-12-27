@@ -951,3 +951,153 @@ parenthesized update targets
             (expression
               (primary_expression
                 (number)))))))))
+
+==================
+generic call callee shapes
+==================
+
+const a = (f)<f64>(1);
+const b = (a.b)<f64>(1);
+const c = ((a))<f64>(1);
+const d = super.m<f64>(1);
+const e = a?.b<f64>(1);
+const f1 = a?.b.c<f64>(1);
+const f2 = a.b?.c<f64>(1);
+const f3 = f().x<f64>(1);
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (parenthesized_expression
+            (identifier))
+          (type_arguments
+            (primitive_type))
+          (arguments
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (parenthesized_expression
+            (member_expression
+              (expression
+                (primary_expression
+                  (identifier)))
+              (identifier)))
+          (type_arguments
+            (primitive_type))
+          (arguments
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (parenthesized_expression
+            (parenthesized_expression
+              (identifier)))
+          (type_arguments
+            (primitive_type))
+          (arguments
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (member_expression
+            (super)
+            (identifier))
+          (type_arguments
+            (primitive_type))
+          (arguments
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (optional_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (identifier))
+          (type_arguments
+            (primitive_type))
+          (arguments
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (member_expression
+            (expression
+              (primary_expression
+                (optional_expression
+                  (expression
+                    (primary_expression
+                      (identifier)))
+                  (identifier))))
+            (identifier))
+          (type_arguments
+            (primitive_type))
+          (arguments
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (optional_expression
+            (expression
+              (primary_expression
+                (member_expression
+                  (expression
+                    (primary_expression
+                      (identifier)))
+                  (identifier))))
+            (identifier))
+          (type_arguments
+            (primitive_type))
+          (arguments
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (member_expression
+            (expression
+              (primary_expression
+                (call_expression
+                  (primary_expression
+                    (identifier))
+                  (arguments))))
+            (identifier))
+          (type_arguments
+            (primitive_type))
+          (arguments
+            (expression
+              (primary_expression
+                (number)))))))))
