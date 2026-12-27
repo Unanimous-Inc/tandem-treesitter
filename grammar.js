@@ -676,7 +676,7 @@ module.exports = grammar({
     // every name-like and literal expression through primary_expression keeps
     // the two apart.
     expression: ($) =>
-      choice(
+      prec(PREC.member, choice(
         $.primary_expression,
         $.assignment_expression,
         $.ternary_expression,
@@ -695,7 +695,7 @@ module.exports = grammar({
         $.new_expression,
         $.function_expression,
         $.arrow_function
-      ),
+      )),
 
     primary_expression: ($) =>
       choice(
@@ -980,21 +980,18 @@ module.exports = grammar({
       ),
 
     // parser.c only reads call type arguments when the callee is a name or a
-    // member expression, so `new ns.Box<f64>()` is not a generic call.
+    // member expression, so `new ns.Box<f64>()` is not a generic call. The
+    // callee is primary_expression rather than a narrower choice because the
+    // parser must reduce a name to expression before `<` can be read as a
+    // comparison; a narrower rule makes `a < b` shift `<` as type arguments.
     call_expression: ($) =>
       choice(
-        prec.dynamic(
-          2,
-          prec(
-            PREC.call,
-            seq(
-              field(
-                'function',
-                choice($._identifier, $.member_expression, $.optional_expression, $.parenthesized_expression)
-              ),
-              field('type_arguments', $.type_arguments),
-              field('arguments', $.arguments)
-            )
+        prec(
+          PREC.call,
+          seq(
+            field('function', $.primary_expression),
+            field('type_arguments', $.type_arguments),
+            field('arguments', $.arguments)
           )
         ),
         prec(
