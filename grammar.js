@@ -114,7 +114,7 @@ module.exports = grammar({
     [$.labelled_statement, $._property_name, $.property_identifier],
     [$.rest_pattern, $.primary_expression],
     [$.type_parameter, $.primary_expression],
-    [$.primary_expression, $.parameter],
+    [$.primary_expression, $._name_parameter],
     [$.block, $.object],
     [$.variable_declaration, $._pattern],
     [$.qualified_name],
@@ -146,7 +146,7 @@ module.exports = grammar({
     [$._delete_member_expression, $.member_expression],
     [$.primary_expression, $._parenthesized_target],
     [$.primary_expression, $._generic_callee],
-    [$.primary_expression, $._parenthesized_generic_callee, $.parameter, $._parenthesized_target],
+    [$.primary_expression, $._parenthesized_generic_callee, $._name_parameter, $._parenthesized_target],
     [$._parenthesized_generic_callee, $._parenthesized_target],
     [$._optional_member_expression, $.optional_expression],
     [$.primary_expression, $._plain_primary_expression],
@@ -625,11 +625,13 @@ module.exports = grammar({
         field('body', $.block)
       ),
 
+    // An abstract method has no body, and parser.c's bind_param_patterns
+    // rejects a pattern parameter when there is no body to bind it in.
     _abstract_method_definition: ($) =>
       seq(
         field('name', $._non_constructor_property_name),
         optional(field('type_parameters', $.type_parameters)),
-        field('parameters', $.parameters),
+        field('parameters', alias($._abstract_parameters, $.parameters)),
         optional(seq(':', field('return_type', $._type))),
         ';'
       ),
@@ -638,7 +640,7 @@ module.exports = grammar({
       seq(
         field('name', alias('constructor', $.identifier)),
         optional(field('type_parameters', $.type_parameters)),
-        field('parameters', $.parameters),
+        field('parameters', alias($._abstract_parameters, $.parameters)),
         optional(seq(':', field('return_type', $._type))),
         ';'
       ),
@@ -648,10 +650,13 @@ module.exports = grammar({
         choice('get', 'set'),
         field('name', $._property_name),
         optional(field('type_parameters', $.type_parameters)),
-        field('parameters', $.parameters),
+        field('parameters', alias($._abstract_parameters, $.parameters)),
         optional(seq(':', field('return_type', $._type))),
         ';'
       ),
+
+    _abstract_parameters: ($) =>
+      seq('(', commaSep(alias($._name_parameter, $.parameter)), optional(','), ')'),
 
     field_definition: ($) =>
       seq(
@@ -1466,20 +1471,22 @@ module.exports = grammar({
     // parser.c rejects `...` on a pattern and `?` on a destructuring
     // parameter: a rest parameter must be a name, and a pattern takes a
     // default instead of an optional marker.
-    parameter: ($) =>
-      choice(
-        seq(
-          optional('...'),
-          field('name', $._identifier),
-          optional('?'),
-          optional(seq(':', field('type', $._type))),
-          optional(seq('=', field('value', $.expression)))
-        ),
-        seq(
-          field('pattern', $._binding_pattern),
-          optional(seq(':', field('type', $._type))),
-          optional(seq('=', field('value', $.expression)))
-        )
+    parameter: ($) => choice($._name_parameter, $._pattern_parameter),
+
+    _name_parameter: ($) =>
+      seq(
+        optional('...'),
+        field('name', $._identifier),
+        optional('?'),
+        optional(seq(':', field('type', $._type))),
+        optional(seq('=', field('value', $.expression)))
+      ),
+
+    _pattern_parameter: ($) =>
+      seq(
+        field('pattern', $._binding_pattern),
+        optional(seq(':', field('type', $._type))),
+        optional(seq('=', field('value', $.expression)))
       ),
 
     parenthesized_expression: ($) => seq('(', $.expression, ')'),

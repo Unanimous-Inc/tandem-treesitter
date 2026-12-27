@@ -2009,3 +2009,110 @@ prefix update of postfix update call is not a target
 ---
 
 (source_file)
+
+==================
+abstract method rejects object pattern parameter
+:error
+==================
+
+abstract class A { abstract m({x}: any); }
+
+---
+
+(source_file)
+
+
+==================
+abstract method rejects array pattern parameter
+:error
+==================
+
+abstract class A { abstract m([x]: any); }
+
+---
+
+(source_file)
+
+
+==================
+abstract method rejects mixed pattern parameter
+:error
+==================
+
+abstract class A { abstract m(x: any, {y}: any); }
+
+---
+
+(source_file)
+
+
+==================
+abstract method rejects defaulted pattern parameter
+:error
+==================
+
+abstract class A { abstract m({x}: any = {}); }
+
+---
+
+(source_file)
+
+
+==================
+abstract setter rejects pattern parameter
+:error
+==================
+
+abstract class A { abstract set x({y}: any); }
+
+---
+
+(source_file)
+
+
+==================
+abstract constructor rejects pattern parameter
+:error
+==================
+
+abstract class A { abstract static constructor({x}: any); }
+
+---
+
+(source_file)
+
+
+==================
+abstract method rejects nested pattern parameter
+:error
+==================
+
+abstract class A { abstract m({x: {y}}: any); }
+
+---
+
+(source_file)
+
+
+==================
+abstract method rejects rest pattern parameter
+:error
+==================
+
+abstract class A { abstract m(...{x}: any); }
+
+---
+
+(source_file)
+
+
+==================
+abstract getter rejects pattern parameter
+:error
+==================
+
+abstract class A { abstract get x({y}: any): any; }
+
+---
+
+(source_file)

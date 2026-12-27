@@ -589,3 +589,117 @@ abstract class A {
           (identifier)
           (parameters)
           (block))))))
+
+==================
+abstract method name parameters
+==================
+
+abstract class A {
+  abstract m(x: any, y?: any, ...z: any, w: any = 1): any;
+  abstract m2(x: any,): any;
+  abstract set x(v: any);
+  abstract static constructor(x: any);
+}
+
+---
+
+(source_file
+  (class_declaration
+    (identifier)
+    (class_body
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (primitive_type))
+            (parameter
+              (identifier)
+              (primitive_type))
+            (parameter
+              (identifier)
+              (primitive_type))
+            (parameter
+              (identifier)
+              (primitive_type)
+              (expression
+                (primary_expression
+                  (number)))))
+          (primitive_type)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (primitive_type)))
+          (primitive_type)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (primitive_type)))))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (primitive_type))))))))
+
+
+==================
+concrete method pattern parameters
+==================
+
+class B {
+  m({x}: any) {}
+  n([y]: any) {}
+  o({x}: any, [y]: any) {}
+}
+
+---
+
+(source_file
+  (class_declaration
+    (identifier)
+    (class_body
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (object_pattern
+                (shorthand_property_identifier_pattern
+                  (identifier)))
+              (primitive_type)))
+          (block)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (array_pattern
+                (pattern_element
+                  (identifier)))
+              (primitive_type)))
+          (block)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (object_pattern
+                (shorthand_property_identifier_pattern
+                  (identifier)))
+              (primitive_type))
+            (parameter
+              (array_pattern
+                (pattern_element
+                  (identifier)))
+              (primitive_type)))
+          (block))))))
