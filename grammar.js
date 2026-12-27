@@ -14,8 +14,17 @@
 //   * `as` binds tighter than any binary operator and looser than a prefix one.
 //   * `abstract`, `interface`, `enum`, `type`, `defer`, `delete`, `mut`, `as`,
 //     `from`, `default`, `static`, `get`, `set`, `private`, `public`,
-//     `protected`, `extends` and `implements` are contextual: the lexer calls
-//     them names, so they can also be identifiers.
+//     `protected`, `extends`, `implements`, `kind`, `is`, `extern`, `load` and
+//     `unsafe` are contextual: the lexer calls them names, so they can also be
+//     identifiers.
+//   * `kind` and `is` are the two operator words. `kind` is a prefix operator
+//     only when what follows can be nothing but its operand; `is` is a binary
+//     operator at relational precedence. Neither is a keyword.
+//   * `extern "lib" fn name(...): T;` and `extern load "lib" fn ...;` declare C
+//     functions; `unsafe { ... }` is the only place they may be called.
+//   * A type name may be qualified: `flex.LayoutNode`, `web.Request`.
+//   * A parameter may be a destructuring pattern, with a default on either a
+//     parameter or a pattern slot.
 //   * `switch` has no fallthrough, so each clause body is a statement list.
 //   * Calls take named arguments: f(rows: 10).
 
@@ -39,6 +48,8 @@ const PREC = {
   call: 16,
   member: 17,
   primary: 18,
+  kind_call: 20,
+  kind_member: 21,
 };
 
 function commaSep(rule) {
@@ -157,7 +168,7 @@ module.exports = grammar({
         field('kind', choice('let', 'const')),
         choice(
           seq(
-            field('name', $.identifier),
+            field('name', $._identifier),
             optional(seq(':', field('type', $._type))),
             optional(seq('=', field('value', $.expression)))
           ),
@@ -215,7 +226,7 @@ module.exports = grammar({
         field('kind', choice('let', 'const')),
         choice(
           seq(
-            field('name', $.identifier),
+            field('name', $._identifier),
             optional(seq(':', field('type', $._type))),
             optional(seq('=', field('value', $.expression)))
           ),
@@ -232,7 +243,7 @@ module.exports = grammar({
         optional(choice('let', 'const')),
         choice(
           seq(
-            field('left', $.identifier),
+            field('left', $._identifier),
             optional(seq(':', field('type', $._type)))
           ),
           field('left', $._pattern)
@@ -272,7 +283,7 @@ module.exports = grammar({
         optional(
           seq(
             'catch',
-            optional(seq('(', field('parameter', $.identifier), ')')),
+            optional(seq('(', field('parameter', $._identifier), ')')),
             field('handler', $.block)
           )
         ),
@@ -283,14 +294,14 @@ module.exports = grammar({
       seq('defer', choice(field('body', $.block), seq(field('body', $.expression), ';'))),
 
     break_statement: ($) =>
-      seq('break', optional(field('label', $.identifier)), ';'),
+      seq('break', optional(field('label', $._identifier)), ';'),
 
     continue_statement: ($) =>
-      seq('continue', optional(field('label', $.identifier)), ';'),
+      seq('continue', optional(field('label', $._identifier)), ';'),
 
     labelled_statement: ($) =>
       seq(
-        field('label', $.identifier),
+        field('label', $._identifier),
         ':',
         field('body', choice($.for_statement, $.for_in_statement, $.while_statement, $.do_statement))
       ),
@@ -303,7 +314,7 @@ module.exports = grammar({
         optional('async'),
         'fn',
         optional('*'),
-        field('name', $.identifier),
+        field('name', $._identifier),
         optional(field('type_parameters', $.type_parameters)),
         field('parameters', $.parameters),
         optional(seq(':', field('return_type', $._type))),
@@ -316,7 +327,7 @@ module.exports = grammar({
       seq(
         optional('abstract'),
         'class',
-        field('name', $.identifier),
+        field('name', $._identifier),
         optional(field('type_parameters', $.type_parameters)),
         optional(seq('extends', field('superclass', $.qualified_name), optional(field('type_arguments', $.type_arguments)))),
         optional(seq('implements', commaSep1($.qualified_name))),
@@ -364,7 +375,7 @@ module.exports = grammar({
     interface_declaration: ($) =>
       seq(
         'interface',
-        field('name', $.identifier),
+        field('name', $._identifier),
         optional(field('type_parameters', $.type_parameters)),
         field('body', $.interface_body)
       ),
@@ -390,12 +401,12 @@ module.exports = grammar({
 
     // Interface parameter lists may omit the name: (number, string) => void.
     interface_parameters: ($) =>
-      seq('(', commaSep(seq(optional('...'), optional(seq(field('name', $.identifier), ':')), field('type', $._type))), ')'),
+      seq('(', commaSep(seq(optional('...'), optional(seq(field('name', $._identifier), ':')), field('type', $._type))), ')'),
 
     enum_declaration: ($) =>
       seq(
         'enum',
-        field('name', $.identifier),
+        field('name', $._identifier),
         '{',
         commaSep1($.enum_member),
         optional(','),
@@ -405,14 +416,14 @@ module.exports = grammar({
 
     enum_member: ($) =>
       seq(
-        field('name', $.identifier),
+        field('name', $._identifier),
         optional(seq('=', optional('-'), field('value', $.number)))
       ),
 
     type_alias_declaration: ($) =>
       seq(
         'type',
-        field('name', $.identifier),
+        field('name', $._identifier),
         optional(field('type_parameters', $.type_parameters)),
         '=',
         field('value', $._type),
@@ -429,7 +440,7 @@ module.exports = grammar({
         $.function_type,
         $.primitive_type,
         $.generic_type,
-        alias($.identifier, $.type_identifier),
+        alias($._identifier, $.type_identifier),
         $.parenthesized_type
       ),
 
@@ -449,7 +460,7 @@ module.exports = grammar({
       ),
 
     function_type_parameters: ($) =>
-      seq('(', commaSep(seq(optional(seq(field('name', $.identifier), ':')), field('type', $._type))), ')'),
+      seq('(', commaSep(seq(optional(seq(field('name', $._identifier), ':')), field('type', $._type))), ')'),
 
     primitive_type: ($) =>
       choice(
@@ -468,7 +479,7 @@ module.exports = grammar({
     generic_type: ($) =>
       seq(field('name', $.qualified_name), field('type_arguments', $.type_arguments)),
 
-    qualified_name: ($) => seq($.identifier, repeat(seq('.', $.identifier))),
+    qualified_name: ($) => seq($._identifier, repeat(seq('.', $._identifier))),
 
     type_arguments: ($) => seq('<', commaSep1($._type), '>'),
 
@@ -476,7 +487,7 @@ module.exports = grammar({
 
     type_parameter: ($) =>
       seq(
-        field('name', $.identifier),
+        field('name', $._identifier),
         optional(seq('extends', field('constraint', $._type)))
       ),
 
@@ -484,7 +495,7 @@ module.exports = grammar({
 
     // ---- patterns --------------------------------------------------------
 
-    _pattern: ($) => choice($.object_pattern, $.array_pattern, $.identifier),
+    _pattern: ($) => choice($.object_pattern, $.array_pattern, $._identifier),
 
     object_pattern: ($) =>
       seq(
@@ -504,16 +515,16 @@ module.exports = grammar({
       seq(field('key', $._pattern_key), ':', field('value', $._pattern), optional(seq('=', field('default', $.expression)))),
 
     object_assignment_pattern: ($) =>
-      seq(field('key', $.identifier), '=', field('default', $.expression)),
+      seq(field('key', $._identifier), '=', field('default', $.expression)),
 
-    rest_pattern: ($) => seq('...', field('value', $.identifier)),
+    rest_pattern: ($) => seq('...', field('value', $._identifier)),
 
     // A comma on its own is an elided slot: `const [, second] = pair`.
     array_pattern: ($) =>
       seq('[', repeat(choice($._pattern, $.rest_pattern, ',')), ']'),
 
     _pattern_key: ($) =>
-      choice($.identifier, $.string, $.number, $.property_identifier),
+      choice($._identifier, $.string, $.number, $.property_identifier),
 
     // ---- expressions -----------------------------------------------------
 
@@ -530,9 +541,10 @@ module.exports = grammar({
         $.ternary_expression,
         $.binary_expression,
         $.logical_expression,
-        $.instanceof_expression,
+        $.is_expression,
         $.in_expression,
         $.as_expression,
+        $.kind_expression,
         $.unary_expression,
         $.update_expression,
         $.await_expression,
@@ -551,7 +563,7 @@ module.exports = grammar({
         $.index_expression,
         $.optional_expression,
         $.parenthesized_expression,
-        $.identifier,
+        $._identifier,
         $.this,
         $.super,
         $.super_call,
@@ -638,11 +650,16 @@ module.exports = grammar({
       );
     },
 
-    instanceof_expression: ($) =>
+    // `is` is a binary operator word at relational precedence, the same slot
+    // `instanceof` would take in JavaScript. It is not a keyword: `Object.is`
+    // and `const is = false` still read as names.
+    is_expression: ($) =>
       prec.left(
         PREC.relational,
-        seq(field('left', $.expression), 'instanceof', field('right', $.expression))
+        seq(field('left', $.expression), field('operator', $._is_word), field('right', $.expression))
       ),
+
+    _is_word: ($) => 'is',
 
     in_expression: ($) =>
       prec.left(PREC.relational, seq(field('left', $.expression), 'in', field('right', $.expression))),
@@ -653,7 +670,115 @@ module.exports = grammar({
       prec.left(PREC.as, seq(field('value', $.expression), 'as', field('type', $._type))),
 
     unary_expression: ($) =>
-      prec(PREC.unary, seq(field('operator', choice('!', '-', '~', 'typeof')), field('argument', $.expression))),
+      prec(PREC.unary, seq(field('operator', choice('!', '-', '~')), field('argument', $.expression))),
+
+    // `kind expr` is the prefix operator word (the compiler's replacement for
+    // `typeof`). It is only the operator when what follows can be nothing but
+    // its operand: a name, a literal, a keyword that cannot end a value, or
+    // `{`. `kind(x)`, `kind[0]` and `kind - 1` are the program's own name, so
+    // the operand starts at an atom and takes its postfix chain from there.
+    kind_expression: ($) =>
+      prec(PREC.unary, seq('kind', field('argument', $._kind_operand))),
+
+    _kind_operand: ($) =>
+      choice(
+        $._kind_atom,
+        alias($._kind_call, $.call_expression),
+        alias($._kind_member, $.member_expression),
+        alias($._kind_index, $.index_expression),
+        alias($._kind_optional, $.optional_expression),
+        alias($._kind_update, $.update_expression)
+      ),
+
+    _kind_atom: ($) =>
+      choice(
+        $._identifier,
+        $.number,
+        $.string,
+        $.regex,
+        $.template_string,
+        $.true,
+        $.false,
+        $.null,
+        $.undefined,
+        $.this,
+        $.super,
+        $.super_call,
+        $.new_expression,
+        $.function_expression,
+        alias($._kind_arrow, $.arrow_function),
+        $.await_expression,
+        $.yield_expression,
+        $.import_expression,
+        $.object
+      ),
+
+    // The arrow forms `kind` may take as its operand: a single-name arrow, or
+    // an `async` arrow (whose parameter list may be parenthesised). A bare
+    // `(x) => ...` after `kind` is not the operator: the compiler reads `kind`
+    // as a name and `(x)` as a call.
+    _kind_arrow: ($) =>
+      prec.right(
+        2,
+        choice(
+          seq(
+            field('parameter', alias($._identifier, $.arrow_parameter)),
+            '=>',
+            field('body', choice($.block, $.expression))
+          ),
+          seq(
+            'async',
+            choice(
+              field('parameter', alias($._identifier, $.arrow_parameter)),
+              seq(
+                optional(field('type_parameters', $.type_parameters)),
+                field('parameters', $.parameters),
+                optional(seq(':', field('return_type', $._type)))
+              )
+            ),
+            '=>',
+            field('body', choice($.block, $.expression))
+          )
+        )
+      ),
+
+    _kind_call: ($) =>
+      prec(
+        PREC.kind_call,
+        seq(
+          field('function', $._kind_operand),
+          optional(field('type_arguments', $.type_arguments)),
+          field('arguments', $.arguments)
+        )
+      ),
+
+    _kind_member: ($) =>
+      prec(
+        PREC.kind_member,
+        seq(field('object', $._kind_operand), '.', field('property', $._property_name))
+      ),
+
+    _kind_index: ($) =>
+      prec(
+        PREC.kind_member,
+        seq(field('object', $._kind_operand), '[', field('index', $.expression), ']')
+      ),
+
+    _kind_optional: ($) =>
+      prec(
+        PREC.kind_member,
+        seq(
+          field('object', $._kind_operand),
+          '?.',
+          field('rest', choice($._property_name, seq('[', $.expression, ']'), $.arguments))
+        )
+      ),
+
+    _kind_update: ($) =>
+      prec.left(
+        PREC.kind_member,
+        seq(field('argument', $._kind_operand), field('operator', choice('++', '--')))
+      ),
 
     update_expression: ($) =>
       choice(
@@ -730,7 +855,7 @@ module.exports = grammar({
         optional('async'),
         'fn',
         optional('*'),
-        optional(field('name', $.identifier)),
+        optional(field('name', $._identifier)),
         optional(field('type_parameters', $.type_parameters)),
         field('parameters', $.parameters),
         optional(seq(':', field('return_type', $._type))),
@@ -748,7 +873,7 @@ module.exports = grammar({
             // reads one after a parenthesised parameter list, and allowing it
             // here is what let `a ? b : 3` be read as a ternary whose middle
             // was an arrow parameter's type.
-            field('parameter', alias($.identifier, $.arrow_parameter)),
+            field('parameter', alias($._identifier, $.arrow_parameter)),
             seq(
               optional(field('type_parameters', $.type_parameters)),
               field('parameters', $.parameters),
@@ -765,7 +890,7 @@ module.exports = grammar({
     parameter: ($) =>
       seq(
         optional('...'),
-        field('name', $.identifier),
+        field('name', $._identifier),
         optional('?'),
         optional(seq(':', field('type', $._type))),
         optional(seq('=', field('value', $.expression)))
@@ -790,7 +915,7 @@ module.exports = grammar({
     _ternary_qmark: ($) => '?',
 
     _property_name: ($) =>
-      choice($.property_identifier, $.identifier, $.string, $.number),
+      choice($.property_identifier, $._identifier, $.string, $.number),
 
     template_string: ($) =>
       seq(
@@ -819,26 +944,26 @@ module.exports = grammar({
     import_clause: ($) =>
       choice(
         seq('{', commaSep($.import_specifier), optional(','), '}'),
-        seq('*', 'as', field('name', $.identifier)),
-        field('name', $.identifier)
+        seq('*', 'as', field('name', $._identifier)),
+        field('name', $._identifier)
       ),
 
     import_specifier: ($) =>
-      seq(field('name', $.identifier), optional(seq('as', field('alias', $.identifier)))),
+      seq(field('name', $._identifier), optional(seq('as', field('alias', $._identifier)))),
 
     export_statement: ($) =>
       seq(
         'export',
         choice(
           seq('default', choice($._declaration, seq($.expression, ';'))),
-          seq('*', optional(seq('as', field('name', $.identifier))), 'from', field('source', $.string), ';'),
+          seq('*', optional(seq('as', field('name', $._identifier))), 'from', field('source', $.string), ';'),
           seq('{', commaSep($.export_specifier), optional(','), '}', optional(seq('from', field('source', $.string))), ';'),
           $._declaration
         )
       ),
 
     export_specifier: ($) =>
-      seq(field('name', $.identifier), optional(seq('as', field('alias', $.identifier)))),
+      seq(field('name', $._identifier), optional(seq('as', field('alias', $._identifier)))),
 
     _declaration: ($) =>
       choice(
@@ -855,13 +980,21 @@ module.exports = grammar({
 
     // ---- terminals -------------------------------------------------------
 
+    // Words the compiler's lexer calls names but the grammar uses as
+    // operators or markers. They are accepted as identifiers wherever a name
+    // is expected, through `_identifier`.
+    _reserved_identifier: ($) => choice('kind', 'is'),
+
+    _identifier: ($) =>
+      choice($.identifier, alias($._reserved_identifier, $.identifier)),
+
     identifier: ($) => /[A-Za-z_][A-Za-z0-9_]*/,
 
     // The same lexeme as `identifier`, kept as a separate symbol so a member
     // name can also be a keyword the way parser.c's expect_prop_name allows
     // (`obj.class`). It shares the identifier token instead of duplicating the
     // regular expression, which tree-sitter forbids next to `word`.
-    property_identifier: ($) => $.identifier,
+    property_identifier: ($) => $._identifier,
 
     number: ($) =>
       token(
