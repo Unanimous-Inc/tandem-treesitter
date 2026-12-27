@@ -1,0 +1,419 @@
+==================
+generic call forms
+==================
+
+const a = f<f64>(1);
+const b = obj.m<f64>(1);
+const c = a.b.c<f64>(1);
+const d = (f)<f64>(1);
+const e = a?.b<f64>(1);
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (primary_expression
+            (identifier))
+          (type_arguments
+            (primitive_type))
+          (arguments
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (primary_expression
+            (member_expression
+              (expression
+                (primary_expression
+                  (identifier)))
+              (identifier)))
+          (type_arguments
+            (primitive_type))
+          (arguments
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (primary_expression
+            (member_expression
+              (expression
+                (primary_expression
+                  (member_expression
+                    (expression
+                      (primary_expression
+                        (identifier)))
+                    (identifier))))
+              (identifier)))
+          (type_arguments
+            (primitive_type))
+          (arguments
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (primary_expression
+            (parenthesized_expression
+              (expression
+                (primary_expression
+                  (identifier)))))
+          (type_arguments
+            (primitive_type))
+          (arguments
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (primary_expression
+            (optional_expression
+              (expression
+                (primary_expression
+                  (identifier)))
+              (identifier)))
+          (type_arguments
+            (primitive_type))
+          (arguments
+            (expression
+              (primary_expression
+                (number)))))))))
+
+==================
+comparison beside generic call
+==================
+
+const a = x < y;
+const b = x < y > z;
+const c = f<f64>(1) < g<f64>(2);
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (binary_expression
+        (primary_expression
+          (identifier))
+        (expression
+          (primary_expression
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (binary_expression
+        (primary_expression
+          (identifier))
+        (expression
+          (binary_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (expression
+              (primary_expression
+                (identifier))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (binary_expression
+        (primary_expression
+          (call_expression
+            (primary_expression
+              (identifier))
+            (type_arguments
+              (primitive_type))
+            (arguments
+              (expression
+                (primary_expression
+                  (number))))))
+        (expression
+          (primary_expression
+            (call_expression
+              (primary_expression
+                (identifier))
+              (type_arguments
+                (primitive_type))
+              (arguments
+                (expression
+                  (primary_expression
+                    (number)))))))))))
+
+==================
+new expression forms
+==================
+
+const a = new Box<f64>();
+const b = new ns.Box();
+const c = new Box().a;
+const d = new Box[0];
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (new_expression
+        (qualified_name
+          (identifier))
+        (type_arguments
+          (primitive_type))
+        (arguments))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (new_expression
+        (qualified_name
+          (identifier)
+          (identifier))
+        (arguments))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (member_expression
+          (expression
+            (new_expression
+              (qualified_name
+                (identifier))
+              (arguments)))
+          (identifier)))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (new_expression
+        (qualified_name
+          (identifier))
+        (expression
+          (primary_expression
+            (number)))))))
+
+==================
+super member and call
+==================
+
+class C extends B {
+  m(self: C): void {
+    super.foo;
+    super();
+    super.foo();
+    super.foo.bar;
+    const k = kind super.foo;
+  }
+}
+
+---
+
+(source_file
+  (class_declaration
+    (identifier)
+    (qualified_name
+      (identifier))
+    (class_body
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (type_identifier
+                (identifier))))
+          (primitive_type)
+          (block
+            (expression_statement
+              (expression
+                (primary_expression
+                  (member_expression
+                    (super)
+                    (identifier)))))
+            (expression_statement
+              (expression
+                (primary_expression
+                  (super_call
+                    (arguments)))))
+            (expression_statement
+              (expression
+                (primary_expression
+                  (call_expression
+                    (expression
+                      (primary_expression
+                        (member_expression
+                          (super)
+                          (identifier))))
+                    (arguments)))))
+            (expression_statement
+              (expression
+                (primary_expression
+                  (member_expression
+                    (expression
+                      (primary_expression
+                        (member_expression
+                          (super)
+                          (identifier))))
+                    (identifier)))))
+            (variable_declaration
+              (identifier)
+              (expression
+                (kind_expression
+                  (member_expression
+                    (super)
+                    (identifier)))))))))))
+
+==================
+arrow forms
+==================
+
+const a = async (x: f64) => x;
+const b = async x => x;
+const c = <T>(x: T): T => x;
+const d = (x: f64): f64 => x;
+const e = x => x;
+const f2 = async (x: f64): f64 => x;
+const g = async () => 1;
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (arrow_function
+        (parameters
+          (parameter
+            (identifier)
+            (primitive_type)))
+        (expression
+          (primary_expression
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (arrow_function
+        (arrow_parameter
+          (identifier))
+        (expression
+          (primary_expression
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (arrow_function
+        (type_parameters
+          (type_parameter
+            (identifier)))
+        (parameters
+          (parameter
+            (identifier)
+            (type_identifier
+              (identifier))))
+        (type_identifier
+          (identifier))
+        (expression
+          (primary_expression
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (arrow_function
+        (parameters
+          (parameter
+            (identifier)
+            (primitive_type)))
+        (primitive_type)
+        (expression
+          (primary_expression
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (arrow_function
+        (arrow_parameter
+          (identifier))
+        (expression
+          (primary_expression
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (arrow_function
+        (parameters
+          (parameter
+            (identifier)
+            (primitive_type)))
+        (primitive_type)
+        (expression
+          (primary_expression
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (arrow_function
+        (parameters)
+        (expression
+          (primary_expression
+            (number)))))))
+
+==================
+this is an identifier
+==================
+
+const a = this;
+const b = this.foo;
+const c = this();
+const d = kind this;
+const this = 1;
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (identifier))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (member_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (identifier)))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (arguments)))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (identifier))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number)))))
