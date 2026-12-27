@@ -53,6 +53,17 @@ const PREC = {
   kind_member: 21,
 };
 
+// compiler/lexer.c's KEYWORDS table: these are tokens, not names. Contextual
+// words (abstract, interface, enum, type, defer, delete, mut, as, from,
+// default, static, get, set, private, public, protected, extends, implements,
+// kind, is, extern, load, unsafe) are not here and still parse as identifiers.
+const KEYWORDS = [
+  'let', 'const', 'fn', 'return', 'if', 'else', 'while', 'do', 'for', 'of',
+  'in', 'switch', 'case', 'break', 'continue', 'true', 'false', 'null',
+  'undefined', 'async', 'await', 'yield', 'class', 'new', 'super', 'import',
+  'export', 'throw', 'try', 'catch', 'finally',
+];
+
 function commaSep(rule) {
   return optional(seq(rule, repeat(seq(',', rule))));
 }
@@ -67,6 +78,8 @@ module.exports = grammar({
   extras: ($) => [/\s/, $.line_comment, $.block_comment],
 
   word: ($) => $.identifier,
+
+  reserved: { global: ($) => KEYWORDS },
 
   conflicts: ($) => [
     [$.interface_declaration, $._reserved_identifier],
@@ -105,6 +118,10 @@ module.exports = grammar({
     [$.primitive_type, $.undefined],
     [$.switch_body],
     [$.member_modifier, $._field_modifier],
+    [$.member_modifier, $._accessor_modifier],
+    [$.member_modifier, $._accessor_modifier, $._field_modifier],
+    [$.class_member],
+    [$._delete_member_expression, $.member_expression],
     [$._type, $.qualified_name, $.primary_expression],
     [$.tuple_type, $.array_pattern, $.array],
     [$.tuple_type, $.array_pattern],
@@ -320,12 +337,19 @@ module.exports = grammar({
     extern_parameters: ($) =>
       seq('(', commaSep($.extern_parameter), optional(','), ')'),
 
+    // parser.c rejects 'void' as an extern parameter type: leave the
+    // parameter off instead. It is still a valid return type.
     extern_parameter: ($) =>
-      seq(field('name', $._identifier), ':', field('type', $.c_type)),
+      seq(field('name', $._identifier), ':', field('type', alias($._c_param_type, $.c_type))),
 
     c_type: ($) =>
       choice(
         'void',
+        $._c_param_type
+      ),
+
+    _c_param_type: ($) =>
+      choice(
         'bool',
         'i8',
         'u8',
@@ -421,27 +445,48 @@ module.exports = grammar({
     class_member: ($) =>
       choice(
         seq(repeat($.member_modifier), $.method_definition),
+        seq(
+          repeat(alias($._accessor_modifier, $.member_modifier)),
+          alias($._accessor_definition, $.method_definition)
+        ),
         seq(repeat(alias($._field_modifier, $.member_modifier)), $.field_definition),
         seq(
           repeat($.member_modifier),
           'abstract',
           repeat(choice($.member_modifier, 'abstract')),
           alias($._abstract_method_definition, $.method_definition)
+        ),
+        seq(
+          repeat(alias($._accessor_modifier, $.member_modifier)),
+          'abstract',
+          repeat(choice(alias($._accessor_modifier, $.member_modifier), 'abstract')),
+          alias($._abstract_accessor_definition, $.method_definition)
         )
       ),
 
     member_modifier: ($) =>
       choice('static', 'async', 'private', 'public', 'protected', '*'),
 
+    // parser.c only reads get/set as an accessor when the member is not a
+    // generator, so `*get x()` is a field error rather than a getter.
+    _accessor_modifier: ($) =>
+      choice('static', 'async', 'private', 'public', 'protected'),
+
     _field_modifier: ($) =>
       choice('static', 'private', 'public', 'protected'),
 
     method_definition: ($) =>
       seq(
-        // `get name()` is an accessor; `get()` is an ordinary method that
-        // happens to be called get, which the conflict on this rule keeps
-        // parseable.
-        optional(choice('get', 'set')),
+        field('name', $._property_name),
+        optional(field('type_parameters', $.type_parameters)),
+        field('parameters', $.parameters),
+        optional(seq(':', field('return_type', $._type))),
+        field('body', $.block)
+      ),
+
+    _accessor_definition: ($) =>
+      seq(
+        choice('get', 'set'),
         field('name', $._property_name),
         optional(field('type_parameters', $.type_parameters)),
         field('parameters', $.parameters),
@@ -451,7 +496,16 @@ module.exports = grammar({
 
     _abstract_method_definition: ($) =>
       seq(
-        optional(choice('get', 'set')),
+        field('name', $._property_name),
+        optional(field('type_parameters', $.type_parameters)),
+        field('parameters', $.parameters),
+        optional(seq(':', field('return_type', $._type))),
+        ';'
+      ),
+
+    _abstract_accessor_definition: ($) =>
+      seq(
+        choice('get', 'set'),
         field('name', $._property_name),
         optional(field('type_parameters', $.type_parameters)),
         field('parameters', $.parameters),
@@ -678,7 +732,7 @@ module.exports = grammar({
       ),
 
     _pattern_key: ($) =>
-      choice($._identifier, $.string, $.number, $.property_identifier),
+      choice($._identifier, $.string, $.number, $.property_identifier, $._keyword_name),
 
     // ---- expressions -----------------------------------------------------
 
@@ -732,11 +786,13 @@ module.exports = grammar({
         $.import_expression
       ),
 
+    // parser.c's check_target accepts only a name, a member or an index;
+    // optional chains and every other expression are invalid targets.
     assignment_expression: ($) =>
       prec.right(
         PREC.assignment,
         seq(
-          field('left', $.expression),
+          field('left', choice($._identifier, $.member_expression, $.index_expression, $.parenthesized_expression)),
           field('operator', choice('=', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<=', '>>=', '>>>=')),
           field('right', $.expression)
         )
@@ -983,8 +1039,8 @@ module.exports = grammar({
 
     update_expression: ($) =>
       choice(
-        prec.left(PREC.update, seq(field('argument', $.expression), field('operator', choice('++', '--')))),
-        prec.right(PREC.unary, seq(field('operator', choice('++', '--')), field('argument', $.expression)))
+        prec.left(PREC.update, seq(field('argument', choice($._identifier, $.member_expression, $.index_expression, $.parenthesized_expression)), field('operator', choice('++', '--')))),
+        prec.right(PREC.unary, seq(field('operator', choice('++', '--')), field('argument', choice($._identifier, $.member_expression, $.index_expression, $.parenthesized_expression))))
       ),
 
     await_expression: ($) => prec(PREC.unary, seq('await', field('argument', $.expression))),
@@ -1000,11 +1056,15 @@ module.exports = grammar({
 
     // `delete` is the operator only when a member or index follows it;
     // `delete(x)` is a call to a function named delete, and `delete x` is not
-    // a property or an index (parser.c rejects it).
+    // a property or an index (parser.c rejects it). `super` is a keyword, so
+    // parser.c does not start the delete operator at `delete super.foo`.
+    _delete_member_expression: ($) =>
+      prec(PREC.member, seq(field('object', $.expression), '.', field('property', $._property_name))),
+
     delete_expression: ($) =>
       seq(
         'delete',
-        field('argument', choice($.member_expression, $.index_expression))
+        field('argument', choice(alias($._delete_member_expression, $.member_expression), $.index_expression))
       ),
 
     // parser.c only reads call type arguments when the callee is a name or a
@@ -1027,7 +1087,10 @@ module.exports = grammar({
         ),
         prec(
           PREC.call,
-          seq(field('function', $.expression), field('arguments', $.arguments))
+          seq(
+            field('function', choice($.primary_expression, $.new_expression, $.function_expression)),
+            field('arguments', $.arguments)
+          )
         )
       ),
 
@@ -1165,9 +1228,13 @@ module.exports = grammar({
     // `async` is a real keyword, but parser.c's expect_prop_name accepts it
     // as a member name: `class C { async: f64; }` and `class C { async() {} }`.
     // It takes only a name or keyword there, not a string or number: those are
-    // object-literal and pattern keys, not member names.
+    // object-literal and pattern keys, not member names. Keywords are reserved
+    // as identifiers, so property names take them back through _keyword_name.
     _property_name: ($) =>
-      choice($.property_identifier, $._identifier, alias('async', $.identifier)),
+      choice($.property_identifier, $._identifier, $._keyword_name),
+
+    _keyword_name: ($) =>
+      alias(choice(...KEYWORDS), $.identifier),
 
     _object_key: ($) =>
       choice($._property_name, $.string, $.number),

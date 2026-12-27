@@ -165,21 +165,23 @@
   name: (identifier) @constant)
 
 (call_expression
-  function: (expression
-    (primary_expression
-      (identifier) @function.call)))
+  function: (primary_expression
+    (identifier) @function.call))
 
 (call_expression
-  function: (expression
-    (primary_expression
-      (member_expression
-        property: (_) @function.call))))
+  function: (primary_expression
+    (member_expression
+      property: (_) @function.call)))
 
 (call_expression
-  function: (expression
-    (primary_expression
-      (optional_expression
-        rest: (property_identifier) @function.call))))
+  function: (primary_expression
+    (optional_expression
+      rest: (property_identifier) @function.call)))
+
+(call_expression
+  function: (primary_expression
+    (optional_expression
+      rest: (identifier) @function.call)))
 
 ((identifier) @function.builtin
   (#any-of? @function.builtin

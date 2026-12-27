@@ -541,3 +541,652 @@ const x = a?.1;
 ---
 
 (source_file)
+
+==================
+keyword let is not a name
+:error
+==================
+
+const let = 1;
+
+---
+
+(source_file)
+
+==================
+keyword const is not a name
+:error
+==================
+
+const const = 1;
+
+---
+
+(source_file)
+
+==================
+keyword fn is not a name
+:error
+==================
+
+const fn = 1;
+
+---
+
+(source_file)
+
+==================
+keyword return is not a name
+:error
+==================
+
+const return = 1;
+
+---
+
+(source_file)
+
+==================
+keyword if is not a name
+:error
+==================
+
+const if = 1;
+
+---
+
+(source_file)
+
+==================
+keyword else is not a name
+:error
+==================
+
+const else = 1;
+
+---
+
+(source_file)
+
+==================
+keyword while is not a name
+:error
+==================
+
+const while = 1;
+
+---
+
+(source_file)
+
+==================
+keyword do is not a name
+:error
+==================
+
+const do = 1;
+
+---
+
+(source_file)
+
+==================
+keyword for is not a name
+:error
+==================
+
+const for = 1;
+
+---
+
+(source_file)
+
+==================
+keyword of is not a name
+:error
+==================
+
+const of = 1;
+
+---
+
+(source_file)
+
+==================
+keyword in is not a name
+:error
+==================
+
+const in = 1;
+
+---
+
+(source_file)
+
+==================
+keyword switch is not a name
+:error
+==================
+
+const switch = 1;
+
+---
+
+(source_file)
+
+==================
+keyword case is not a name
+:error
+==================
+
+const case = 1;
+
+---
+
+(source_file)
+
+==================
+keyword break is not a name
+:error
+==================
+
+const break = 1;
+
+---
+
+(source_file)
+
+==================
+keyword continue is not a name
+:error
+==================
+
+const continue = 1;
+
+---
+
+(source_file)
+
+==================
+keyword true is not a name
+:error
+==================
+
+const true = 1;
+
+---
+
+(source_file)
+
+==================
+keyword false is not a name
+:error
+==================
+
+const false = 1;
+
+---
+
+(source_file)
+
+==================
+keyword null is not a name
+:error
+==================
+
+const null = 1;
+
+---
+
+(source_file)
+
+==================
+keyword undefined is not a name
+:error
+==================
+
+const undefined = 1;
+
+---
+
+(source_file)
+
+==================
+keyword async is not a name
+:error
+==================
+
+const async = 1;
+
+---
+
+(source_file)
+
+==================
+keyword await is not a name
+:error
+==================
+
+const await = 1;
+
+---
+
+(source_file)
+
+==================
+keyword yield is not a name
+:error
+==================
+
+const yield = 1;
+
+---
+
+(source_file)
+
+==================
+keyword class is not a name
+:error
+==================
+
+const class = 1;
+
+---
+
+(source_file)
+
+==================
+keyword new is not a name
+:error
+==================
+
+const new = 1;
+
+---
+
+(source_file)
+
+==================
+keyword super is not a name
+:error
+==================
+
+const super = 1;
+
+---
+
+(source_file)
+
+==================
+keyword import is not a name
+:error
+==================
+
+const import = 1;
+
+---
+
+(source_file)
+
+==================
+keyword export is not a name
+:error
+==================
+
+const export = 1;
+
+---
+
+(source_file)
+
+==================
+keyword throw is not a name
+:error
+==================
+
+const throw = 1;
+
+---
+
+(source_file)
+
+==================
+keyword try is not a name
+:error
+==================
+
+const try = 1;
+
+---
+
+(source_file)
+
+==================
+keyword catch is not a name
+:error
+==================
+
+const catch = 1;
+
+---
+
+(source_file)
+
+==================
+keyword finally is not a name
+:error
+==================
+
+const finally = 1;
+
+---
+
+(source_file)
+
+==================
+keyword shorthand binding is not a name
+:error
+==================
+
+const { class } = o;
+
+---
+
+(source_file)
+
+==================
+keyword object shorthand is not a name
+:error
+==================
+
+const o = { class };
+
+---
+
+(source_file)
+
+==================
+keyword named argument is not a name
+:error
+==================
+
+f(if: 1);
+
+---
+
+(source_file)
+
+==================
+keyword import specifier is not a name
+:error
+==================
+
+import { class as x } from "m";
+
+---
+
+(source_file)
+
+==================
+keyword export specifier is not a name
+:error
+==================
+
+export { class };
+
+---
+
+(source_file)
+
+==================
+new class name cannot be a keyword
+:error
+==================
+
+const x = new class();
+
+---
+
+(source_file)
+
+==================
+new if name cannot be a keyword
+:error
+==================
+
+const x = new if();
+
+---
+
+(source_file)
+
+==================
+new async name cannot be a keyword
+:error
+==================
+
+const x = new async();
+
+---
+
+(source_file)
+
+==================
+new fn name cannot be a keyword
+:error
+==================
+
+const x = new fn();
+
+---
+
+(source_file)
+
+==================
+new true name cannot be a keyword
+:error
+==================
+
+const x = new true();
+
+---
+
+(source_file)
+
+==================
+extern parameter cannot be void
+:error
+==================
+
+extern "c" fn f(x: void);
+
+---
+
+(source_file)
+
+==================
+number cannot be assigned to
+:error
+==================
+
+1 = 2;
+
+---
+
+(source_file)
+
+==================
+optional chain cannot be assigned through
+:error
+==================
+
+a?.b = 1;
+
+---
+
+(source_file)
+
+==================
+call result cannot be assigned to
+:error
+==================
+
+f() = 1;
+
+---
+
+(source_file)
+
+==================
+number cannot be updated
+:error
+==================
+
+1++;
+
+---
+
+(source_file)
+
+==================
+optional chain cannot be updated
+:error
+==================
+
+a?.b++;
+
+---
+
+(source_file)
+
+==================
+prefix update needs a target
+:error
+==================
+
+++1;
+
+---
+
+(source_file)
+
+==================
+call result cannot be updated
+:error
+==================
+
+f()++;
+
+---
+
+(source_file)
+
+==================
+super call cannot be assigned to
+:error
+==================
+
+super() = 1;
+
+---
+
+(source_file)
+
+==================
+delete super member is not the delete operator
+:error
+==================
+
+delete super.foo;
+
+---
+
+(source_file)
+
+==================
+delete call result is not a target
+:error
+==================
+
+delete obj.foo();
+
+---
+
+(source_file)
+
+==================
+delete optional chain is not a target
+:error
+==================
+
+delete obj?.foo;
+
+---
+
+(source_file)
+
+==================
+delete name is not a target
+:error
+==================
+
+delete obj;
+
+---
+
+(source_file)
+
+==================
+delete literal is not a target
+:error
+==================
+
+delete 1;
+
+---
+
+(source_file)
+
+==================
+generator getter is not an accessor
+:error
+==================
+
+class C { *get x() {} }
+
+---
+
+(source_file)
+
+==================
+generator setter is not an accessor
+:error
+==================
+
+class C { *set x(v) {} }
+
+---
+
+(source_file)
+
+==================
+abstract generator getter is not an accessor
+:error
+==================
+
+abstract class C { abstract *get x(): f64; }
+
+---
+
+(source_file)
+
+==================
+generator abstract getter is not an accessor
+:error
+==================
+
+abstract class C { *abstract get x(): f64; }
+
+---
+
+(source_file)

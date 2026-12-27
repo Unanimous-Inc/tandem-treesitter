@@ -108,9 +108,8 @@ const d = kind.length;
     (expression
       (primary_expression
         (call_expression
-          (expression
-            (primary_expression
-              (identifier)))
+          (primary_expression
+            (identifier))
           (arguments
             (expression
               (primary_expression
@@ -212,13 +211,12 @@ const b = is is is;
     (expression
       (primary_expression
         (call_expression
-          (expression
-            (primary_expression
-              (member_expression
-                (expression
-                  (primary_expression
-                    (identifier)))
-                (identifier))))
+          (primary_expression
+            (member_expression
+              (expression
+                (primary_expression
+                  (identifier)))
+              (identifier)))
           (arguments
             (expression
               (primary_expression
@@ -295,9 +293,8 @@ fn shapes(kind: string, is: boolean): string {
             (expression
               (primary_expression
                 (call_expression
-                  (expression
-                    (primary_expression
-                      (identifier)))
+                  (primary_expression
+                    (identifier))
                   (arguments
                     (expression
                       (primary_expression
@@ -332,9 +329,8 @@ f(kind: 1, is: 2);
     (expression
       (primary_expression
         (call_expression
-          (expression
-            (primary_expression
-              (identifier)))
+          (primary_expression
+            (identifier))
           (arguments
             (named_argument
               (property_identifier
@@ -418,9 +414,7 @@ const f = x++ as T;
     (expression
       (as_expression
         (update_expression
-          (expression
-            (primary_expression
-              (identifier))))
+          (identifier))
         (type_identifier
           (identifier))))))
 

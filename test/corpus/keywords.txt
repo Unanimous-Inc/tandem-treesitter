@@ -1,0 +1,341 @@
+==================
+keyword property names
+==================
+
+const a = obj.class;
+const b = obj.if;
+const c = obj.true;
+const d = obj.async;
+const e = obj.as;
+const f2 = obj.abstract;
+class C { new: f64; class() {} async: f64; async() {} true() {} }
+interface I { new: f64; class(): void; }
+const o = { class: 1, if: 2, true: 3, async: 4, new: 5 };
+const { class: c2, if: i2, true: t2, async: a2, new: n2 } = o;
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (member_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (identifier)))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (member_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (identifier)))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (member_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (identifier)))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (member_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (identifier)))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (member_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (identifier)))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (member_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (identifier)))))
+  (class_declaration
+    (identifier)
+    (class_body
+      (class_member
+        (field_definition
+          (identifier)
+          (primitive_type)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (field_definition
+          (identifier)
+          (primitive_type)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))))
+  (interface_declaration
+    (identifier)
+    (interface_body
+      (interface_member
+        (identifier)
+        (primitive_type))
+      (interface_member
+        (identifier)
+        (interface_parameters)
+        (primitive_type))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (object
+          (pair
+            (identifier)
+            (expression
+              (primary_expression
+                (number))))
+          (pair
+            (identifier)
+            (expression
+              (primary_expression
+                (number))))
+          (pair
+            (identifier)
+            (expression
+              (primary_expression
+                (number))))
+          (pair
+            (identifier)
+            (expression
+              (primary_expression
+                (number))))
+          (pair
+            (identifier)
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (object_pattern
+      (pair_pattern
+        (identifier)
+        (identifier))
+      (pair_pattern
+        (identifier)
+        (identifier))
+      (pair_pattern
+        (identifier)
+        (identifier))
+      (pair_pattern
+        (identifier)
+        (identifier))
+      (pair_pattern
+        (identifier)
+        (identifier)))
+    (expression
+      (primary_expression
+        (identifier)))))
+
+==================
+contextual words as identifiers
+==================
+
+const abstract = 1;
+const interface = 2;
+const enum = 3;
+const type = 4;
+const defer = 5;
+const delete = 6;
+const mut = 7;
+const as = 8;
+const from = 9;
+const default = 10;
+const static = 11;
+const get = 12;
+const set = 13;
+const private = 14;
+const public = 15;
+const protected = 16;
+const extends = 17;
+const implements = 18;
+const kind = 19;
+const is = 20;
+const extern = 21;
+const load = 22;
+const unsafe = 23;
+const this = 24;
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number)))))
+
+==================
+default in import and export clauses
+==================
+
+import default from "m";
+import { default as x } from "m";
+export { default } from "m";
+export * as default from "m";
+
+---
+
+(source_file
+  (import_statement
+    (import_clause
+      (identifier))
+    (string))
+  (import_statement
+    (import_clause
+      (import_specifier
+        (identifier)
+        (identifier)))
+    (string))
+  (export_statement
+    (export_specifier
+      (identifier))
+    (string))
+  (export_statement
+    (identifier)
+    (string)))

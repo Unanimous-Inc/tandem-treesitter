@@ -42,9 +42,8 @@ println(kinds.KIND);
             (expression
               (primary_expression
                 (call_expression
-                  (expression
-                    (primary_expression
-                      (identifier)))
+                  (primary_expression
+                    (identifier))
                   (arguments
                     (expression
                       (primary_expression
@@ -53,9 +52,8 @@ println(kinds.KIND);
     (expression
       (primary_expression
         (call_expression
-          (expression
-            (primary_expression
-              (identifier)))
+          (primary_expression
+            (identifier))
           (arguments
             (expression
               (primary_expression
@@ -64,9 +62,8 @@ println(kinds.KIND);
     (expression
       (primary_expression
         (call_expression
-          (expression
-            (primary_expression
-              (identifier)))
+          (primary_expression
+            (identifier))
           (arguments
             (expression
               (primary_expression
@@ -150,9 +147,8 @@ fn len(s: string): u64 {
             (expression
               (primary_expression
                 (call_expression
-                  (expression
-                    (primary_expression
-                      (identifier)))
+                  (primary_expression
+                    (identifier))
                   (arguments
                     (expression
                       (primary_expression

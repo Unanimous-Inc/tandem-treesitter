@@ -253,11 +253,10 @@ class C extends B {
               (expression
                 (primary_expression
                   (call_expression
-                    (expression
-                      (primary_expression
-                        (member_expression
-                          (super)
-                          (identifier))))
+                    (primary_expression
+                      (member_expression
+                        (super)
+                        (identifier)))
                     (arguments)))))
             (expression_statement
               (expression
@@ -403,9 +402,8 @@ const this = 1;
     (expression
       (primary_expression
         (call_expression
-          (expression
-            (primary_expression
-              (identifier)))
+          (primary_expression
+            (identifier))
           (arguments)))))
   (variable_declaration
     (identifier)
@@ -515,3 +513,200 @@ const g = f<f64>(1);
             (expression
               (primary_expression
                 (number)))))))))
+
+==================
+assignment and update targets
+==================
+
+a = 1;
+a.b = 1;
+a[0] = 1;
+(a) = 1;
+a += 1;
+a.b *= 2;
+a[0] -= 1;
+++a;
+a++;
+++(a);
+super.foo = 1;
+
+---
+
+(source_file
+  (expression_statement
+    (expression
+      (assignment_expression
+        (identifier)
+        (expression
+          (primary_expression
+            (number))))))
+  (expression_statement
+    (expression
+      (assignment_expression
+        (member_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (identifier))
+        (expression
+          (primary_expression
+            (number))))))
+  (expression_statement
+    (expression
+      (assignment_expression
+        (index_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (expression
+            (primary_expression
+              (number))))
+        (expression
+          (primary_expression
+            (number))))))
+  (expression_statement
+    (expression
+      (assignment_expression
+        (parenthesized_expression
+          (expression
+            (primary_expression
+              (identifier))))
+        (expression
+          (primary_expression
+            (number))))))
+  (expression_statement
+    (expression
+      (assignment_expression
+        (identifier)
+        (expression
+          (primary_expression
+            (number))))))
+  (expression_statement
+    (expression
+      (assignment_expression
+        (member_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (identifier))
+        (expression
+          (primary_expression
+            (number))))))
+  (expression_statement
+    (expression
+      (assignment_expression
+        (index_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (expression
+            (primary_expression
+              (number))))
+        (expression
+          (primary_expression
+            (number))))))
+  (expression_statement
+    (expression
+      (update_expression
+        (identifier))))
+  (expression_statement
+    (expression
+      (update_expression
+        (identifier))))
+  (expression_statement
+    (expression
+      (update_expression
+        (parenthesized_expression
+          (expression
+            (primary_expression
+              (identifier)))))))
+  (expression_statement
+    (expression
+      (assignment_expression
+        (member_expression
+          (super)
+          (identifier))
+        (expression
+          (primary_expression
+            (number)))))))
+
+==================
+delete targets
+==================
+
+delete obj.foo;
+delete obj[0];
+delete obj.foo.bar;
+delete obj[0].foo;
+delete this.foo;
+delete (obj.foo);
+
+---
+
+(source_file
+  (expression_statement
+    (expression
+      (delete_expression
+        (member_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (identifier)))))
+  (expression_statement
+    (expression
+      (delete_expression
+        (index_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (expression
+            (primary_expression
+              (number)))))))
+  (expression_statement
+    (expression
+      (delete_expression
+        (member_expression
+          (expression
+            (primary_expression
+              (member_expression
+                (expression
+                  (primary_expression
+                    (identifier)))
+                (identifier))))
+          (identifier)))))
+  (expression_statement
+    (expression
+      (primary_expression
+        (member_expression
+          (expression
+            (delete_expression
+              (index_expression
+                (expression
+                  (primary_expression
+                    (identifier)))
+                (expression
+                  (primary_expression
+                    (number))))))
+          (identifier)))))
+  (expression_statement
+    (expression
+      (delete_expression
+        (member_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (identifier)))))
+  (expression_statement
+    (expression
+      (primary_expression
+        (call_expression
+          (primary_expression
+            (identifier))
+          (arguments
+            (expression
+              (primary_expression
+                (member_expression
+                  (expression
+                    (primary_expression
+                      (identifier)))
+                  (identifier))))))))))

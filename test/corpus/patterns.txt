@@ -262,9 +262,7 @@ for (const { id, ok } of recs) {
       (expression_statement
         (expression
           (assignment_expression
-            (expression
-              (primary_expression
-                (identifier)))
+            (identifier)
             (expression
               (primary_expression
                 (identifier))))))))
@@ -285,9 +283,7 @@ for (const { id, ok } of recs) {
         (expression_statement
           (expression
             (assignment_expression
-              (expression
-                (primary_expression
-                  (identifier)))
+              (identifier)
               (expression
                 (primary_expression
                   (identifier))))))))))

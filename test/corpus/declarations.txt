@@ -253,13 +253,11 @@ class Half {
             (expression_statement
               (expression
                 (assignment_expression
-                  (expression
-                    (primary_expression
-                      (member_expression
-                        (expression
-                          (primary_expression
-                            (identifier)))
-                        (identifier))))
+                  (member_expression
+                    (expression
+                      (primary_expression
+                        (identifier)))
+                    (identifier))
                   (expression
                     (primary_expression
                       (identifier))))))))))))
@@ -360,13 +358,12 @@ m.delete("k");
     (expression
       (primary_expression
         (call_expression
-          (expression
-            (primary_expression
-              (member_expression
-                (expression
-                  (primary_expression
-                    (identifier)))
-                (identifier))))
+          (primary_expression
+            (member_expression
+              (expression
+                (primary_expression
+                  (identifier)))
+              (identifier)))
           (arguments
             (expression
               (primary_expression
@@ -593,3 +590,39 @@ enum Empty {}
 (source_file
   (enum_declaration
     (identifier)))
+
+==================
+extern void return and non-void parameters
+==================
+
+extern "c" fn f(): void;
+extern "c" fn g(x: f64, y: ptr): cstring;
+extern load "libz.so" fn h(x: f64,): f64;
+
+---
+
+(source_file
+  (extern_declaration
+    (string)
+    (identifier)
+    (extern_parameters)
+    (c_type))
+  (extern_declaration
+    (string)
+    (identifier)
+    (extern_parameters
+      (extern_parameter
+        (identifier)
+        (c_type))
+      (extern_parameter
+        (identifier)
+        (c_type)))
+    (c_type))
+  (extern_declaration
+    (string)
+    (identifier)
+    (extern_parameters
+      (extern_parameter
+        (identifier)
+        (c_type)))
+    (c_type)))

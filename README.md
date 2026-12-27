@@ -10,7 +10,7 @@ against the compiler's own front end — `compiler/lexer.c`, `compiler/parser.c`
 below, because a highlighter that guesses is worse than none.
 
 **Docs status:** documents the grammar against Tandem 4.13.0 at `e2f5bd4`,
-checked at `49693d8`. The corpus numbers below were measured against that
+checked at `1f5203f`. The corpus numbers below were measured against that
 checkout; the primitive type list matches that compiler's `PRIMITIVE_TYPES`
 table.
 
@@ -34,8 +34,9 @@ test/corpus/
   patterns.txt        pattern parameters and destructuring defaults
   statements.txt      switch defaults and for-in forms
   modules.txt         import and export forms
-  expressions.txt     generic calls, new, super, arrows and this
-  classes.txt         abstract members, modifiers and keyword names
+  expressions.txt     generic calls, new, super, arrows, this and targets
+  classes.txt         abstract members, modifiers, accessors and keyword names
+  keywords.txt        keyword property names and contextual identifiers
   real-files.txt      shapes taken from real Tandem files
   negative.txt        invalid syntax and removed JavaScript operators
 ```
@@ -69,6 +70,11 @@ Every one of these is a place a JavaScript-derived grammar would be subtly wrong
 | generic call type arguments follow a primary expression, and `a < b` stays a comparison | JavaScript has no generic calls | `call_expression`, `binary_expression` |
 | `super` is only a member object or a call: `super.foo` and `super()` parse, `super` alone, `super?.x` and `super[0]` do not | `super` is a keyword expression | `member_expression`, `super_call` |
 | an async arrow takes no type parameters; `<T>(x: T): T => x` is the generic arrow | JavaScript has no generic arrows | `arrow_function` |
+| keywords are tokens, not names; contextual words remain identifiers, and property/pattern keys take keywords back | JavaScript keywords are reserved everywhere | `reserved`, `_keyword_name`, `_property_name`, `_pattern_key` |
+| extern parameter types cannot be `void`; `void` is a return type only | C allows `void` parameters in some forms | `extern_parameter`, `c_type` |
+| assignment and update targets are names, members or indexes (parenthesized targets allowed); optional chains, calls and literals are rejected | JavaScript has looser assignment targets | `assignment_expression`, `update_expression` |
+| `delete` takes a member or index, not `super.foo` or a call result; a call callee is a primary, `new` or function expression | JavaScript `delete` and call syntax are looser | `delete_expression`, `call_expression` |
+| `*get x()` and `*set x()` are rejected; `*get()` is a generator method named `get` | JavaScript has no generator accessors | `class_member`, `_accessor_definition` |
 | types: `i8 u8 i16 u16 i32 u32 i64 u64 f64 char string boolean bool any void null undefined unknown cstring ptr`, `T[]`, `[A, B]`, `A \| B`, `fn(a: T): R`, `(a: T) => R`, `Box<f64>`, `ns.Type`; function type parameters take a trailing comma | TypeScript's set | `_type`; `number` and `never` are not Tandem types |
 
 ## Using it
@@ -113,8 +119,9 @@ name readings, `as` precedence, extern and unsafe, qualified types, primitive
 types, contextual names, pattern parameters, destructuring defaults, function
 types, empty enums, switch defaults, for-in forms, import and export forms,
 generic calls, `new`, `super`, arrows, `this` as an identifier, class member
-shapes and keyword property names, comparisons beside generic calls, real-file
-shapes and the deliberately invalid shapes.
+shapes, accessors, keyword property names, contextual identifiers, extern
+`void` returns, assignment/update/delete targets, comparisons beside generic
+calls, real-file shapes and the deliberately invalid shapes.
 
 ## Verifying against the real corpus
 
@@ -129,20 +136,22 @@ harmless. Pass `--cli PATH` if `tree-sitter` is not on `PATH`.
 
 ### Where it stands
 
-**1310 of 1339 files parse with no `ERROR` and no `MISSING` node.** That is
+**1307 of 1339 files parse with no `ERROR` and no `MISSING` node.** That is
 every `.tdm` file in the Tandem checkout at `e2f5bd4` (`benchmarks/`,
 `examples/`, `tests/`, `demos/`, `std/`, `lib/`, `bench/`, `playground/`,
-`tools/`), measured with this grammar. The 29 that do not:
+`tools/`), measured with this grammar. The 32 that do not:
 
-- **24 fixtures that are deliberately invalid Tandem**: 15 under
+- **27 fixtures that are deliberately invalid Tandem**: 16 under
   `tests/negative/` (malformed numbers and property names, unterminated
-  strings, comments, templates and regular expressions) and 9 under
-  `tests/cases/` (`048`, `049`, `051`, `052`, `053`, `1798`, `1799`, `1818`,
-  `1819`), each carrying a `//! expect:` line. A parse error is the correct
-  answer. The four compiler negative cases (`1798` rest pattern parameter,
-  `1799` optional pattern parameter, `1818` rest element not last, `1819` rest
-  element with a default) and `976` (a number after `.` is not a property
-  name) are now matched by the grammar.
+  strings, comments, templates and regular expressions, and keyword names) and
+  11 under `tests/cases/` (`048`, `049`, `051`, `052`, `053`, `054`, `265`,
+  `1798`, `1799`, `1818`, `1819`), each carrying a `//! expect:` line. A parse
+  error is the correct answer. The compiler negative cases `054` (invalid
+  assignment target), `265` (optional chain assignment), `968` (keyword name),
+  `976` (a number after `.` is not a property name), `1798` (rest pattern
+  parameter), `1799` (optional pattern parameter), `1818` (rest element not
+  last) and `1819` (rest element with a default) are now matched by the
+  grammar.
 - **5 `package.tdm` manifests**, which are `name = "geometry"` lines rather than
   source; `tandem fmt`, `lint` and `check` skip them by name.
 
