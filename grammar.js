@@ -1367,13 +1367,15 @@ module.exports = grammar({
     // regular expression, which tree-sitter forbids next to `word`.
     property_identifier: ($) => $._identifier,
 
+    // A `_` must sit between two digits of the literal's base: `1_`, `1__0`
+    // and `0x_1` are rejected, matching compiler/lexer.c's lex_separator.
     number: ($) =>
       token(
         choice(
-          /0[xX][0-9a-fA-F][0-9a-fA-F_]*/,
-          /0[bB][01][01_]*/,
-          /0[oO][0-7][0-7_]*/,
-          /[0-9][0-9_]*(\.[0-9][0-9_]*)?([eE][+-]?[0-9][0-9_]*)?/
+          /0[xX][0-9a-fA-F](_?[0-9a-fA-F])*/,
+          /0[bB][01](_?[01])*/,
+          /0[oO][0-7](_?[0-7])*/,
+          /[0-9](_?[0-9])*(\.[0-9](_?[0-9])*)?([eE][+-]?[0-9](_?[0-9])*)?/
         )
       ),
 
