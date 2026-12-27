@@ -852,3 +852,143 @@ class C {
               (identifier)
               (primitive_type)))
           (block))))))
+
+==================
+abstract accessor names are identifiers
+==================
+
+abstract class A {
+  abstract get default(): f64;
+  abstract set default(v: f64);
+  abstract get constructor(): f64;
+  abstract set constructor(v: f64);
+  abstract get this(): f64;
+  abstract set this(v: f64);
+  abstract get abstract(): f64;
+  abstract set abstract(v: f64);
+  abstract get static(): f64;
+  abstract set static(v: f64);
+  abstract get get(): f64;
+  abstract set get(v: f64);
+  abstract get set(): f64;
+  abstract set set(v: f64);
+  abstract get delete(): f64;
+  abstract set delete(v: f64);
+  abstract get defer(): f64;
+  abstract set defer(v: f64);
+}
+
+---
+
+(source_file
+  (class_declaration
+    (identifier)
+    (class_body
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (primitive_type)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (primitive_type)))))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (primitive_type)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (primitive_type)))))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (primitive_type)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (primitive_type)))))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (primitive_type)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (primitive_type)))))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (primitive_type)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (primitive_type)))))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (primitive_type)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (primitive_type)))))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (primitive_type)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (primitive_type)))))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (primitive_type)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (primitive_type)))))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (primitive_type)))
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (identifier)
+              (primitive_type))))))))
