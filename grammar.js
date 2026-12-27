@@ -950,12 +950,13 @@ module.exports = grammar({
     borrow_expression: ($) =>
       prec(PREC.unary, seq('&', optional('mut'), field('argument', $.expression))),
 
-    // `delete` is the operator only when a name or `this` follows it; `delete(x)`
-    // is a call to a function named delete.
+    // `delete` is the operator only when a member or index follows it;
+    // `delete(x)` is a call to a function named delete, and `delete x` is not
+    // a property or an index (parser.c rejects it).
     delete_expression: ($) =>
       seq(
         'delete',
-        field('argument', choice($.member_expression, $.index_expression, $._identifier, $.this))
+        field('argument', choice($.member_expression, $.index_expression))
       ),
 
     call_expression: ($) =>
