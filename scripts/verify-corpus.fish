@@ -14,15 +14,24 @@ set -l repo (realpath $here/..)
 set -l checkout (realpath $repo/../tandem)
 set -l cli tree-sitter
 
-for i in (seq (count $argv))
+set -l i 1
+while test $i -le (count $argv)
     switch $argv[$i]
         case --cli
-            set cli $argv[(math $i + 1)]
-        case '*'
-            if not string match -q -- '-*' $argv[$i]
-                set checkout (realpath $argv[$i])
+            if test (math $i + 1) -gt (count $argv)
+                echo "verify-corpus: --cli needs a path" >&2
+                exit 2
             end
+            set cli $argv[(math $i + 1)]
+            set i (math $i + 2)
+            continue
+        case '-*'
+            echo "verify-corpus: unknown option $argv[$i]" >&2
+            exit 2
+        case '*'
+            set checkout (realpath $argv[$i])
     end
+    set i (math $i + 1)
 end
 
 if not test -d $checkout
@@ -47,27 +56,35 @@ if test (count $files) -eq 0
     exit 2
 end
 
-set -l failed 0
-set -l failed_files
-for file in $files
-    # `parse --quiet` prints nothing for a clean tree and the ERROR positions
-    # for a tree with one; the exit status is what says which it was.
-    if not $cli parse --quiet $file >/dev/null 2>/tmp/tdm-parse-err
-        set failed (math $failed + 1)
-        set failed_files $failed_files $file
-    end
-end
+cd $repo
+set -l list (mktemp)
+set -l out (mktemp)
+printf '%s\n' $files > $list
+
+# One invocation parses the whole corpus: spawning the CLI once per file costs
+# minutes on a checkout this size. --json-summary prints one line per failure
+# and a JSON summary after it.
+$cli parse --paths $list --json-summary > $out 2>/dev/null
+
+set -l total (count $files)
+set -l failed_lines (grep -E '\(ERROR|\(MISSING' $out | sort)
+set -l failed (count $failed_lines)
 
 printf 'checkout:   %s\n' $checkout
 printf 'grammar:    %s\n' $repo
-printf 'files:      %d\n' (count $files)
-printf 'parsed:     %d\n' (math (count $files) - $failed)
+printf 'files:      %d\n' $total
+printf 'parsed:     %d\n' (math $total - $failed)
 printf 'failed:     %d\n' $failed
 if test $failed -gt 0
     printf '\nfailed files:\n'
-    for file in $failed_files
+    for line in $failed_lines
+        set -l parts (string split \t -- $line)
+        set -l file (string trim $parts[1])
+        set -l detail (string trim $parts[-1])
         printf '  %s\n' (string replace $checkout/ '' $file)
-        $cli parse $file 2>/dev/null | rg -o 'ERROR|MISSING [a-z_]+' | sort | uniq -c | sed 's/^/      /'
+        printf '      %s\n' $detail
     end
+    rm -f $list $out
     exit 1
 end
+rm -f $list $out
