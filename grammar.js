@@ -96,7 +96,7 @@ module.exports = grammar({
 
   word: ($) => $.identifier,
 
-  reserved: { global: ($) => KEYWORDS },
+  reserved: { global: ($) => [...KEYWORDS, 'constructor'] },
 
   conflicts: ($) => [
     [$.interface_declaration, $._reserved_identifier],
@@ -135,6 +135,8 @@ module.exports = grammar({
     [$.member_modifier, $._field_modifier],
     [$.member_modifier, $._accessor_modifier],
     [$.member_modifier, $._accessor_modifier, $._field_modifier],
+    [$._static_modifier, $._field_modifier],
+    [$._static_modifier, $._accessor_modifier, $._field_modifier],
     [$.class_member],
     [$._delete_member_expression, $.member_expression],
     [$.primary_expression, $._parenthesized_target],
@@ -454,28 +456,78 @@ module.exports = grammar({
     // async or a generator.
     class_member: ($) =>
       choice(
-        seq(repeat($.member_modifier), $.method_definition),
+        seq(repeat(choice($.member_modifier, $._static_modifier)), $.method_definition),
+        seq(
+          repeat(choice($.member_modifier, $._static_modifier)),
+          $._generator_modifier,
+          repeat(choice($.member_modifier, $._static_modifier, $._generator_modifier)),
+          alias($._generator_method_definition, $.method_definition)
+        ),
+        seq(
+          $._generator_modifier,
+          repeat(choice($.member_modifier, $._static_modifier, $._generator_modifier)),
+          alias($._generator_method_definition, $.method_definition)
+        ),
+        seq(
+          repeat($.member_modifier),
+          $._static_modifier,
+          repeat(choice($.member_modifier, $._static_modifier)),
+          $._generator_modifier,
+          repeat(choice($.member_modifier, $._static_modifier, $._generator_modifier)),
+          alias($._constructor_generator_method_definition, $.method_definition)
+        ),
+        seq(
+          repeat($.member_modifier),
+          $._generator_modifier,
+          repeat(choice($.member_modifier, $._generator_modifier)),
+          $._static_modifier,
+          repeat(choice($.member_modifier, $._static_modifier, $._generator_modifier)),
+          alias($._constructor_generator_method_definition, $.method_definition)
+        ),
         seq(
           repeat(alias($._accessor_modifier, $.member_modifier)),
           alias($._accessor_definition, $.method_definition)
         ),
-        seq(repeat(alias($._field_modifier, $.member_modifier)), $.field_definition),
         seq(
-          repeat($.member_modifier),
+          repeat(alias($._field_modifier, $.member_modifier)),
+          $.field_definition
+        ),
+        seq(
+          repeat(choice($.member_modifier, $._static_modifier, $._generator_modifier)),
           'abstract',
-          repeat(choice($.member_modifier, 'abstract')),
+          repeat(choice($.member_modifier, $._static_modifier, $._generator_modifier, 'abstract')),
           alias($._abstract_method_definition, $.method_definition)
         ),
         seq(
-          repeat(alias($._accessor_modifier, $.member_modifier)),
+          repeat(choice($.member_modifier, $._generator_modifier)),
+          $._static_modifier,
+          repeat(choice($.member_modifier, $._static_modifier, $._generator_modifier)),
           'abstract',
-          repeat(choice(alias($._accessor_modifier, $.member_modifier), 'abstract')),
+          repeat(choice($.member_modifier, $._static_modifier, $._generator_modifier, 'abstract')),
+          alias($._constructor_abstract_method_definition, $.method_definition)
+        ),
+        seq(
+          repeat(choice($.member_modifier, $._generator_modifier)),
+          'abstract',
+          repeat(choice($.member_modifier, $._generator_modifier, 'abstract')),
+          $._static_modifier,
+          repeat(choice($.member_modifier, $._static_modifier, $._generator_modifier, 'abstract')),
+          alias($._constructor_abstract_method_definition, $.method_definition)
+        ),
+        seq(
+          repeat(choice($.member_modifier, $._static_modifier)),
+          'abstract',
+          repeat(choice($.member_modifier, $._static_modifier, 'abstract')),
           alias($._abstract_accessor_definition, $.method_definition)
         )
       ),
 
     member_modifier: ($) =>
-      choice('static', 'async', 'private', 'public', 'protected', '*'),
+      choice('async', 'private', 'public', 'protected'),
+
+    _static_modifier: ($) => alias('static', $.member_modifier),
+
+    _generator_modifier: ($) => alias('*', $.member_modifier),
 
     // parser.c only reads get/set as an accessor when the member is not a
     // generator, so `*get x()` is a field error rather than a getter.
@@ -504,9 +556,36 @@ module.exports = grammar({
         field('body', $.block)
       ),
 
+    _generator_method_definition: ($) =>
+      seq(
+        field('name', $._non_constructor_property_name),
+        optional(field('type_parameters', $.type_parameters)),
+        field('parameters', $.parameters),
+        optional(seq(':', field('return_type', $._type))),
+        field('body', $.block)
+      ),
+
+    _constructor_generator_method_definition: ($) =>
+      seq(
+        field('name', alias('constructor', $.identifier)),
+        optional(field('type_parameters', $.type_parameters)),
+        field('parameters', $.parameters),
+        optional(seq(':', field('return_type', $._type))),
+        field('body', $.block)
+      ),
+
     _abstract_method_definition: ($) =>
       seq(
-        field('name', $._property_name),
+        field('name', $._non_constructor_property_name),
+        optional(field('type_parameters', $.type_parameters)),
+        field('parameters', $.parameters),
+        optional(seq(':', field('return_type', $._type))),
+        ';'
+      ),
+
+    _constructor_abstract_method_definition: ($) =>
+      seq(
+        field('name', alias('constructor', $.identifier)),
         optional(field('type_parameters', $.type_parameters)),
         field('parameters', $.parameters),
         optional(seq(':', field('return_type', $._type))),
@@ -1279,6 +1358,9 @@ module.exports = grammar({
     _property_name: ($) =>
       choice($.property_identifier, $._identifier, $._keyword_name),
 
+    _non_constructor_property_name: ($) =>
+      choice($._non_constructor_identifier, $._keyword_name),
+
     _keyword_name: ($) =>
       alias(choice(...KEYWORDS), $.identifier),
 
@@ -1403,6 +1485,9 @@ module.exports = grammar({
       ),
 
     _identifier: ($) =>
+      choice($.identifier, alias($._reserved_identifier, $.identifier), alias('constructor', $.identifier)),
+
+    _non_constructor_identifier: ($) =>
       choice($.identifier, alias($._reserved_identifier, $.identifier)),
 
     identifier: ($) => /[A-Za-z_][A-Za-z0-9_]*/,
