@@ -1520,3 +1520,58 @@ abstract class C { abstract constructor() {} }
 ---
 
 (source_file)
+
+==================
+generator constructor is not allowed
+:error
+==================
+
+class C { *constructor() {} }
+
+---
+
+(source_file)
+
+==================
+async generator constructor is not allowed
+:error
+==================
+
+class C { async *constructor() {} }
+
+---
+
+(source_file)
+
+==================
+private generator constructor is not allowed
+:error
+==================
+
+class C { private *constructor() {} }
+
+---
+
+(source_file)
+
+==================
+generator async constructor is not allowed
+:error
+==================
+
+class C { *async constructor() {} }
+
+---
+
+(source_file)
+
+==================
+generator constructor cannot omit its body
+:error
+==================
+
+class C { *constructor(); }
+
+---
+
+(source_file)
