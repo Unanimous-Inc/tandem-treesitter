@@ -121,6 +121,7 @@ module.exports = grammar({
     [$.member_modifier, $._accessor_modifier],
     [$.member_modifier, $._accessor_modifier, $._field_modifier],
     [$.class_member],
+    [$._delete_member_expression, $.member_expression],
     [$._type, $.qualified_name, $.primary_expression],
     [$.tuple_type, $.array_pattern, $.array],
     [$.tuple_type, $.array_pattern],
@@ -1055,11 +1056,15 @@ module.exports = grammar({
 
     // `delete` is the operator only when a member or index follows it;
     // `delete(x)` is a call to a function named delete, and `delete x` is not
-    // a property or an index (parser.c rejects it).
+    // a property or an index (parser.c rejects it). `super` is a keyword, so
+    // parser.c does not start the delete operator at `delete super.foo`.
+    _delete_member_expression: ($) =>
+      prec(PREC.member, seq(field('object', $.expression), '.', field('property', $._property_name))),
+
     delete_expression: ($) =>
       seq(
         'delete',
-        field('argument', choice($.member_expression, $.index_expression))
+        field('argument', choice(alias($._delete_member_expression, $.member_expression), $.index_expression))
       ),
 
     // parser.c only reads call type arguments when the callee is a name or a
@@ -1082,7 +1087,10 @@ module.exports = grammar({
         ),
         prec(
           PREC.call,
-          seq(field('function', $.expression), field('arguments', $.arguments))
+          seq(
+            field('function', choice($.primary_expression, $.new_expression, $.function_expression)),
+            field('arguments', $.arguments)
+          )
         )
       ),
 
