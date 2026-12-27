@@ -110,3 +110,41 @@ defer: do { continue defer; } while (true);
       (expression
         (primary_expression
           (true))))))
+
+==================
+defer label on for loops
+==================
+
+defer: for (;;) { break defer; }
+defer: for (let i = 0; i < 3; i++) { continue defer; }
+
+---
+
+(source_file
+  (labelled_statement
+    (identifier)
+    (for_statement
+      (block
+        (break_statement
+          (identifier)))))
+  (labelled_statement
+    (identifier)
+    (for_statement
+      (variable_declaration_no_semi
+        (identifier)
+        (expression
+          (primary_expression
+            (number))))
+      (expression
+        (binary_expression
+          (primary_expression
+            (identifier))
+          (expression
+            (primary_expression
+              (number)))))
+      (expression
+        (update_expression
+          (identifier)))
+      (block
+        (continue_statement
+          (identifier))))))
