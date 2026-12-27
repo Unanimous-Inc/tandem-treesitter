@@ -1061,8 +1061,10 @@ module.exports = grammar({
 
     _ternary_qmark: ($) => '?',
 
+    // `async` is a real keyword, but parser.c's expect_prop_name accepts it
+    // as a member name: `class C { async: f64; }` and `class C { async() {} }`.
     _property_name: ($) =>
-      choice($.property_identifier, $._identifier, $.string, $.number),
+      choice($.property_identifier, $._identifier, alias('async', $.identifier), $.string, $.number),
 
     template_string: ($) =>
       seq(
