@@ -3176,3 +3176,91 @@ for (;;) { continue outer; }
 ---
 
 (source_file)
+
+==================
+kind update over a call
+:error
+==================
+
+const a = kind f()++;
+
+---
+
+(source_file)
+
+==================
+kind update over a number literal
+:error
+==================
+
+const a = kind 1++;
+
+---
+
+(source_file)
+
+==================
+kind update over a boolean literal
+:error
+==================
+
+const a = kind true++;
+
+---
+
+(source_file)
+
+==================
+kind update over a new expression
+:error
+==================
+
+const a = kind new C()++;
+
+---
+
+(source_file)
+
+==================
+kind update over a string literal
+:error
+==================
+
+const a = kind "s"++;
+
+---
+
+(source_file)
+
+==================
+kind update over an optional call
+:error
+==================
+
+const a = kind x?.()++;
+
+---
+
+(source_file)
+
+==================
+kind update over a parenthesised name
+:error
+==================
+
+const a = kind (x)++;
+
+---
+
+(source_file)
+
+==================
+kind update over an object literal
+:error
+==================
+
+const a = kind { a: 1 }++;
+
+---
+
+(source_file)
