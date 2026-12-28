@@ -754,3 +754,40 @@ enum E {
     (enum_member
       (identifier)
       (number))))
+
+==================
+distinct type aliases and enum members
+==================
+
+type A = f64;
+type B = f64;
+export type C = string;
+
+enum E { A, B }
+enum F { A, C }
+
+---
+
+(source_file
+  (type_alias_declaration
+    (identifier)
+    (primitive_type))
+  (type_alias_declaration
+    (identifier)
+    (primitive_type))
+  (export_statement
+    (type_alias_declaration
+      (identifier)
+      (primitive_type)))
+  (enum_declaration
+    (identifier)
+    (enum_member
+      (identifier))
+    (enum_member
+      (identifier)))
+  (enum_declaration
+    (identifier)
+    (enum_member
+      (identifier))
+    (enum_member
+      (identifier))))
