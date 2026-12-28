@@ -3827,3 +3827,36 @@ const { tags: [a b] } = cfg;
 ---
 
 (source_file)
+
+==================
+array rest takes no trailing comma
+:error
+==================
+
+const [a, ...b,] = xs;
+
+---
+
+(source_file)
+
+==================
+array rest cannot follow another rest
+:error
+==================
+
+const [...a, ...b] = xs;
+
+---
+
+(source_file)
+
+==================
+array rest cannot follow an elided slot
+:error
+==================
+
+const [...a, , b] = xs;
+
+---
+
+(source_file)
