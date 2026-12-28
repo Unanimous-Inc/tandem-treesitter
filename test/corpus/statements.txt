@@ -367,3 +367,23 @@ L0: for (;;) { L1: for (;;) { L2: for (;;) { L3: for (;;) { L4: for (;;) { L5: f
                                                                                                                             (identifier))
                                                                                                                           (break_statement
                                                                                                                             (identifier)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+
+==================
+a statement that starts with a brace is a block
+==================
+
+{ }
+{ let x = 1; }
+{ { } }
+---
+
+(source_file
+  (block)
+  (block
+    (variable_declaration
+      (identifier)
+      (expression
+        (primary_expression
+          (number)))))
+  (block
+    (block)))

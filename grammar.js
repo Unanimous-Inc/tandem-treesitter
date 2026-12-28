@@ -96,7 +96,7 @@ module.exports = grammar({
 
   extras: ($) => [/\s/, $.line_comment, $.block_comment],
 
-  externals: ($) => [$._enum_value, $._type_alias_name, $._enum_name, $._enum_member_name, $._label_name, $._label_end, $._jump_label],
+  externals: ($) => [$._enum_value, $._type_alias_name, $._enum_name, $._enum_member_name, $._label_name, $._label_end, $._jump_label, $._block_open, $._borrow_amp],
 
   word: ($) => $.identifier,
 
@@ -112,7 +112,6 @@ module.exports = grammar({
     [$.rest_pattern, $.primary_expression],
     [$.type_parameter, $.primary_expression],
     [$.primary_expression, $._name_parameter],
-    [$.block, $.object],
     [$.variable_declaration, $._pattern],
     [$.qualified_name],
     [$._pattern_key, $.property_identifier],
@@ -206,7 +205,11 @@ module.exports = grammar({
         $.expression_statement
       ),
 
-    block: ($) => seq('{', repeat($._statement), '}'),
+    // A statement that starts with `{` is a block in parser.c, never an
+    // object literal, so the brace is the scanner's own token: the shared `{`
+    // token would let the parser read `{ a: 1 }` as an object expression
+    // statement instead of a block whose label takes no non-loop body.
+    block: ($) => seq($._block_open, repeat($._statement), '}'),
 
     empty_statement: ($) => ';',
 
@@ -1424,7 +1427,9 @@ module.exports = grammar({
       ),
 
     borrow_expression: ($) =>
-      prec(PREC.unary, seq('&', optional('mut'), field('argument', alias($._expression_without_assignment, $.expression)))),
+      // The ampersand is the scanner's token so that `&&` -- one token in
+      // compiler/lexer.c -- cannot be read as two borrows.
+      prec(PREC.unary, seq($._borrow_amp, optional('mut'), field('argument', alias($._expression_without_assignment, $.expression)))),
 
     // `delete` is the operator only when a name follows it and the chain ends
     // in a member or index (parser.c's `cur(p, 1)->type == TOK_NAME` check),

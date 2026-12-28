@@ -4,6 +4,20 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
 
 ## Unreleased
 
+- Read a statement's opening brace as a block. `compiler/parser.c` never
+  starts an expression statement with an object literal, so `{ a: 1 }` is a
+  block whose `a:` label has a non-loop body and is an error, while `({ a: 1
+  });` parses. The grammar accepted `{ a: 1 }` as an object literal expression
+  statement at the top of a file, inside a block and as an `if` body. The block
+  brace is now the scanner's own token (`_block_open`), which no expression can
+  reach, and the dead `block`/`object` conflict is gone.
+- Read `&` as a borrow only when another `&` does not follow: `compiler/lexer.c`
+  lexes `&&` as one token, so `&&c` and `&&mut c` are errors while `& &c`,
+  `&mut &c` and `a && b` parse. The grammar parsed `&&c` as two borrows; the
+  borrow ampersand is now the scanner's token (`_borrow_amp`).
+- Add corpus tests for the block statement, the rejected object literal in three
+  positions, the two rejected `&&` prefixes and a borrow of a borrow beside a
+  logical and. Corpus tests 482 (was 473).
 - Require a comma between array pattern slots. The pattern loop in
   `compiler/parser.c` only advances on a comma, so `const [a b] = xs;` is a
   syntax error there while the grammar read the two names as separate slots.

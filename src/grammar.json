@@ -196,8 +196,8 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "STRING",
-          "value": "{"
+          "type": "SYMBOL",
+          "name": "_block_open"
         },
         {
           "type": "REPEAT",
@@ -8158,8 +8158,8 @@
         "type": "SEQ",
         "members": [
           {
-            "type": "STRING",
-            "value": "&"
+            "type": "SYMBOL",
+            "name": "_borrow_amp"
           },
           {
             "type": "CHOICE",
@@ -11273,10 +11273,6 @@
       "_name_parameter"
     ],
     [
-      "block",
-      "object"
-    ],
-    [
       "variable_declaration",
       "_pattern"
     ],
@@ -11473,6 +11469,14 @@
     {
       "type": "SYMBOL",
       "name": "_jump_label"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_block_open"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_borrow_amp"
     }
   ],
   "inline": [],
