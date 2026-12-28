@@ -203,3 +203,76 @@ tier with trailing text is rejected
 ---
 
 (source_file)
+==================
+unknown attribute is rejected
+:error
+==================
+
+#![other]
+
+---
+
+(source_file)
+==================
+no_std attribute with extra text is rejected
+:error
+==================
+
+#![no_std extra]
+
+---
+
+(source_file)
+==================
+no_std attribute without a closing bracket is rejected
+:error
+==================
+
+#![no_std
+
+---
+
+(source_file)
+==================
+attribute needs the bracket right after the bang
+:error
+==================
+
+#! [no_std]
+
+---
+
+(source_file)
+==================
+attribute after a declaration is rejected
+:error
+==================
+
+const x = 1;
+#![no_std]
+
+---
+
+(source_file)
+==================
+attribute closing bracket is required at the end of the line
+:error
+==================
+
+#![no_std]]
+
+---
+
+(source_file)
+==================
+attribute cannot be inside a block
+:error
+==================
+
+fn f(): void {
+  #![no_std]
+}
+
+---
+
+(source_file)
