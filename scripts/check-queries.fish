@@ -47,6 +47,7 @@ printf '%s\n' \
     '    println(x);' \
     '    yield;' \
     '    let z = await load(x);' \
+    '    let b = &mut total;' \
     '}' > $sample
 
 set -l failures 0
@@ -90,7 +91,8 @@ for want in \
     'variable.builtin, .*text: `super`' \
     'keyword.coroutine, .*text: `yield`' \
     'keyword.coroutine, .*text: `await`' \
-    'function.call, .*text: `load`'
+    'function.call, .*text: `load`' \
+    'keyword.modifier, .*text: `mut`'
     if not string match -rq -- $want (cat $tmp/highlights.out)
         echo "check-queries: highlights.scm never captures $want" >&2
         set failures (math $failures + 1)
