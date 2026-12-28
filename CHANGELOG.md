@@ -4,6 +4,17 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
 
 ## Unreleased
 
+- Highlight every `identifier` as `@variable`, so a name no more specific rule
+  claims (`@function`, `@function.call`, `@property`, `@type`,
+  `@variable.parameter`, `@label`) is coloured at all, and colour the `super` of
+  a `super()` call with `(super_call "super" @variable.builtin)` — the grammar
+  spells that word as a bare token, not a `super` node, so the existing rule
+  never reached it. `tree-sitter.json` now lists `queries/highlights.scm`,
+  `queries/folds.scm` and `queries/injections.scm`, so the CLI finds the
+  queries without warning.
+- Add `scripts/check-queries.fish`: it compiles the three query files against a
+  sample file, fails on a capture with no text, and fails when an expected
+  capture stops appearing.
 - Read an assignment only at the top of an expression, matching `parser.c`'s
   `parse_assign`, which wraps `parse_ternary`: the operands of binary, logical,
   `is`, `in`, unary (`!`, `-`, `~`), `await` and borrow (`&`, `&mut`) operators
