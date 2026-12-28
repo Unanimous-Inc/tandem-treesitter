@@ -2023,3 +2023,52 @@ delete obj.foo.bar;
                       (identifier)
                       (identifier)))))))
           (identifier))))))
+
+==================
+delete as a name
+==================
+
+delete(x);
+delete[1].x;
+delete;
+delete.foo;
+
+---
+
+(source_file
+  (expression_statement
+    (expression
+      (primary_expression
+        (call_expression
+          (primary_expression
+            (identifier))
+          (arguments
+            (expression
+              (primary_expression
+                (identifier))))))))
+  (expression_statement
+    (expression
+      (primary_expression
+        (member_expression
+          (expression
+            (primary_expression
+              (index_expression
+                (expression
+                  (primary_expression
+                    (identifier)))
+                (expression
+                  (primary_expression
+                    (number))))))
+          (identifier)))))
+  (expression_statement
+    (expression
+      (primary_expression
+        (identifier))))
+  (expression_statement
+    (expression
+      (primary_expression
+        (member_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (identifier))))))
