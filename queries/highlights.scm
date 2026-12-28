@@ -312,6 +312,10 @@
 
 (super) @variable.builtin
 
+; `super(...)` is a `super_call` with a bare `'super'` token, not a `super`
+; node, so the rule above does not reach it.
+(super_call "super" @variable.builtin)
+
 ; ---- operators -----------------------------------------------------------
 
 [
