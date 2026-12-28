@@ -68,6 +68,13 @@ else
     exit 1
 end
 
+if $cli query queries/indents.scm $sample >$tmp/indents.out 2>$tmp/indents.err
+else
+    echo "check-queries: indents.scm did not compile" >&2
+    cat $tmp/indents.err >&2
+    exit 1
+end
+
 if $cli query queries/injections.scm $sample >/dev/null 2>$tmp/injections.err
 else
     echo "check-queries: injections.scm did not compile" >&2
@@ -82,6 +89,11 @@ for line in (grep 'text: ' $tmp/highlights.out)
         echo "check-queries: empty capture: $line" >&2
         set failures (math $failures + 1)
     end
+end
+
+if not string match -q -- '*indent.begin*' (cat $tmp/indents.out)
+    echo "check-queries: indents.scm captures no indent point" >&2
+    set failures (math $failures + 1)
 end
 
 for want in \
@@ -111,4 +123,4 @@ if test $failures -gt 0
     exit 1
 end
 
-echo "check-queries: highlights, folds and injections ok"
+echo "check-queries: highlights, folds, indents and injections ok"
