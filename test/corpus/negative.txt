@@ -3392,3 +3392,58 @@ const a = {,};
 ---
 
 (source_file)
+
+==================
+comma-only tuple and function types
+:error
+==================
+
+type T = [,];
+
+---
+
+(source_file)
+
+==================
+comma-only function type parameters
+:error
+==================
+
+type T = (,) => void;
+
+---
+
+(source_file)
+
+==================
+comma-only fn type parameters
+:error
+==================
+
+type T = fn(,): void;
+
+---
+
+(source_file)
+
+==================
+comma-only extern parameter list
+:error
+==================
+
+extern "m" fn f(,): void;
+
+---
+
+(source_file)
+
+==================
+comma-only interface parameter list
+:error
+==================
+
+interface I { m(,): void; }
+
+---
+
+(source_file)
