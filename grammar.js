@@ -104,8 +104,6 @@ module.exports = grammar({
     [$.interface_declaration, $._reserved_identifier],
     [$._default_class_declaration, $._reserved_identifier],
     [$._default_function_declaration, $.function_expression],
-    [$.delete_expression, $._reserved_identifier],
-    [$.primary_expression, $.delete_expression],
     [$.generic_type, $.qualified_type],
     [$.shorthand_property_identifier_pattern, $.property_identifier],
     [$._pattern, $.primary_expression],
@@ -963,7 +961,6 @@ module.exports = grammar({
         $.await_expression,
         $.yield_expression,
         $.borrow_expression,
-        $.delete_expression,
         $.new_expression,
         $.function_expression,
         $.arrow_function
@@ -1285,23 +1282,23 @@ module.exports = grammar({
           field(
             'argument',
             choice(
-              alias($._kind_delete_member, $.member_expression),
-              alias($._kind_delete_index, $.index_expression)
+              alias($._delete_member, $.member_expression),
+              alias($._delete_index, $.index_expression)
             )
           )
         )
       ),
 
-    _kind_delete_primary: ($) =>
+    _delete_primary: ($) =>
       choice(
         $._identifier,
-        alias($._kind_delete_call, $.call_expression),
-        alias($._kind_delete_member, $.member_expression),
-        alias($._kind_delete_index, $.index_expression),
-        alias($._kind_delete_update, $.update_expression)
+        alias($._delete_call, $.call_expression),
+        alias($._delete_member, $.member_expression),
+        alias($._delete_index, $.index_expression),
+        alias($._delete_update, $.update_expression)
       ),
 
-    _kind_delete_call: ($) =>
+    _delete_call: ($) =>
       choice(
         prec.dynamic(
           2,
@@ -1310,7 +1307,7 @@ module.exports = grammar({
             seq(
               field(
                 'function',
-                choice($._identifier, alias($._kind_delete_member, $.member_expression))
+                choice($._identifier, alias($._delete_member, $.member_expression))
               ),
               field('type_arguments', $.type_arguments),
               field('arguments', $.arguments)
@@ -1320,34 +1317,34 @@ module.exports = grammar({
         prec(
           PREC.kind_member + 1,
           seq(
-            field('function', $._kind_delete_primary),
+            field('function', $._delete_primary),
             field('arguments', $.arguments)
           )
         )
       ),
 
-    _kind_delete_member: ($) =>
+    _delete_member: ($) =>
       prec(
         PREC.kind_member + 1,
         seq(
-          field('object', $._kind_delete_primary),
+          field('object', $._delete_primary),
           '.',
           field('property', $._property_name)
         )
       ),
 
-    _kind_delete_index: ($) =>
+    _delete_index: ($) =>
       prec(
         PREC.kind_member + 1,
         seq(
-          field('object', $._kind_delete_primary),
+          field('object', $._delete_primary),
           '[',
           field('index', $.expression),
           ']'
         )
       ),
 
-    _kind_delete_update: ($) =>
+    _delete_update: ($) =>
       prec.left(
         PREC.kind_member + 1,
         seq(
@@ -1355,8 +1352,8 @@ module.exports = grammar({
             'argument',
             choice(
               $._identifier,
-              alias($._kind_delete_member, $.member_expression),
-              alias($._kind_delete_index, $.index_expression)
+              alias($._delete_member, $.member_expression),
+              alias($._delete_index, $.index_expression)
             )
           ),
           field('operator', choice('++', '--'))
@@ -1380,17 +1377,24 @@ module.exports = grammar({
     borrow_expression: ($) =>
       prec(PREC.unary, seq('&', optional('mut'), field('argument', $.expression))),
 
-    // `delete` is the operator only when a member or index follows it;
-    // `delete(x)` is a call to a function named delete, and `delete x` is not
-    // a property or an index (parser.c rejects it). `super` is a keyword, so
-    // parser.c does not start the delete operator at `delete super.foo`.
-    _delete_member_expression: ($) =>
-      prec(PREC.member, seq(field('object', $.expression), '.', field('property', $._property_name))),
-
+    // `delete` is the operator only when a name follows it and the chain ends
+    // in a member or index (parser.c's `cur(p, 1)->type == TOK_NAME` check),
+    // so `delete true.x` and `delete class.x` are not delete expressions and
+    // `delete(x).y` is a call to a function named `delete`. `delete x` is not
+    // a property or an index, and an optional step makes the operand invalid.
     delete_expression: ($) =>
-      seq(
-        'delete',
-        field('argument', choice(alias($._delete_member_expression, $.member_expression), $.index_expression))
+      prec(
+        PREC.kind_member,
+        seq(
+          'delete',
+          field(
+            'argument',
+            choice(
+              alias($._delete_member, $.member_expression),
+              alias($._delete_index, $.index_expression)
+            )
+          )
+        )
       ),
 
     // parser.c only reads call type arguments when the callee is a name or a
