@@ -4256,3 +4256,36 @@ fn f(): void { let z = /a/ / 2; }
 ---
 
 (source_file)
+
+==================
+a call on a named function declaration
+:error
+==================
+
+fn m(): void { fn inner(): void {}(); }
+
+---
+
+(source_file)
+
+==================
+a member read on a named function declaration
+:error
+==================
+
+fn m(): void { fn inner(): void {}.call; }
+
+---
+
+(source_file)
+
+==================
+an async named function declaration is not an expression
+:error
+==================
+
+fn m(): void { async fn inner(): void {}(); }
+
+---
+
+(source_file)
