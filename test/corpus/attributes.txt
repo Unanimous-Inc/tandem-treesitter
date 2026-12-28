@@ -123,6 +123,7 @@ fn add(a: f64, b: f64): f64 {
             (expression
               (primary_expression
                 (identifier)))))))))
+
 ==================
 unknown tier name is rejected
 :error
@@ -133,6 +134,7 @@ unknown tier name is rejected
 ---
 
 (source_file)
+
 ==================
 unquoted tier name is rejected
 :error
@@ -143,6 +145,7 @@ unquoted tier name is rejected
 ---
 
 (source_file)
+
 ==================
 single-quoted tier name is rejected
 :error
@@ -153,6 +156,7 @@ single-quoted tier name is rejected
 ---
 
 (source_file)
+
 ==================
 attribute name is case sensitive
 :error
@@ -163,6 +167,7 @@ attribute name is case sensitive
 ---
 
 (source_file)
+
 ==================
 tier without a value is rejected
 :error
@@ -173,6 +178,7 @@ tier without a value is rejected
 ---
 
 (source_file)
+
 ==================
 tier without an equals sign is rejected
 :error
@@ -183,6 +189,7 @@ tier without an equals sign is rejected
 ---
 
 (source_file)
+
 ==================
 tier with two equals signs is rejected
 :error
@@ -193,6 +200,7 @@ tier with two equals signs is rejected
 ---
 
 (source_file)
+
 ==================
 tier with trailing text is rejected
 :error
@@ -203,6 +211,7 @@ tier with trailing text is rejected
 ---
 
 (source_file)
+
 ==================
 unknown attribute is rejected
 :error
@@ -213,6 +222,7 @@ unknown attribute is rejected
 ---
 
 (source_file)
+
 ==================
 no_std attribute with extra text is rejected
 :error
@@ -223,6 +233,7 @@ no_std attribute with extra text is rejected
 ---
 
 (source_file)
+
 ==================
 no_std attribute without a closing bracket is rejected
 :error
@@ -233,6 +244,7 @@ no_std attribute without a closing bracket is rejected
 ---
 
 (source_file)
+
 ==================
 attribute needs the bracket right after the bang
 :error
@@ -243,6 +255,7 @@ attribute needs the bracket right after the bang
 ---
 
 (source_file)
+
 ==================
 attribute after a declaration is rejected
 :error
@@ -254,6 +267,7 @@ const x = 1;
 ---
 
 (source_file)
+
 ==================
 attribute closing bracket is required at the end of the line
 :error
@@ -264,6 +278,7 @@ attribute closing bracket is required at the end of the line
 ---
 
 (source_file)
+
 ==================
 attribute cannot be inside a block
 :error
@@ -276,3 +291,41 @@ fn f(): void {
 ---
 
 (source_file)
+
+==================
+tier attribute with imports and exports
+==================
+
+#![tier = "alloc"]
+
+// The module imports from its own tier.
+import { StringBuffer } from "./collections.tdm";
+
+export class Logger {
+  buffer: StringBuffer = new StringBuffer();
+}
+
+---
+
+(source_file
+  (attribute_item)
+  (line_comment)
+  (import_statement
+    (import_clause
+      (import_specifier
+        (identifier)))
+    (string))
+  (export_statement
+    (class_declaration
+      (identifier)
+      (class_body
+        (class_member
+          (field_definition
+            (identifier)
+            (type_identifier
+              (identifier))
+            (expression
+              (new_expression
+                (qualified_name
+                  (identifier))
+                (arguments)))))))))
