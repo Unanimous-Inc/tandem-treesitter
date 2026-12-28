@@ -13,8 +13,10 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
   scanner withholds the ampersand token when `mut` is followed by nothing that
   can start an expression, and `&(mut)`, `&mut a`, `& mut a`, `&mut (a)`,
   `&mut /*c*/ a`, `&mut &a`, `&mut [1]` and `&mutant` still parse.
-- Add corpus tests for the three rejected borrow shapes and a block over the
-  accepted ones. Corpus tests 517 (was 513).
+- Add corpus tests for the rejected borrow shapes (a bare `&mut ;`, `&mut.x`,
+  a borrow of a variable named `mut` and an argument list's `&mut ,`) and
+  blocks over the accepted ones, including a comment between the ampersand and
+  the operand. Corpus tests 519 (was 513).
 - Reject an awaited member as an assignment target. `compiler/parser.c` reads
   `await`'s operand as a postfix chain, so `await a.b` is `await (a.b)` and
   `await a.b = 1` reports `Invalid assignment target`; the grammar took the
