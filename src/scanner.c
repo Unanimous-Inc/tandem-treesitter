@@ -14,6 +14,7 @@ enum TokenType {
   JUMP_LABEL,
   BLOCK_OPEN,
   BORROW_AMP,
+  YIELD_STOP,
 };
 
 // The state has to fit tree-sitter's 1024-byte serialization buffer. Names are
@@ -337,9 +338,45 @@ static bool scan_label_end(Scanner *scanner, TSLexer *lexer) {
   return true;
 }
 
+// parser.c's is_yield_stop: a yield with no operand may only be followed by
+// `;`, `)`, `}`, `]`, `,`, `:` or the end of input. The token is zero width;
+// the whitespace and comments before the stop belong to the gap.
+static bool scan_yield_stop(TSLexer *lexer) {
+  for (;;) {
+    while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
+    if (lexer->lookahead != '/') break;
+    lexer->advance(lexer, true);
+    if (lexer->lookahead == '/') {
+      while (lexer->lookahead != '\n' && lexer->lookahead != 0)
+        lexer->advance(lexer, true);
+      continue;
+    }
+    if (lexer->lookahead == '*') {
+      lexer->advance(lexer, true);
+      int32_t prev = 0;
+      while (lexer->lookahead != 0) {
+        int32_t c = lexer->lookahead;
+        lexer->advance(lexer, true);
+        if (prev == '*' && c == '/') break;
+        prev = c;
+      }
+      continue;
+    }
+    return false;
+  }
+  int32_t c = lexer->lookahead;
+  if (c == 0 || c == ';' || c == ')' || c == '}' || c == ']' || c == ',' || c == ':') {
+    lexer->mark_end(lexer);
+    lexer->result_symbol = YIELD_STOP;
+    return true;
+  }
+  return false;
+}
+
 bool tree_sitter_tandem_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   Scanner *scanner = payload;
   if (!scanner) return false;
+  if (valid_symbols[YIELD_STOP] && scan_yield_stop(lexer)) return true;
   if (valid_symbols[BLOCK_OPEN]) {
     while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
     if (lexer->lookahead == '{') {

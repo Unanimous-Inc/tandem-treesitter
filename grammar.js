@@ -96,7 +96,7 @@ module.exports = grammar({
 
   extras: ($) => [/\s/, $.line_comment, $.block_comment],
 
-  externals: ($) => [$._enum_value, $._type_alias_name, $._enum_name, $._enum_member_name, $._label_name, $._label_end, $._jump_label, $._block_open, $._borrow_amp],
+  externals: ($) => [$._enum_value, $._type_alias_name, $._enum_name, $._enum_member_name, $._label_name, $._label_end, $._jump_label, $._block_open, $._borrow_amp, $._yield_stop],
 
   word: ($) => $.identifier,
 
@@ -1443,7 +1443,14 @@ module.exports = grammar({
     yield_expression: ($) =>
       prec.right(
         PREC.unary,
-        seq('yield', optional('*'), optional(field('argument', $.expression)))
+        // parser.c's is_yield_stop: a bare `yield` is only allowed before
+        // `;`, `)`, `}`, `]`, `,`, `:` or the end of input, so the scanner
+        // confirms that before the grammar takes the no-argument reading.
+        seq(
+          'yield',
+          optional('*'),
+          choice(field('argument', $.expression), $._yield_stop)
+        )
       ),
 
     borrow_expression: ($) =>
