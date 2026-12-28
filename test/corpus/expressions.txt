@@ -1856,10 +1856,10 @@ const b = (--a.b)<f64>(1);
         (primary_expression
           (parenthesized_expression
             (expression
-              (primary_expression
+              (update_expression
                 (member_expression
                   (expression
-                    (update_expression
+                    (primary_expression
                       (identifier)))
                   (identifier))))))
         (expression
@@ -1880,10 +1880,10 @@ const b = (--a.b)<f64>(1);
         (primary_expression
           (parenthesized_expression
             (expression
-              (primary_expression
+              (update_expression
                 (member_expression
                   (expression
-                    (update_expression
+                    (primary_expression
                       (identifier)))
                   (identifier))))))
         (expression
@@ -2424,3 +2424,92 @@ const e = x = y = 1;
             (expression
               (primary_expression
                 (number)))))))))
+
+==================
+a prefix update binds the member or index it targets
+==================
+
+fn f(a: P): void { ++a.b; --a[0]; ++a.b.c; let z = -a.b; }
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_identifier
+          (identifier))))
+    (primitive_type)
+    (block
+      (expression_statement
+        (expression
+          (update_expression
+            (member_expression
+              (expression
+                (primary_expression
+                  (identifier)))
+              (identifier)))))
+      (expression_statement
+        (expression
+          (update_expression
+            (index_expression
+              (expression
+                (primary_expression
+                  (identifier)))
+              (expression
+                (primary_expression
+                  (number)))))))
+      (expression_statement
+        (expression
+          (update_expression
+            (member_expression
+              (expression
+                (primary_expression
+                  (member_expression
+                    (expression
+                      (primary_expression
+                        (identifier)))
+                    (identifier))))
+              (identifier)))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (unary_expression
+            (expression
+              (primary_expression
+                (member_expression
+                  (expression
+                    (primary_expression
+                      (identifier)))
+                  (identifier))))))))))
+
+==================
+a parenthesized prefix update is a member object
+==================
+
+fn f(b: P): void { let z = (++b).x; }
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_identifier
+          (identifier))))
+    (primitive_type)
+    (block
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (member_expression
+              (expression
+                (primary_expression
+                  (parenthesized_expression
+                    (expression
+                      (update_expression
+                        (identifier))))))
+              (identifier))))))))
