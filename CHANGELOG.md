@@ -4,6 +4,16 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
 
 ## Unreleased
 
+- Read a named `fn` at a statement start as a declaration only. `compiler/parser.c`
+  takes `fn` followed by a name there as `parse_function_decl`, so
+  `fn inner(): void {}()` and `fn inner(): void {}.call;` report `Unexpected
+  ')'` and `Unexpected '.'`; the grammar let the same form be a function
+  expression and then called it. The scanner now emits the declaration's `fn`
+  token only when a name (or `*` and a name) follows it at a statement start,
+  so anonymous `fn(): void {}()`, `let g = fn inner(): void {}();` and labels
+  after the word still parse. The declaration/expression conflict is gone.
+- Add corpus tests for the rejected shapes, a stray `();` after a declaration,
+  and a block over the accepted ones. Corpus tests 529 (was 524).
 - Read `--` and `++` as one token wherever the two characters are adjacent.
   `compiler/lexer.c` matches its operators longest-first, so `0 --1` lexes
   `0--` and reports `Invalid assignment target`, while this grammar read it as
