@@ -60,7 +60,8 @@ Every one of these is a place a JavaScript-derived grammar would be subtly wrong
 | `extern "m" fn cos(x: f64): f64;` and `unsafe { }` | no FFI surface | `extern_declaration` and `unsafe_block`; `extern load "lib" fn ...` binds through dlopen |
 | `flex.LayoutNode`, `web.Request` | qualified types are not a thing | `qualified_type`; `implements Has<f64>` takes type arguments |
 | `fn dist({ x, y }: Point)` | destructuring parameters | `parameter` takes an object or array pattern; array slots take defaults and nest |
-| array pattern slots are separated by commas: `const [a, , c] = xs;` and `const [a, b,] = xs;` parse (a lone comma is an elided slot, and a trailing comma is allowed) while `const [a b] = xs;` is rejected in a declaration, a parameter and a `for-of` pattern | JavaScript destructuring needs commas between elements as well | `array_pattern` |
+| array pattern slots are separated by commas: `const [a, , c] = xs;` and `const [a, b,] = xs;` parse (a lone comma is an elided slot, and a trailing comma is allowed) while `const [a b] = xs;` and a rest element with no comma before it, `const [x ...r] = xs;`, are rejected in a declaration, a parameter and a `for-of` pattern | JavaScript destructuring needs commas between elements as well | `array_pattern` |
+| a prefix update binds the member or index it targets: `++a.b` is `++(a.b)`, `--a[0]` is `--(a[0])` and `++a.b.c` is `++((a.b).c)`, and a parenthesized update is not a target, so `++(++b.x)` is rejected | JavaScript reads `++a.b` the same way | `_prefix_update_expression`, `_postfix_update_expression` |
 | `switch` has no fallthrough | falls through | each clause holds a statement list |
 | calls take named arguments: `f(rows: 10)` | `f({ rows: 10 })` | `named_argument` |
 | `<<` and `>>` are two adjacent `<`/`>` tokens folded by the parser; `>>>` is one token | three operators | shifts are spelled as characters, so `A<B<C>>` closes two type argument lists correctly |
