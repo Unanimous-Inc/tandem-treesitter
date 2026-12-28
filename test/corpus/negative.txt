@@ -3304,3 +3304,36 @@ delete f();
 ---
 
 (source_file)
+
+==================
+comma-only argument list
+:error
+==================
+
+f(,);
+
+---
+
+(source_file)
+
+==================
+comma-only optional call arguments
+:error
+==================
+
+x?.(,);
+
+---
+
+(source_file)
+
+==================
+double comma in argument list
+:error
+==================
+
+f(1,, 2);
+
+---
+
+(source_file)
