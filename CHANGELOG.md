@@ -10,7 +10,7 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
   name token there and a keyword is not one. Contextual words still name them
   (`type default = f64;`, `enum E { default, get, defer }` parse).
 - Add corpus tests for the keyword enum, enum member and type alias names and
-  one block for the contextual names. Corpus tests 495 (was 487).
+  two blocks for the contextual names. Corpus tests 496 (was 487).
 - Require a comma before an array rest element. The comma-separated list of
   array pattern slots was letting a rest element follow a slot with no comma
   between them: `const [x ...r] = xs;` parsed where `compiler/parser.c` reports
