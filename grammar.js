@@ -96,7 +96,7 @@ module.exports = grammar({
 
   extras: ($) => [/\s/, $.line_comment, $.block_comment],
 
-  externals: ($) => [$._enum_value, $._type_alias_name, $._enum_name, $._enum_member_name, $._label_name, $._label_end, $._jump_label, $._block_open, $._borrow_amp, $._yield_stop],
+  externals: ($) => [$._enum_value, $._type_alias_name, $._enum_name, $._enum_member_name, $._label_name, $._label_end, $._jump_label, $._block_open, $._borrow_amp, $._yield_stop, $._minus, $._regex],
 
   word: ($) => $.identifier,
 
@@ -1019,7 +1019,7 @@ module.exports = grammar({
         $.number,
         $.string,
         $.template_string,
-        $.regex,
+        alias($._regex, $.regex),
         $.true,
         $.false,
         $.null,
@@ -1073,7 +1073,7 @@ module.exports = grammar({
         [['&'], PREC.bitwise_and],
         [['==', '!=', '===', '!=='], PREC.equality],
         [['>', '<=', '>='], PREC.relational],
-        [['+', '-'], PREC.additive],
+        [['+', alias($._minus, '-')], PREC.additive],
         [['*', '/', '%'], PREC.multiplicative],
       ];
       return choice(
@@ -1157,7 +1157,7 @@ module.exports = grammar({
       ),
 
     unary_expression: ($) =>
-      prec(PREC.unary, seq(field('operator', choice('!', '-', '~')), field('argument', alias($._expression_without_assignment, $.expression)))),
+      prec(PREC.unary, seq(field('operator', choice('!', alias($._minus, '-'), '~')), field('argument', alias($._expression_without_assignment, $.expression)))),
 
     // `kind expr` is the prefix operator word (the compiler's replacement for
     // `typeof`). It is only the operator when what follows can be nothing but
@@ -1206,7 +1206,7 @@ module.exports = grammar({
         $._identifier,
         $.number,
         $.string,
-        $.regex,
+        alias($._regex, $.regex),
         $.template_string,
         $.true,
         $.false,
@@ -1615,7 +1615,7 @@ module.exports = grammar({
         $.number,
         $.string,
         $.template_string,
-        $.regex,
+        alias($._regex, $.regex),
         $.true,
         $.false,
         $.null,
@@ -1956,16 +1956,6 @@ module.exports = grammar({
       ),
 
     escape_sequence: ($) => token.immediate(ESCAPE_SEQUENCE),
-
-    regex: ($) =>
-      token(
-        seq(
-          '/',
-          repeat1(choice(/[^/\\\[\n]+/, /\\[\s\S]/, seq('[', repeat(choice(/[^\]\\\n]/, /\\[\s\S]/)), ']'))),
-          '/',
-          optional(/[A-Za-z]+/)
-        )
-      ),
 
     line_comment: ($) => token(seq('//', /[^\n]*/)),
 

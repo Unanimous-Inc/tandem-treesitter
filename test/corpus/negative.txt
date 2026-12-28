@@ -4223,3 +4223,36 @@ fn f(): void { memory.write(&mut , 0, 3); }
 ---
 
 (source_file)
+
+==================
+a doubled minus after a number
+:error
+==================
+
+fn f(): void { let z = 0 --1; }
+
+---
+
+(source_file)
+
+==================
+a division written right after a regex literal
+:error
+==================
+
+fn f(): void { let z = /abc//i.test("x"); }
+
+---
+
+(source_file)
+
+==================
+a space does not save a slash after a regex literal
+:error
+==================
+
+fn f(): void { let z = /a/ / 2; }
+
+---
+
+(source_file)
