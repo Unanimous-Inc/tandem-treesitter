@@ -124,6 +124,15 @@ tree-sitter parse file.tdm
 scripts/run-tests.fish    # run the corpus tests (tree-sitter test)
 ```
 
+## What the queries colour
+
+`queries/highlights.scm` opens with `(identifier) @variable`, so a name no later
+rule claims still reads as a variable; the rules that come after override it for
+a function or method name (`@function`), a call (`@function.call`), a property, a
+type, a parameter or a label. `super` is `@variable.builtin` in both readings
+the grammar gives it: the `super` node of `super.foo` and the bare `super` token
+of a `super()` call, which is a `super_call` rather than a `super` node.
+
 ## Testing the grammar
 
 `test/corpus/` holds tree-sitter corpus tests: valid shapes with their expected
