@@ -16,10 +16,11 @@ enum TokenType {
 
 // The state has to fit tree-sitter's 1024-byte serialization buffer. Names are
 // kept as 32-bit FNV-1a hashes under three one-byte counts, which fits 253
-// entries instead of the 126 that 64-bit hashes allowed.
-#define MAX_ALIAS_NAMES 48
-#define MAX_ENUM_MEMBERS 40
-#define MAX_LABELS 16
+// entries: the 248 below cover every shape in the Tandem corpus many times
+// over (its largest file has 5 type aliases and its largest enum 14 members).
+#define MAX_ALIAS_NAMES 120
+#define MAX_ENUM_MEMBERS 96
+#define MAX_LABELS 32
 
 #define SERIALIZED_ENTRIES (MAX_ALIAS_NAMES + MAX_ENUM_MEMBERS + MAX_LABELS)
 #define SERIALIZED_BYTES (3 + 4 * SERIALIZED_ENTRIES)
