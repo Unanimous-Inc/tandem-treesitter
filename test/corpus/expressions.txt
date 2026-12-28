@@ -2072,3 +2072,82 @@ delete.foo;
             (primary_expression
               (identifier)))
           (identifier))))))
+
+==================
+empty and trailing-comma lists
+==================
+
+const a = [];
+const b = {};
+const c = f();
+const d = f(1,);
+const e = [1,];
+const g = { a: 1, };
+const f2 = () => 1;
+fn h(x,): void {}
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (array))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (object))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (primary_expression
+            (identifier))
+          (arguments)))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (primary_expression
+            (identifier))
+          (arguments
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (array
+          (expression
+            (primary_expression
+              (number)))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (object
+          (pair
+            (identifier)
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (arrow_function
+        (parameters)
+        (expression
+          (primary_expression
+            (number))))))
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)))
+    (primitive_type)
+    (block)))
