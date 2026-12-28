@@ -2853,3 +2853,69 @@ class A { static async *class() {} }
 ---
 
 (source_file)
+
+==================
+generator before keyword method name
+:error
+==================
+
+class A { *if() {} }
+
+---
+
+(source_file)
+
+==================
+generator before class method name
+:error
+==================
+
+class A { *class() {} }
+
+---
+
+(source_file)
+
+==================
+static generator before keyword method
+:error
+==================
+
+class A { static *class() {} }
+
+---
+
+(source_file)
+
+==================
+private generator before if method
+:error
+==================
+
+class A { private *if() {} }
+
+---
+
+(source_file)
+
+==================
+private static before keyword method
+:error
+==================
+
+class A { private static class() {} }
+
+---
+
+(source_file)
+
+==================
+public static before keyword method
+:error
+==================
+
+class A { public static class() {} }
+
+---
+
+(source_file)
