@@ -92,6 +92,7 @@ Every one of these is a place a JavaScript-derived grammar would be subtly wrong
 | a type alias name is unique in the file and an enum member's name is unique in its enum: `type A = f64; type A = f64;` and `enum E { A, A }` are rejected while `type A = f64; type B = f64;`, `enum E { A, B }` and `enum F { A, C }` parse; the scanner remembers 48 type alias names and 40 member names per enum and stops recording past those | TypeScript rejects duplicate type aliases in a scope and duplicate enum members | `_type_alias_name`, `_enum_name`, `_enum_member_name`, `src/scanner.c` |
 | `break` and `continue` may take the label of an enclosing loop: `outer: while (true) { break outer; }` and `nested: for (;;) { inner: while (true) { break nested; continue inner; } }` parse while `break inner;` inside `outer`, `break outer;` after the loop and a label on an unlabelled loop are rejected; a `:` opens a label only before `while`, `for` or `do`, so a switch's `default:` is left alone | JavaScript labels work the same way, but the label is checked where it is written | `_label_name`, `_label_end`, `_jump_label`, `labelled_statement`, `break_statement`, `continue_statement` |
 | accessor names are identifiers and take no type parameters: `get default() {}`, `set constructor(v: T) {}` and `get this() {}` parse while `get class() {}`, `get async() {}`, `get x<T>() {}` and `abstract get x<T>();` are rejected, because parser.c reads `get`/`set` as an accessor only when a name and `(` follow immediately | JavaScript accessors are ordinary methods with any property name | `_accessor_definition`, `_abstract_accessor_definition` |
+| a list needs an item before its trailing comma: `f(1,)`, `[1,]`, `{ a: 1, }`, `fn f(x,): void {}`, `(x,) => x`, `type T = [i32,]` and `import { a, } from "./m.tdm"` parse while `f(,)`, `x?.(,)`, `f(1,, 2)`, `fn f(,)`, `class C { m(,): void {} }`, `(,) => 1`, `[,]`, `{,}`, `type T = [,]`, `type T = (,) => void`, `type T = fn(,): void`, `extern "m" fn f(,): void`, `interface I { m(,): void; }`, `import { , } from "./m.tdm"` and `export { , }` are rejected | JavaScript allows a trailing comma only after an item too | `arguments`, `parameters`, `array`, `object`, `tuple_type`, `function_type_parameters`, `extern_parameters`, `interface_parameters`, `import_specifier`, `export_specifier` |
 | types: `i8 u8 i16 u16 i32 u32 i64 u64 f64 char string boolean bool any void null undefined unknown cstring ptr`, `T[]`, `[A, B]`, `A \| B`, `fn(a: T): R`, `(a: T) => R`, `Box<f64>`, `ns.Type`; function type parameters take a trailing comma | TypeScript's set | `_type`; `number` and `never` are not Tandem types |
 
 ## Using it
@@ -140,7 +141,8 @@ arrows, `this` as an identifier, class member shapes, abstract method
 parameters, accessor identifier names and no generic accessors, modified member names, constructor methods and names, one constructor per
 class, keyword property names,
 contextual identifiers, extern `void` returns, assignment/update/delete
-targets, delete operand chains and `delete` as a name, parenthesized targets, comparisons beside generic calls, generic call
+targets, delete operand chains and `delete` as a name, empty and trailing-comma
+lists, parenthesized targets, comparisons beside generic calls, generic call
 callees, parenthesized generic callees and their optional-chain comparisons,
 calls on postfix update expressions, duplicate type alias and enum member names,
 labelled loops and unknown break/continue labels, `kind` update targets, numeric
