@@ -3370,3 +3370,25 @@ const f = (,) => 1;
 ---
 
 (source_file)
+
+==================
+comma-only array literal
+:error
+==================
+
+const a = [,];
+
+---
+
+(source_file)
+
+==================
+comma-only object literal
+:error
+==================
+
+const a = {,};
+
+---
+
+(source_file)
