@@ -3893,3 +3893,25 @@ fn f(x: bool): void { if (x) { a: 1 } }
 ---
 
 (source_file)
+
+==================
+a borrow cannot start with two ampersands
+:error
+==================
+
+fn f(): void { let c = 1; let y = &&c; }
+
+---
+
+(source_file)
+
+==================
+a mutable borrow cannot start with two ampersands
+:error
+==================
+
+fn f(): void { let c = 1; let y = &&mut c; }
+
+---
+
+(source_file)
