@@ -1,0 +1,125 @@
+==================
+no_std attribute before declarations
+==================
+
+#![no_std]
+
+const zero: f64 = 0;
+
+---
+
+(source_file
+  (attribute_item)
+  (variable_declaration
+    (identifier)
+    (primitive_type)
+    (expression
+      (primary_expression
+        (number)))))
+
+==================
+tier alloc attribute
+==================
+
+#![tier = "alloc"]
+
+export class Buffer {
+  buf: Builder = new Builder();
+}
+
+---
+
+(source_file
+  (attribute_item)
+  (export_statement
+    (class_declaration
+      (identifier)
+      (class_body
+        (class_member
+          (field_definition
+            (identifier)
+            (type_identifier
+              (identifier))
+            (expression
+              (new_expression
+                (qualified_name
+                  (identifier))
+                (arguments)))))))))
+
+==================
+tier std attribute
+==================
+
+#![tier = "std"]
+
+---
+
+(source_file
+  (attribute_item))
+
+==================
+tier core attribute with tight spacing
+==================
+
+#![tier="core"]
+
+---
+
+(source_file
+  (attribute_item))
+
+==================
+tier attribute after comments and blank lines
+==================
+
+// The tier is declared before any code.
+
+#![ tier = "alloc" ]
+
+const x = 1;
+
+---
+
+(source_file
+  (line_comment)
+  (attribute_item)
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (number)))))
+
+==================
+no_std attribute with a function
+==================
+
+#![no_std]
+
+fn add(a: f64, b: f64): f64 {
+  return a + b;
+}
+
+---
+
+(source_file
+  (attribute_item)
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (primitive_type))
+      (parameter
+        (identifier)
+        (primitive_type)))
+    (primitive_type)
+    (block
+      (return_statement
+        (expression
+          (binary_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (expression
+              (primary_expression
+                (identifier)))))))))
