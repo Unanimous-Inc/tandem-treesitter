@@ -3264,3 +3264,17 @@ const a = kind { a: 1 }++;
 ---
 
 (source_file)
+
+==================
+delete before a keyword or literal
+:error
+==================
+
+delete true.x;
+delete 1 .x;
+delete "s".x;
+delete {}.x;
+
+---
+
+(source_file)
