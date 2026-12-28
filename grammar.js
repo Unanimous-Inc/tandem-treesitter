@@ -81,12 +81,14 @@ const ESCAPE_SEQUENCE = new RegExp(
   ].join('|')
 );
 
-function commaSep(rule) {
-  return optional(seq(rule, repeat(seq(',', rule))));
-}
-
 function commaSep1(rule) {
   return seq(rule, repeat(seq(',', rule)));
+}
+
+// A parenthesised or bracketed list may be empty, but a lone comma is not a
+// list with no items: parser.c rejects `f(,)`, `[,]` and `{,}`.
+function commaList(rule) {
+  return optional(seq(commaSep1(rule), optional(',')));
 }
 
 module.exports = grammar({
@@ -365,7 +367,7 @@ module.exports = grammar({
       ),
 
     extern_parameters: ($) =>
-      seq('(', commaSep($.extern_parameter), optional(','), ')'),
+      seq('(', commaList($.extern_parameter), ')'),
 
     // parser.c rejects 'void' as an extern parameter type: leave the
     // parameter off instead. It is still a valid return type.
@@ -678,7 +680,7 @@ module.exports = grammar({
       ),
 
     _abstract_parameters: ($) =>
-      seq('(', commaSep(alias($._name_parameter, $.parameter)), optional(','), ')'),
+      seq('(', commaList(alias($._name_parameter, $.parameter)), ')'),
 
     field_definition: ($) =>
       seq(
@@ -733,7 +735,7 @@ module.exports = grammar({
     interface_parameters: ($) =>
       seq(
         '(',
-        commaSep(
+        commaList(
           seq(
             optional('...'),
             optional('?'),
@@ -741,7 +743,6 @@ module.exports = grammar({
             field('type', $._type)
           )
         ),
-        optional(','),
         ')'
       ),
 
@@ -796,7 +797,7 @@ module.exports = grammar({
     // `y as f64[]` is a cast to an array rather than an index into a cast.
     array_type: ($) => prec.left(PREC.member, seq($._type, '[', ']')),
 
-    tuple_type: ($) => seq('[', commaSep($._type), optional(','), ']'),
+    tuple_type: ($) => seq('[', commaList($._type), ']'),
 
     // Concrete syntax only: `fn(f64, string): void` or `(a: f64) => void`.
     function_type: ($) =>
@@ -808,7 +809,7 @@ module.exports = grammar({
     // parser.c's parse_fn_type and parse_type_params both take a trailing
     // comma in a function type's parameter list.
     function_type_parameters: ($) =>
-      seq('(', commaSep(seq(optional(seq(field('name', $._identifier), ':')), field('type', $._type))), optional(','), ')'),
+      seq('(', commaList(seq(optional(seq(field('name', $._identifier), ':')), field('type', $._type))), ')'),
 
     // The compiler's PRIMITIVE_TYPES table (compiler/parser.c). `number` and
     // `never` are not in it: the numeric types are the integer widths, f64 and
@@ -1557,7 +1558,7 @@ module.exports = grammar({
       ),
 
     arguments: ($) =>
-      seq('(', commaSep(choice($.spread_element, $.named_argument, $.expression)), optional(','), ')'),
+      seq('(', commaList(choice($.spread_element, $.named_argument, $.expression)), ')'),
 
     named_argument: ($) =>
       seq(field('name', $.property_identifier), ':', field('value', $.expression)),
@@ -1648,7 +1649,7 @@ module.exports = grammar({
         )
       ),
 
-    parameters: ($) => seq('(', commaSep($.parameter), optional(','), ')'),
+    parameters: ($) => seq('(', commaList($.parameter), ')'),
 
     // parser.c rejects `...` on a pattern and `?` on a destructuring
     // parameter: a rest parameter must be a name, and a pattern takes a
@@ -1687,13 +1688,12 @@ module.exports = grammar({
         ')'
       ),
 
-    array: ($) => seq('[', commaSep(choice($.spread_element, $.expression)), optional(','), ']'),
+    array: ($) => seq('[', commaList(choice($.spread_element, $.expression)), ']'),
 
     object: ($) =>
       seq(
         '{',
-        commaSep(choice($.spread_element, $.pair, $.shorthand_property_identifier)),
-        optional(','),
+        commaList(choice($.spread_element, $.pair, $.shorthand_property_identifier)),
         '}'
       ),
 
@@ -1751,7 +1751,7 @@ module.exports = grammar({
     // `import a, { b } from` combination.
     import_clause: ($) =>
       choice(
-        seq('{', commaSep($.import_specifier), optional(','), '}'),
+        seq('{', commaList($.import_specifier), '}'),
         seq('*', 'as', field('name', $._identifier)),
         field('name', $._identifier)
       ),
@@ -1775,7 +1775,7 @@ module.exports = grammar({
             )
           ),
           seq('*', optional(seq('as', field('name', $._identifier))), 'from', field('source', $.string), ';'),
-          seq('{', commaSep($.export_specifier), optional(','), '}', optional(seq('from', field('source', $.string))), ';'),
+          seq('{', commaList($.export_specifier), '}', optional(seq('from', field('source', $.string))), ';'),
           $._declaration
         )
       ),

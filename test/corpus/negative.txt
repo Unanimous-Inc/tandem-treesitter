@@ -3304,3 +3304,168 @@ delete f();
 ---
 
 (source_file)
+
+==================
+comma-only argument list
+:error
+==================
+
+f(,);
+
+---
+
+(source_file)
+
+==================
+comma-only optional call arguments
+:error
+==================
+
+x?.(,);
+
+---
+
+(source_file)
+
+==================
+double comma in argument list
+:error
+==================
+
+f(1,, 2);
+
+---
+
+(source_file)
+
+==================
+comma-only function parameter list
+:error
+==================
+
+fn f(,): void {}
+
+---
+
+(source_file)
+
+==================
+comma-only method parameter list
+:error
+==================
+
+class C { m(,): void {} }
+
+---
+
+(source_file)
+
+==================
+comma-only arrow parameter list
+:error
+==================
+
+const f = (,) => 1;
+
+---
+
+(source_file)
+
+==================
+comma-only array literal
+:error
+==================
+
+const a = [,];
+
+---
+
+(source_file)
+
+==================
+comma-only object literal
+:error
+==================
+
+const a = {,};
+
+---
+
+(source_file)
+
+==================
+comma-only tuple and function types
+:error
+==================
+
+type T = [,];
+
+---
+
+(source_file)
+
+==================
+comma-only function type parameters
+:error
+==================
+
+type T = (,) => void;
+
+---
+
+(source_file)
+
+==================
+comma-only fn type parameters
+:error
+==================
+
+type T = fn(,): void;
+
+---
+
+(source_file)
+
+==================
+comma-only extern parameter list
+:error
+==================
+
+extern "m" fn f(,): void;
+
+---
+
+(source_file)
+
+==================
+comma-only interface parameter list
+:error
+==================
+
+interface I { m(,): void; }
+
+---
+
+(source_file)
+
+==================
+comma-only import specifiers
+:error
+==================
+
+import { , } from "./m.tdm";
+
+---
+
+(source_file)
+
+==================
+comma-only export specifiers
+:error
+==================
+
+export { , };
+
+---
+
+(source_file)
