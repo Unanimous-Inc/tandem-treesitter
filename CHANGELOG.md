@@ -11,7 +11,7 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
   (`const [, second] = xs;`, `const [a, , c] = xs;`), a trailing comma after an
   item and a rest element last (`const [head, , ...tail] = xs;`) and rejects
   `const [a b] = xs;` in a declaration, a parameter and a `for-of` pattern.
-  Corpus tests 469 (was 462).
+  Corpus tests 473 (was 462).
 - Keep a loop label's name in the tree. The label scan read the `:` and the loop
   word that follow the name with a skipping advance, which moved the token's
   start past the mark and collapsed the label to a zero-width node:
