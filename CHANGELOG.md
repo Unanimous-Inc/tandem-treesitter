@@ -4,6 +4,13 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
 
 ## Unreleased
 
+- Re-measure the corpus at Tandem main `2c16aec`. `compiler/parser.c`,
+  `compiler/lexer.c` and `compiler/ast.h` are unchanged since `c2ffc81`, and
+  the three `.tdm` files main gained parse cleanly: 1398 of 1442 files parse,
+  the same 44 deliberately invalid fixtures fail. The README numbers and the
+  docs-status hash moved with it, and the duplicate-name row now states the
+  scanner's caps (120 type alias names, 96 enum members, 32 nested labels in a
+  1024-byte state).
 - Reject a bare `yield` before a template substitution's closing brace.
   `compiler/lexer.c` reads that brace as `TOK_TPL_EXPR_END`, not the
   `TOK_PUNC` `}` that `is_yield_stop` accepts, so `${yield}` reports
