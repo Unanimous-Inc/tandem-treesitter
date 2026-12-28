@@ -3291,3 +3291,16 @@ delete class.x;
 ---
 
 (source_file)
+
+==================
+delete over an optional chain or missing target
+:error
+==================
+
+delete x?.y;
+delete x;
+delete f();
+
+---
+
+(source_file)
