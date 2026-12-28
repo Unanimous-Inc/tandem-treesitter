@@ -372,3 +372,38 @@ const [...rest] = list;
     (expression
       (primary_expression
         (identifier)))))
+
+==================
+array pattern default after an elided slot
+==================
+
+const [, b = 2] = pair;
+class C { m([, v]: [i32]): void {} }
+---
+
+(source_file
+  (variable_declaration
+    (array_pattern
+      (pattern_element
+        (identifier)
+        (expression
+          (primary_expression
+            (number)))))
+    (expression
+      (primary_expression
+        (identifier))))
+  (class_declaration
+    (identifier)
+    (class_body
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (array_pattern
+                (pattern_element
+                  (identifier)))
+              (tuple_type
+                (primitive_type))))
+          (primitive_type)
+          (block))))))
