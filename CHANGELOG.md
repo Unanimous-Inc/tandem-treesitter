@@ -4,6 +4,16 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
 
 ## Unreleased
 
+- Allow a bare `yield` only before a stop token. `compiler/parser.c` checks
+  `is_yield_stop` — `;`, `)`, `}`, `]`, `,`, `:` or the end of input — and only
+  then takes the no-operand reading; the grammar left the operand optional
+  anywhere, so `yield.foo`, `yield + 1`, `yield ? 1 : 2` and `yield = 1` parsed
+  as `(yield).foo` and `(yield) + 1` where the compiler reports `Unexpected '.'`
+  and `Unexpected '+'`. A zero-width scanner token (`_yield_stop`) confirms the
+  stop token past whitespace and comments before the grammar takes the
+  no-argument branch.
+- Add corpus tests for the rejected shapes and the accepted bare-yield
+  contexts. Corpus tests 505 (was 496).
 - Reject a keyword where the scanner reads a name: an enum name (`enum if { A }`),
   an enum member (`enum E { try }`, `enum E { A, if, B }`) and a type alias
   (`type return = f64;`) are errors now, because `compiler/parser.c` expects a

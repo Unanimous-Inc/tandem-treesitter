@@ -45,6 +45,7 @@ printf '%s\n' \
     '    }' \
     '    super();' \
     '    println(x);' \
+    '    yield;' \
     '}' > $sample
 
 set -l failures 0
@@ -85,7 +86,8 @@ for want in \
     'function.call, .*text: `println`' \
     'type, .*text: `Point`' \
     'label, .*text: `outer`' \
-    'variable.builtin, .*text: `super`'
+    'variable.builtin, .*text: `super`' \
+    'keyword.coroutine, .*text: `yield`'
     if not string match -rq -- $want (cat $tmp/highlights.out)
         echo "check-queries: highlights.scm never captures $want" >&2
         set failures (math $failures + 1)

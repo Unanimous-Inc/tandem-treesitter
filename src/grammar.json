@@ -8157,7 +8157,8 @@
                 }
               },
               {
-                "type": "BLANK"
+                "type": "SYMBOL",
+                "name": "_yield_stop"
               }
             ]
           }
@@ -11494,6 +11495,10 @@
     {
       "type": "SYMBOL",
       "name": "_borrow_amp"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_yield_stop"
     }
   ],
   "inline": [],
