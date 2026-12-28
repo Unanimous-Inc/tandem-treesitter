@@ -48,6 +48,8 @@ printf '%s\n' \
     '    yield;' \
     '    let z = await load(x);' \
     '    let b = &mut total;' \
+    '    let r = /ab/gi;' \
+    '    let d = total - 1;' \
     '}' > $sample
 
 set -l failures 0
@@ -92,7 +94,9 @@ for want in \
     'keyword.coroutine, .*text: `yield`' \
     'keyword.coroutine, .*text: `await`' \
     'function.call, .*text: `load`' \
-    'keyword.modifier, .*text: `mut`'
+    'keyword.modifier, .*text: `mut`' \
+    'string.regexp, .*text: `/ab/gi`' \
+    'operator, .*text: `-`'
     if not string match -rq -- $want (cat $tmp/highlights.out)
         echo "check-queries: highlights.scm never captures $want" >&2
         set failures (math $failures + 1)
