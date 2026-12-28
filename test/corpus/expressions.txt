@@ -2905,3 +2905,137 @@ fn f(): void {
                           (primary_expression
                             (identifier))))))))
               (identifier))))))))
+
+==================
+a mutable borrow reads mut as its modifier
+==================
+
+fn f(): void {
+  let a = 1;
+  let m = 1;
+  let z = &mut a;
+  let y = & mut a;
+  let w = &mut (a);
+  let v = &(m);
+  let u = &mutant;
+  let t = &mut &a;
+  let s = &mut [1];
+}
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (primitive_type)
+    (block
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (number))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (number))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (borrow_expression
+            (expression
+              (primary_expression
+                (identifier))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (borrow_expression
+            (expression
+              (primary_expression
+                (identifier))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (borrow_expression
+            (expression
+              (primary_expression
+                (parenthesized_expression
+                  (expression
+                    (primary_expression
+                      (identifier)))))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (borrow_expression
+            (expression
+              (primary_expression
+                (parenthesized_expression
+                  (expression
+                    (primary_expression
+                      (identifier)))))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (borrow_expression
+            (expression
+              (primary_expression
+                (identifier))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (borrow_expression
+            (expression
+              (borrow_expression
+                (expression
+                  (primary_expression
+                    (identifier))))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (borrow_expression
+            (expression
+              (primary_expression
+                (array
+                  (expression
+                    (primary_expression
+                      (number))))))))))))
+
+==================
+a mutable borrow skips a comment before its operand
+==================
+
+fn f(): void {
+  let a = 1;
+  let z = &mut /* c */ a;
+  let y = &mut // note
+    a;
+}
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (primitive_type)
+    (block
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (number))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (borrow_expression
+            (block_comment)
+            (expression
+              (primary_expression
+                (identifier))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (borrow_expression
+            (line_comment)
+            (expression
+              (primary_expression
+                (identifier)))))))))

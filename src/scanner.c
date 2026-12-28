@@ -341,6 +341,79 @@ static bool scan_label_end(Scanner *scanner, TSLexer *lexer) {
 // parser.c's is_yield_stop: a yield with no operand may only be followed by
 // `;`, `)`, `}`, `]`, `,`, `:` or the end of input. The token is zero width;
 // the whitespace and comments before the stop belong to the gap.
+// parser.c's parse_unary reads the `&`, then takes a name `mut` -- whitespace
+// and comments between them are skipped like any token boundary -- as the
+// modifier and requires an operand after it. So `&mut;` and `&mut.x` are
+// errors there, while this grammar would read `mut` as the operand itself. The
+// ampersand token is therefore withheld when `mut` is followed by nothing that
+// can start an expression; the `&` stays marked as the token end, so a `mut`
+// with an operand is still the plain ampersand the grammar expects.
+enum { BORROW_MUT_NONE = 0, BORROW_MUT_OPERAND, BORROW_MUT_NO_OPERAND };
+
+static void skip_space_and_comments(TSLexer *lexer) {
+  for (;;) {
+    if (is_space(lexer->lookahead)) {
+      lexer->advance(lexer, false);
+      continue;
+    }
+    if (lexer->lookahead != '/') return;
+    lexer->advance(lexer, false);
+    if (lexer->lookahead == '/') {
+      while (lexer->lookahead != '\n' && lexer->lookahead != 0) lexer->advance(lexer, false);
+      continue;
+    }
+    if (lexer->lookahead == '*') {
+      lexer->advance(lexer, false);
+      while (lexer->lookahead != 0) {
+        if (lexer->lookahead == '*') {
+          lexer->advance(lexer, false);
+          if (lexer->lookahead == '/') {
+            lexer->advance(lexer, false);
+            break;
+          }
+          continue;
+        }
+        lexer->advance(lexer, false);
+      }
+      continue;
+    }
+    return;
+  }
+}
+
+static bool starts_expression(int32_t c) {
+  if (is_ident_start(c) || is_digit(c)) return true;
+  switch (c) {
+    case '"':
+    case '\'':
+    case '`':
+    case '(':
+    case '[':
+    case '{':
+    case '&':
+    case '!':
+    case '-':
+    case '~':
+    case '/':
+      return true;
+    default:
+      return false;
+  }
+}
+
+static int scan_borrow_mut(TSLexer *lexer) {
+  skip_space_and_comments(lexer);
+  if (lexer->lookahead != 'm') return BORROW_MUT_NONE;
+  lexer->advance(lexer, false);
+  if (lexer->lookahead != 'u') return BORROW_MUT_NONE;
+  lexer->advance(lexer, false);
+  if (lexer->lookahead != 't') return BORROW_MUT_NONE;
+  lexer->advance(lexer, false);
+  if (is_ident_part(lexer->lookahead)) return BORROW_MUT_NONE;
+  skip_space_and_comments(lexer);
+  return starts_expression(lexer->lookahead) ? BORROW_MUT_OPERAND : BORROW_MUT_NO_OPERAND;
+}
+
 static bool scan_yield_stop(TSLexer *lexer) {
   for (;;) {
     while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
@@ -392,6 +465,7 @@ bool tree_sitter_tandem_external_scanner_scan(void *payload, TSLexer *lexer, con
       lexer->advance(lexer, false);
       if (lexer->lookahead == '&') return false;
       lexer->mark_end(lexer);
+      if (scan_borrow_mut(lexer) == BORROW_MUT_NO_OPERAND) return false;
       lexer->result_symbol = BORROW_AMP;
       return true;
     }
