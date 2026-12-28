@@ -634,17 +634,13 @@ delete (obj.foo);
     (expression
       (delete_expression
         (member_expression
-          (expression
-            (primary_expression
-              (identifier)))
+          (identifier)
           (identifier)))))
   (expression_statement
     (expression
       (delete_expression
         (index_expression
-          (expression
-            (primary_expression
-              (identifier)))
+          (identifier)
           (expression
             (primary_expression
               (number)))))))
@@ -652,35 +648,25 @@ delete (obj.foo);
     (expression
       (delete_expression
         (member_expression
-          (expression
-            (primary_expression
-              (member_expression
-                (expression
-                  (primary_expression
-                    (identifier)))
-                (identifier))))
-          (identifier)))))
-  (expression_statement
-    (expression
-      (primary_expression
-        (member_expression
-          (expression
-            (delete_expression
-              (index_expression
-                (expression
-                  (primary_expression
-                    (identifier)))
-                (expression
-                  (primary_expression
-                    (number))))))
+          (member_expression
+            (identifier)
+            (identifier))
           (identifier)))))
   (expression_statement
     (expression
       (delete_expression
         (member_expression
-          (expression
-            (primary_expression
-              (identifier)))
+          (index_expression
+            (identifier)
+            (expression
+              (primary_expression
+                (number))))
+          (identifier)))))
+  (expression_statement
+    (expression
+      (delete_expression
+        (member_expression
+          (identifier)
           (identifier)))))
   (expression_statement
     (expression
