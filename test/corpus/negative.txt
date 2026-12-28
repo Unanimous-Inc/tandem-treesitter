@@ -3717,3 +3717,69 @@ const x = a in B = 1;
 ---
 
 (source_file)
+
+==================
+assignment as unary operand
+:error
+==================
+
+const x = !a = 1;
+
+---
+
+(source_file)
+
+==================
+assignment as negate operand
+:error
+==================
+
+const x = -a = 1;
+
+---
+
+(source_file)
+
+==================
+assignment as bitwise-not operand
+:error
+==================
+
+const x = ~a = 1;
+
+---
+
+(source_file)
+
+==================
+assignment as borrow operand
+:error
+==================
+
+const x = &a = 1;
+
+---
+
+(source_file)
+
+==================
+assignment as mutable borrow operand
+:error
+==================
+
+const x = &mut a = 1;
+
+---
+
+(source_file)
+
+==================
+assignment as await operand
+:error
+==================
+
+async fn f(): void { await a = 1; }
+
+---
+
+(source_file)
