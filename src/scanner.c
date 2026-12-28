@@ -18,6 +18,8 @@ enum TokenType {
   MINUS,
   REGEX,
   STATEMENT_FN,
+  TEMPLATE_START,
+  TEMPLATE_END,
 };
 
 // The state has to fit tree-sitter's 1024-byte serialization buffer. Names are
@@ -29,7 +31,7 @@ enum TokenType {
 #define MAX_LABELS 32
 
 #define SERIALIZED_ENTRIES (MAX_ALIAS_NAMES + MAX_ENUM_MEMBERS + MAX_LABELS)
-#define SERIALIZED_BYTES (3 + 4 * SERIALIZED_ENTRIES)
+#define SERIALIZED_BYTES (4 + 4 * SERIALIZED_ENTRIES)
 _Static_assert(SERIALIZED_BYTES <= 1024, "scanner state must fit the 1024-byte buffer");
 
 typedef struct {
@@ -42,6 +44,7 @@ typedef struct {
   size_t nmembers;
   uint32_t labels[MAX_LABELS];
   size_t nlabels;
+  unsigned char tpl;
 } Scanner;
 
 void *tree_sitter_tandem_external_scanner_create(void) {
@@ -64,7 +67,7 @@ unsigned tree_sitter_tandem_external_scanner_serialize(void *payload, char *buff
   if (nm > MAX_ENUM_MEMBERS) nm = MAX_ENUM_MEMBERS;
   unsigned nl = (unsigned)scanner->nlabels;
   if (nl > MAX_LABELS) nl = MAX_LABELS;
-  unsigned char counts[3] = {(unsigned char)na, (unsigned char)nm, (unsigned char)nl};
+  unsigned char counts[4] = {(unsigned char)na, (unsigned char)nm, (unsigned char)nl, scanner->tpl};
   memcpy(buffer, counts, sizeof counts);
   unsigned at = sizeof counts;
   memcpy(buffer + at, scanner->aliases, na * sizeof(uint32_t));
@@ -82,14 +85,16 @@ void tree_sitter_tandem_external_scanner_deserialize(void *payload, const char *
   scanner->naliases = 0;
   scanner->nmembers = 0;
   scanner->nlabels = 0;
-  if (length < 3) return;
+  scanner->tpl = 0;
+  if (length < 4) return;
   unsigned na = (unsigned char)buffer[0];
   unsigned nm = (unsigned char)buffer[1];
   unsigned nl = (unsigned char)buffer[2];
+  scanner->tpl = (unsigned char)buffer[3];
   if (na > MAX_ALIAS_NAMES) na = MAX_ALIAS_NAMES;
   if (nm > MAX_ENUM_MEMBERS) nm = MAX_ENUM_MEMBERS;
   if (nl > MAX_LABELS) nl = MAX_LABELS;
-  unsigned at = 3;
+  unsigned at = 4;
   unsigned left = (length - at) / sizeof(uint32_t);
   if (na > left) na = left;
   memcpy(scanner->aliases, buffer + at, na * sizeof(uint32_t));
@@ -489,7 +494,7 @@ static bool scan_regex(TSLexer *lexer) {
   return true;
 }
 
-static bool scan_yield_stop(TSLexer *lexer) {
+static bool scan_yield_stop(Scanner *scanner, TSLexer *lexer) {
   for (;;) {
     while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
     if (lexer->lookahead != '/') break;
@@ -513,6 +518,10 @@ static bool scan_yield_stop(TSLexer *lexer) {
     return false;
   }
   int32_t c = lexer->lookahead;
+  // Inside a template substitution the closing brace is TOK_TPL_EXPR_END in
+  // compiler/lexer.c, not the TOK_PUNC `}` of is_yield_stop, so `${yield}` is
+  // an error there while `yield }` in a block stays a bare yield.
+  if (c == '}' && scanner->tpl > 0) return false;
   if (c == 0 || c == ';' || c == ')' || c == '}' || c == ']' || c == ',' || c == ':') {
     lexer->mark_end(lexer);
     lexer->result_symbol = YIELD_STOP;
@@ -524,13 +533,34 @@ static bool scan_yield_stop(TSLexer *lexer) {
 bool tree_sitter_tandem_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   Scanner *scanner = payload;
   if (!scanner) return false;
-  if (valid_symbols[YIELD_STOP] && scan_yield_stop(lexer)) return true;
+  if (valid_symbols[YIELD_STOP] && scan_yield_stop(scanner, lexer)) return true;
   if (valid_symbols[BLOCK_OPEN]) {
     while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
     if (lexer->lookahead == '{') {
       lexer->advance(lexer, false);
       lexer->mark_end(lexer);
       lexer->result_symbol = BLOCK_OPEN;
+      return true;
+    }
+  }
+  if (valid_symbols[TEMPLATE_START] && lexer->lookahead == '$') {
+    lexer->advance(lexer, false);
+    if (lexer->lookahead == '{') {
+      lexer->advance(lexer, false);
+      lexer->mark_end(lexer);
+      scanner->tpl++;
+      lexer->result_symbol = TEMPLATE_START;
+      return true;
+    }
+    return false;
+  }
+  if (valid_symbols[TEMPLATE_END]) {
+    while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
+    if (lexer->lookahead == '}') {
+      lexer->advance(lexer, false);
+      lexer->mark_end(lexer);
+      if (scanner->tpl > 0) scanner->tpl--;
+      lexer->result_symbol = TEMPLATE_END;
       return true;
     }
   }
