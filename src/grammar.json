@@ -10194,16 +10194,26 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_template_start"
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_template_start"
+          },
+          "named": false,
+          "value": "${"
         },
         {
           "type": "SYMBOL",
           "name": "expression"
         },
         {
-          "type": "SYMBOL",
-          "name": "_template_end"
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_template_end"
+          },
+          "named": false,
+          "value": "}"
         }
       ]
     },

@@ -1803,7 +1803,7 @@ module.exports = grammar({
     // The braces are the scanner's tokens so the substitution's nesting is
     // known: compiler/lexer.c reads the closing `}` as TOK_TPL_EXPR_END, not
     // the TOK_PUNC `}` that is_yield_stop accepts, so `${yield}` is an error.
-    template_substitution: ($) => seq($._template_start, $.expression, $._template_end),
+    template_substitution: ($) => seq(alias($._template_start, '${'), $.expression, alias($._template_end, '}')),
 
     // Template text is any run without a backtick, a backslash or a `$`, and
     // a `$` that does not open `${` is text of its own: `\`a$\`` ends in a
