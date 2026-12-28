@@ -4091,3 +4091,25 @@ fn f(): void { yield = 1; }
 ---
 
 (source_file)
+
+==================
+a bare yield is not followed by a comparison
+:error
+==================
+
+fn f(): void { yield == 1; }
+
+---
+
+(source_file)
+
+==================
+a bare yield is not followed by a doubled star
+:error
+==================
+
+fn f(): void { yield ** 2; }
+
+---
+
+(source_file)
