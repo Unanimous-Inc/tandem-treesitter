@@ -143,7 +143,7 @@ parameters, accessor identifier names and no generic accessors, modified member 
 class, keyword property names,
 contextual identifiers, extern `void` returns, assignment/update/delete
 targets, delete operand chains and `delete` as a name, empty and trailing-comma
-lists, parenthesized targets, comparisons beside generic calls, generic call
+lists, assignments inside operands, parenthesized targets, comparisons beside generic calls, generic call
 callees, parenthesized generic callees and their optional-chain comparisons,
 calls on postfix update expressions, duplicate type alias and enum member names,
 labelled loops and unknown break/continue labels, `kind` update targets, numeric
