@@ -67,9 +67,24 @@ set -l failed (count $failed_lines)
 
 printf 'checkout:   %s\n' $checkout
 printf 'grammar:    %s\n' $repo
+# The summary line only covers a file with an ERROR or MISSING node in it. A
+# parse that recovers by inserting a missing token -- the module path of
+# `import a from ;` is one -- prints no line there at all, so count the roots
+# the CST pass marks as having errors and report any file the summary missed.
+set -l cst (mktemp)
+$cli parse -c --paths $list > $cst 2>/dev/null
+set -l marked (grep -cE '^[0-9]+:[0-9]+[[:space:]]+-[[:space:]]+[0-9]+:[0-9]+[[:space:]]+•source_file' $cst)
+rm -f $cst
+
 printf 'files:      %d\n' $total
 printf 'parsed:     %d\n' (math $total - $failed)
 printf 'failed:     %d\n' $failed
+printf 'marked:     %d\n' $marked
+set -l recovered (math $marked - $failed)
+printf 'recovered:  %d\n' $recovered
+if test $recovered -gt 0
+    printf '\n%d file(s) parsed only with a missing token the parser inserted; their roots are marked in `tree-sitter parse -c`.\n' $recovered
+end
 if test $failed -gt 0
     printf '\nfailed files:\n'
     for line in $failed_lines
@@ -79,6 +94,10 @@ if test $failed -gt 0
         printf '  %s\n' (string replace $checkout/ '' $file)
         printf '      %s\n' $detail
     end
+    rm -f $list $out
+    exit 1
+end
+if test $recovered -gt 0
     rm -f $list $out
     exit 1
 end
