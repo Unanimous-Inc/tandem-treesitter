@@ -895,3 +895,50 @@ const f = kind f().x++;
               (identifier)
               (arguments))
             (identifier)))))))
+
+==================
+a borrow of a borrow and a logical and
+==================
+
+fn f(): void { let c = 1; let y = & &c; let z = &mut &c; let w = a && b; }
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (primitive_type)
+    (block
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (number))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (borrow_expression
+            (expression
+              (borrow_expression
+                (expression
+                  (primary_expression
+                    (identifier))))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (borrow_expression
+            (expression
+              (borrow_expression
+                (expression
+                  (primary_expression
+                    (identifier))))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (logical_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (expression
+              (primary_expression
+                (identifier)))))))))
