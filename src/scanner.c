@@ -15,6 +15,8 @@ enum TokenType {
   BLOCK_OPEN,
   BORROW_AMP,
   YIELD_STOP,
+  MINUS,
+  REGEX,
 };
 
 // The state has to fit tree-sitter's 1024-byte serialization buffer. Names are
@@ -414,6 +416,53 @@ static int scan_borrow_mut(TSLexer *lexer) {
   return starts_expression(lexer->lookahead) ? BORROW_MUT_OPERAND : BORROW_MUT_NO_OPERAND;
 }
 
+// A regular expression literal is the scanner's token because compiler/lexer.c
+// has no `TOK_REGEX` case in regex_allowed(): a `/` after one is read as the
+// start of another regular expression, which runs to the end of the line and
+// is the "Unterminated regular expression literal" error. So a literal that is
+// followed by a `/` (other than the start of a comment) does not stand: the
+// scan fails and the delimiter is left to start the second pattern's error.
+static bool scan_regex(TSLexer *lexer) {
+  lexer->advance(lexer, false);  // opening '/'
+  // A comment is read before a regular expression in compiler/lexer.c, and
+  // `/=` is the operator, not a pattern (`peek(1) != '='`).
+  if (lexer->lookahead == '/' || lexer->lookahead == '*' || lexer->lookahead == '=') return false;
+  bool in_class = false;
+  int units = 0;
+  for (;;) {
+    int32_t c = lexer->lookahead;
+    if (c == 0 || c == '\n' || c == '\r') return false;
+    if (c == '\\') {
+      lexer->advance(lexer, false);
+      if (lexer->lookahead == 0) return false;
+      lexer->advance(lexer, false);
+      units++;
+      continue;
+    }
+    if (c == '[') in_class = true;
+    else if (c == ']') in_class = false;
+    else if (c == '/' && !in_class) {
+      lexer->advance(lexer, false);
+      break;
+    }
+    lexer->advance(lexer, false);
+    units++;
+  }
+  if (units == 0) return false;
+  while (is_ident_start(lexer->lookahead)) lexer->advance(lexer, false);
+  lexer->mark_end(lexer);
+  int32_t c = lexer->lookahead;
+  while (is_space(c)) {
+    lexer->advance(lexer, false);
+    c = lexer->lookahead;
+  }
+  if (c == '/') {
+    lexer->advance(lexer, false);
+    if (lexer->lookahead != '/' && lexer->lookahead != '*') return false;
+  }
+  return true;
+}
+
 static bool scan_yield_stop(TSLexer *lexer) {
   for (;;) {
     while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
@@ -456,6 +505,23 @@ bool tree_sitter_tandem_external_scanner_scan(void *payload, TSLexer *lexer, con
       lexer->advance(lexer, false);
       lexer->mark_end(lexer);
       lexer->result_symbol = BLOCK_OPEN;
+      return true;
+    }
+  }
+  if (valid_symbols[REGEX]) {
+    while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
+    if (lexer->lookahead == '/' && scan_regex(lexer)) {
+      lexer->result_symbol = REGEX;
+      return true;
+    }
+  }
+  if (valid_symbols[MINUS]) {
+    while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
+    if (lexer->lookahead == '-') {
+      lexer->advance(lexer, false);
+      if (lexer->lookahead == '-' || lexer->lookahead == '=') return false;
+      lexer->mark_end(lexer);
+      lexer->result_symbol = MINUS;
       return true;
     }
   }
