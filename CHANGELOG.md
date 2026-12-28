@@ -4,6 +4,17 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
 
 ## Unreleased
 
+- Reject a mutable borrow with no operand. `compiler/parser.c`'s `parse_unary`
+  reads the `&`, takes a name `mut` after it as the modifier and then requires
+  an operand, so `&mut ;`, `&mut.x` and `let mut = 1; let z = &mut;` are
+  errors; the grammar's `optional('mut')` let the same word be read as the
+  operand, so a borrow of a variable named `mut` parsed where the compiler
+  refuses one. There is no such variable to borrow without parentheses: the
+  scanner withholds the ampersand token when `mut` is followed by nothing that
+  can start an expression, and `&(mut)`, `&mut a`, `& mut a`, `&mut (a)`,
+  `&mut /*c*/ a`, `&mut &a`, `&mut [1]` and `&mutant` still parse.
+- Add corpus tests for the three rejected borrow shapes and a block over the
+  accepted ones. Corpus tests 517 (was 513).
 - Reject an awaited member as an assignment target. `compiler/parser.c` reads
   `await`'s operand as a postfix chain, so `await a.b` is `await (a.b)` and
   `await a.b = 1` reports `Invalid assignment target`; the grammar took the
