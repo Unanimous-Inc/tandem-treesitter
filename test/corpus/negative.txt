@@ -4025,3 +4025,25 @@ enum E { await = 1 }
 ---
 
 (source_file)
+
+==================
+a keyword cannot sit among enum members
+:error
+==================
+
+enum E { A, if, B }
+
+---
+
+(source_file)
+
+==================
+a keyword cannot value an enum member
+:error
+==================
+
+enum E { A, for = 1 }
+
+---
+
+(source_file)
