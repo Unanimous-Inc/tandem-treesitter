@@ -4,6 +4,14 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
 
 ## Unreleased
 
+- Raise the external scanner's state caps inside tree-sitter's 1024-byte
+  serialization buffer: names are now kept as 32-bit FNV-1a hashes under three
+  one-byte counts, so the scanner remembers 120 type alias names (was 48), 96
+  enum member names per enum (was 40) and 32 nested loop labels (was 16). The
+  Tandem corpus has at most 5 type aliases in a file and 14 members in an enum.
+- Add corpus tests for fifty type aliases, a forty-five-member enum and twenty
+  nested loop labels, plus duplicates past the old caps. The corpus measurement
+  stays 1395 of 1439 files clean at Tandem main `c2ffc81`.
 - Read template text the way `compiler/lexer.c`'s `lex_template` does: a `$`
   that does not open `${` is literal text, including a `$` right before the
   closing backtick. `` `$` ``, `` `a$` ``, `` `$x` ``, `` `${x}$` `` and

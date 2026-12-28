@@ -273,3 +273,97 @@ nested: for (;;) { inner: while (true) { break nested; continue inner; } }
                 (identifier))
               (continue_statement
                 (identifier)))))))))
+
+==================
+twenty nested loop labels
+==================
+
+L0: for (;;) { L1: for (;;) { L2: for (;;) { L3: for (;;) { L4: for (;;) { L5: for (;;) { L6: for (;;) { L7: for (;;) { L8: for (;;) { L9: for (;;) { L10: for (;;) { L11: for (;;) { L12: for (;;) { L13: for (;;) { L14: for (;;) { L15: for (;;) { L16: for (;;) { L17: for (;;) { L18: for (;;) { L19: for (;;) { break L19; break L0;}}}}}}}}}}}}}}}}}}}}
+
+---
+
+(source_file
+  (labelled_statement
+    (identifier)
+    (for_statement
+      (block
+        (labelled_statement
+          (identifier)
+          (for_statement
+            (block
+              (labelled_statement
+                (identifier)
+                (for_statement
+                  (block
+                    (labelled_statement
+                      (identifier)
+                      (for_statement
+                        (block
+                          (labelled_statement
+                            (identifier)
+                            (for_statement
+                              (block
+                                (labelled_statement
+                                  (identifier)
+                                  (for_statement
+                                    (block
+                                      (labelled_statement
+                                        (identifier)
+                                        (for_statement
+                                          (block
+                                            (labelled_statement
+                                              (identifier)
+                                              (for_statement
+                                                (block
+                                                  (labelled_statement
+                                                    (identifier)
+                                                    (for_statement
+                                                      (block
+                                                        (labelled_statement
+                                                          (identifier)
+                                                          (for_statement
+                                                            (block
+                                                              (labelled_statement
+                                                                (identifier)
+                                                                (for_statement
+                                                                  (block
+                                                                    (labelled_statement
+                                                                      (identifier)
+                                                                      (for_statement
+                                                                        (block
+                                                                          (labelled_statement
+                                                                            (identifier)
+                                                                            (for_statement
+                                                                              (block
+                                                                                (labelled_statement
+                                                                                  (identifier)
+                                                                                  (for_statement
+                                                                                    (block
+                                                                                      (labelled_statement
+                                                                                        (identifier)
+                                                                                        (for_statement
+                                                                                          (block
+                                                                                            (labelled_statement
+                                                                                              (identifier)
+                                                                                              (for_statement
+                                                                                                (block
+                                                                                                  (labelled_statement
+                                                                                                    (identifier)
+                                                                                                    (for_statement
+                                                                                                      (block
+                                                                                                        (labelled_statement
+                                                                                                          (identifier)
+                                                                                                          (for_statement
+                                                                                                            (block
+                                                                                                              (labelled_statement
+                                                                                                                (identifier)
+                                                                                                                (for_statement
+                                                                                                                  (block
+                                                                                                                    (labelled_statement
+                                                                                                                      (identifier)
+                                                                                                                      (for_statement
+                                                                                                                        (block
+                                                                                                                          (break_statement
+                                                                                                                            (identifier))
+                                                                                                                          (break_statement
+                                                                                                                            (identifier)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
