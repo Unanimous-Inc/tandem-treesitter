@@ -2644,3 +2644,399 @@ const x = kind delete a.b.c++();
 ---
 
 (source_file)
+
+==================
+modifier before keyword method name
+:error
+==================
+
+class A { static class() {} }
+
+---
+
+(source_file)
+
+==================
+static modifier before if method
+:error
+==================
+
+class A { static if() {} }
+
+---
+
+(source_file)
+
+==================
+static modifier before true method
+:error
+==================
+
+class A { static true() {} }
+
+---
+
+(source_file)
+
+==================
+public modifier before keyword method
+:error
+==================
+
+class A { public class() {} }
+
+---
+
+(source_file)
+
+==================
+private modifier before if method
+:error
+==================
+
+class A { private if() {} }
+
+---
+
+(source_file)
+
+==================
+protected modifier before true method
+:error
+==================
+
+class A { protected true() {} }
+
+---
+
+(source_file)
+
+==================
+abstract modifier before keyword method name
+:error
+==================
+
+class A { abstract class(); }
+
+---
+
+(source_file)
+
+==================
+abstract modifier before keyword field name
+:error
+==================
+
+class A { abstract class: f64; }
+
+---
+
+(source_file)
+
+==================
+abstract before if method
+:error
+==================
+
+class A { abstract if(); }
+
+---
+
+(source_file)
+
+==================
+abstract before true method
+:error
+==================
+
+class A { abstract true(); }
+
+---
+
+(source_file)
+
+==================
+abstract method keyword name in abstract class
+:error
+==================
+
+abstract class A { abstract class(): void; }
+
+---
+
+(source_file)
+
+==================
+abstract public before keyword method name
+:error
+==================
+
+abstract class A { abstract public class(): void; }
+
+---
+
+(source_file)
+
+==================
+abstract public before keyword method
+:error
+==================
+
+class A { abstract public class(); }
+
+---
+
+(source_file)
+
+==================
+async before keyword method name
+:error
+==================
+
+class A { async class() {} }
+
+---
+
+(source_file)
+
+==================
+public async before keyword method name
+:error
+==================
+
+class A { public async class() {} }
+
+---
+
+(source_file)
+
+==================
+async before if method
+:error
+==================
+
+class A { async if() {} }
+
+---
+
+(source_file)
+
+==================
+static async before keyword method name
+:error
+==================
+
+class A { static async class() {} }
+
+---
+
+(source_file)
+
+==================
+static async before keyword method
+:error
+==================
+
+class A { static async if() {} }
+
+---
+
+(source_file)
+
+==================
+static async generator before keyword name
+:error
+==================
+
+class A { static async *class() {} }
+
+---
+
+(source_file)
+
+==================
+generator before keyword method name
+:error
+==================
+
+class A { *if() {} }
+
+---
+
+(source_file)
+
+==================
+generator before class method name
+:error
+==================
+
+class A { *class() {} }
+
+---
+
+(source_file)
+
+==================
+static generator before keyword method
+:error
+==================
+
+class A { static *class() {} }
+
+---
+
+(source_file)
+
+==================
+private generator before if method
+:error
+==================
+
+class A { private *if() {} }
+
+---
+
+(source_file)
+
+==================
+private static before keyword method
+:error
+==================
+
+class A { private static class() {} }
+
+---
+
+(source_file)
+
+==================
+public static before keyword method
+:error
+==================
+
+class A { public static class() {} }
+
+---
+
+(source_file)
+
+==================
+static field before keyword name
+:error
+==================
+
+class A { static class: f64; }
+
+---
+
+(source_file)
+
+==================
+static field initializer before keyword name
+:error
+==================
+
+class A { static class = 1; }
+
+---
+
+(source_file)
+
+==================
+optional static field before keyword name
+:error
+==================
+
+class A { static class?; }
+
+---
+
+(source_file)
+
+==================
+static field before if name
+:error
+==================
+
+class A { static if: f64; }
+
+---
+
+(source_file)
+
+==================
+static field before true name
+:error
+==================
+
+class A { static true: f64; }
+
+---
+
+(source_file)
+
+==================
+static method before keyword return type
+:error
+==================
+
+class A { static class(): void {} }
+
+---
+
+(source_file)
+
+==================
+static accessor before keyword name
+:error
+==================
+
+class A { static get class() {} }
+
+---
+
+(source_file)
+
+==================
+private accessor before keyword name
+:error
+==================
+
+class A { private get class() {} }
+
+---
+
+(source_file)
+
+==================
+static setter before keyword name
+:error
+==================
+
+class A { static set true(v: f64) {} }
+
+---
+
+(source_file)
+
+==================
+static abstract before keyword method
+:error
+==================
+
+class A { static abstract class(); }
+
+---
+
+(source_file)
+
+==================
+abstract static before keyword method
+:error
+==================
+
+class A { abstract static class(); }
+
+---
+
+(source_file)

@@ -992,3 +992,141 @@ abstract class A {
             (parameter
               (identifier)
               (primitive_type))))))))
+
+==================
+modified members with contextual names
+==================
+
+class C {
+  static default() {}
+  public default() {}
+  static static() {}
+  static default: f64;
+  static get: f64;
+  static get() {}
+  static set() {}
+  static *default() {}
+  *default() {}
+  static constructor() {}
+  async constructor() {}
+  static async foo() {}
+  public async foo() {}
+  static async: f64;
+  async async() {}
+}
+
+abstract class D {
+  abstract default(): void;
+  abstract static default(): void;
+}
+
+---
+
+(source_file
+  (class_declaration
+    (identifier)
+    (class_body
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (member_modifier)
+        (field_definition
+          (identifier)
+          (primitive_type)))
+      (class_member
+        (member_modifier)
+        (field_definition
+          (identifier)
+          (primitive_type)))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (member_modifier)
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (member_modifier)
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (member_modifier)
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))
+      (class_member
+        (member_modifier)
+        (field_definition
+          (identifier)
+          (primitive_type)))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (block)))))
+  (class_declaration
+    (identifier)
+    (class_body
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters)
+          (primitive_type)))
+      (class_member
+        (member_modifier)
+        (method_definition
+          (identifier)
+          (parameters)
+          (primitive_type))))))

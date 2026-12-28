@@ -481,9 +481,10 @@ module.exports = grammar({
 
     _non_constructor_class_member: ($) =>
       choice(
+        alias($._non_constructor_method_definition, $.method_definition),
         seq(
-          repeat(choice($.member_modifier, $._static_modifier)),
-          alias($._non_constructor_method_definition, $.method_definition)
+          repeat1(choice($.member_modifier, $._static_modifier)),
+          alias($._modified_non_constructor_method_definition, $.method_definition)
         ),
         seq(
           repeat($.member_modifier),
@@ -522,9 +523,10 @@ module.exports = grammar({
           repeat(alias($._accessor_modifier, $.member_modifier)),
           alias($._accessor_definition, $.method_definition)
         ),
+        $.field_definition,
         seq(
-          repeat(alias($._field_modifier, $.member_modifier)),
-          $.field_definition
+          repeat1(alias($._field_modifier, $.member_modifier)),
+          alias($._modified_field_definition, $.field_definition)
         ),
         seq(
           repeat(choice($.member_modifier, $._static_modifier, $._generator_modifier)),
@@ -598,6 +600,18 @@ module.exports = grammar({
         field('body', $.block)
       ),
 
+    // parser.c's member_follows accepts only a name, `async` or `*` after a
+    // modifier, so a modified member's name cannot be a keyword: `static
+    // class() {}` reads `static` as the member name and then fails on `class`.
+    _modified_non_constructor_method_definition: ($) =>
+      seq(
+        field('name', $._modified_member_name),
+        optional(field('type_parameters', $.type_parameters)),
+        field('parameters', $.parameters),
+        optional(seq(':', field('return_type', $._type))),
+        field('body', $.block)
+      ),
+
     _accessor_definition: ($) =>
       seq(
         choice('get', 'set'),
@@ -609,7 +623,7 @@ module.exports = grammar({
 
     _generator_method_definition: ($) =>
       seq(
-        field('name', $._non_constructor_property_name),
+        field('name', $._modified_member_name),
         optional(field('type_parameters', $.type_parameters)),
         field('parameters', $.parameters),
         optional(seq(':', field('return_type', $._type))),
@@ -629,7 +643,7 @@ module.exports = grammar({
     // rejects a pattern parameter when there is no body to bind it in.
     _abstract_method_definition: ($) =>
       seq(
-        field('name', $._non_constructor_property_name),
+        field('name', $._modified_member_name),
         optional(field('type_parameters', $.type_parameters)),
         field('parameters', alias($._abstract_parameters, $.parameters)),
         optional(seq(':', field('return_type', $._type))),
@@ -660,6 +674,15 @@ module.exports = grammar({
     field_definition: ($) =>
       seq(
         field('name', $._property_name),
+        optional('?'),
+        optional(seq(':', field('type', $._type))),
+        optional(seq('=', field('value', $.expression))),
+        ';'
+      ),
+
+    _modified_field_definition: ($) =>
+      seq(
+        field('name', $._modified_member_name),
         optional('?'),
         optional(seq(':', field('type', $._type))),
         optional(seq('=', field('value', $.expression))),
@@ -1782,6 +1805,12 @@ module.exports = grammar({
 
     _non_constructor_identifier: ($) =>
       choice($.identifier, alias($._reserved_identifier, $.identifier)),
+
+    // `async` is a keyword, but member_follows accepts it after a modifier and
+    // expect_prop_name takes it as a member name when no `fn`, name or `*`
+    // follows: `static async: f64;`, `static async() {}` and `*async() {}`.
+    _modified_member_name: ($) =>
+      choice($._non_constructor_identifier, alias('async', $.identifier)),
 
     identifier: ($) => /[A-Za-z_][A-Za-z0-9_]*/,
 
