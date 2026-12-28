@@ -1011,7 +1011,6 @@ module.exports = grammar({
         $.as_expression,
         $.unary_expression,
         alias($._postfix_update_expression, $.update_expression),
-        $.await_expression,
         $.yield_expression,
         $.borrow_expression,
         $.new_expression,
