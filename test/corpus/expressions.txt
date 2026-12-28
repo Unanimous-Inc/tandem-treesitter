@@ -2483,3 +2483,33 @@ fn f(a: P): void { ++a.b; --a[0]; ++a.b.c; let z = -a.b; }
                     (primary_expression
                       (identifier)))
                   (identifier))))))))))
+
+==================
+a parenthesized prefix update is a member object
+==================
+
+fn f(b: P): void { let z = (++b).x; }
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_identifier
+          (identifier))))
+    (primitive_type)
+    (block
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (member_expression
+              (expression
+                (primary_expression
+                  (parenthesized_expression
+                    (expression
+                      (update_expression
+                        (identifier))))))
+              (identifier))))))))
