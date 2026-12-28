@@ -5307,7 +5307,7 @@
                           "type": "SEQ",
                           "members": [
                             {
-                              "type": "REPEAT",
+                              "type": "REPEAT1",
                               "content": {
                                 "type": "STRING",
                                 "value": ","

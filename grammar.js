@@ -921,7 +921,7 @@ module.exports = grammar({
               $.pattern_element,
               repeat(seq(repeat1(','), $.pattern_element)),
               choice(
-                seq(repeat(','), $.rest_pattern),
+                seq(repeat1(','), $.rest_pattern),
                 repeat(',')
               )
             )
