@@ -4,6 +4,22 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
 
 ## Unreleased
 
+- Reject an awaited member as an assignment target. `compiler/parser.c` reads
+  `await`'s operand as a postfix chain, so `await a.b` is `await (a.b)` and
+  `await a.b = 1` reports `Invalid assignment target`; the grammar took the
+  await expression as a postfix base, so `await a.b = 1`, `await a[0] = 1` and
+  `await a.b.c = 1` parsed as assignments to `(await a).b`. `await` is no
+  longer a postfix base, while `(await a).b = 1` and `let z = await a.b;` still
+  parse.
+- Keep only primary expressions as postfix bases. A binary, logical, ternary,
+  `as`, `is`, `in` or comparison expression now needs parentheses before a
+  member, index, optional or call step, so `a < x[0] = 10`, `a + b.c = 10` and
+  `a + b[0] = 10` are errors the way the compiler reports them. Postfix `++`
+  and `--` stay bases, because `a++.b` parses in Tandem.
+- Add corpus tests for both shapes: three rejected await targets, a positive
+  block over `await a.b` and `(await a).b`, three rejected postfix steps over a
+  binary expression, and a positive block over parenthesized bases. Corpus
+  tests 513 (was 505).
 - Allow a bare `yield` only before a stop token. `compiler/parser.c` checks
   `is_yield_stop` — `;`, `)`, `}`, `]`, `,`, `:` or the end of input — and only
   then takes the no-operand reading; the grammar left the operand optional
