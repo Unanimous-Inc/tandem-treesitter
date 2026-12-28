@@ -2151,3 +2151,47 @@ fn h(x,): void {}
         (identifier)))
     (primitive_type)
     (block)))
+
+==================
+template text ending in a dollar
+==================
+
+const a = `$`;
+const b = `a$`;
+const c = `$x`;
+const d = `${x}$`;
+const e = `\`$`;
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (template_string))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (template_string))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (template_string))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (template_string
+          (template_substitution
+            (expression
+              (primary_expression
+                (identifier))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (template_string
+          (escape_sequence))))))
