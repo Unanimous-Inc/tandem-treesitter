@@ -4,6 +4,19 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
 
 ## Unreleased
 
+- Read template text the way `compiler/lexer.c`'s `lex_template` does: a `$`
+  that does not open `${` is literal text, including a `$` right before the
+  closing backtick. `` `$` ``, `` `a$` ``, `` `$x` ``, `` `${x}$` `` and
+  `` `$${x}` `` now parse, and `$${x}` is a dollar beside a substitution
+  rather than template text.
+- Reject a keyword where a loop label is declared: `compiler/parser.c` needs a
+  name token before the `:`, so `for: while (true) {}`,
+  `while: while (true) {}`, `let: for (;;) {}`, `class: while (true) {}`,
+  `do:`, `of:`, `true:` and `async:` labels are errors, while contextual names
+  such as `defer:` and `default:` still label a loop.
+- Add corpus tests for template dollars and keyword labels. The corpus
+  measurement at Tandem main `c2ffc81` stays 1395 of 1439 files clean with the
+  same 44 expected failures.
 - Require a list to hold an item before its trailing comma. A lone comma is no
   longer a list with no items: `f(,)`, `x?.(,)`, `f(1,, 2)`, `fn f(,)`,
   `class C { m(,): void {} }`, `(,) => 1`, `[,]`, `{,}`, `type T = [,]`,

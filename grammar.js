@@ -1735,7 +1735,15 @@ module.exports = grammar({
 
     template_substitution: ($) => seq('${', $.expression, '}'),
 
-    _template_chunk: ($) => token.immediate(prec(1, /([^`\\$]|\$[^{])+/)),
+    // Template text is any run without a backtick, a backslash or a `$`, and
+    // a `$` that does not open `${` is text of its own: `\`a$\`` ends in a
+    // dollar, and `$${x}` is a dollar beside a substitution. At `${` the
+    // two-character substitution token wins over the one-character dollar.
+    _template_chunk: ($) =>
+      choice(
+        token.immediate(prec(1, /[^`\\$]+/)),
+        token.immediate(/\$/)
+      ),
 
     // ---- modules ---------------------------------------------------------
 

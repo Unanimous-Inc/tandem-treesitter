@@ -249,10 +249,35 @@ static bool loop_word_follows(TSLexer *lexer) {
          strcmp(word, "do") == 0;
 }
 
+// compiler/lexer.c's KEYWORDS table: a keyword is a token, not a name, so
+// parser.c's label check (`cur(p, 0)->type == TOK_NAME`) rejects a keyword
+// where a label is declared.
+static bool is_reserved_word(const char *word, size_t len) {
+  static const char *const RESERVED[] = {
+      "let", "const", "fn", "return", "if", "else", "while", "do", "for",
+      "of", "in", "switch", "case", "break", "continue", "true", "false",
+      "null", "undefined", "async", "await", "yield", "class", "new",
+      "super", "import", "export", "throw", "try", "catch", "finally", NULL};
+  for (size_t i = 0; RESERVED[i]; i++)
+    if (strlen(RESERVED[i]) == len && memcmp(RESERVED[i], word, len) == 0)
+      return true;
+  return false;
+}
+
 static bool scan_label_name(Scanner *scanner, TSLexer *lexer) {
   while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
   if (!is_ident_start(lexer->lookahead)) return false;
-  uint64_t hash = hash_identifier(lexer);
+  char word[16];
+  size_t n = 0;
+  uint64_t hash = 1469598103934665603ULL;
+  while (is_ident_part(lexer->lookahead)) {
+    if (n < sizeof word) word[n] = (char)lexer->lookahead;
+    n++;
+    hash ^= (uint64_t)(unsigned char)lexer->lookahead;
+    hash *= 1099511628211ULL;
+    lexer->advance(lexer, false);
+  }
+  if (n <= sizeof word && is_reserved_word(word, n)) return false;
   lexer->mark_end(lexer);
   while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
   if (lexer->lookahead != ':') return false;
