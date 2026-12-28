@@ -96,7 +96,7 @@ module.exports = grammar({
 
   extras: ($) => [/\s/, $.line_comment, $.block_comment],
 
-  externals: ($) => [$._enum_value, $._type_alias_name, $._enum_name, $._enum_member_name, $._label_name, $._label_end, $._jump_label, $._block_open],
+  externals: ($) => [$._enum_value, $._type_alias_name, $._enum_name, $._enum_member_name, $._label_name, $._label_end, $._jump_label, $._block_open, $._borrow_amp],
 
   word: ($) => $.identifier,
 
@@ -1427,7 +1427,9 @@ module.exports = grammar({
       ),
 
     borrow_expression: ($) =>
-      prec(PREC.unary, seq('&', optional('mut'), field('argument', alias($._expression_without_assignment, $.expression)))),
+      // The ampersand is the scanner's token so that `&&` -- one token in
+      // compiler/lexer.c -- cannot be read as two borrows.
+      prec(PREC.unary, seq($._borrow_amp, optional('mut'), field('argument', alias($._expression_without_assignment, $.expression)))),
 
     // `delete` is the operator only when a name follows it and the chain ends
     // in a member or index (parser.c's `cur(p, 1)->type == TOK_NAME` check),

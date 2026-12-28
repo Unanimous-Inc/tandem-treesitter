@@ -13,6 +13,7 @@ enum TokenType {
   LABEL_END,
   JUMP_LABEL,
   BLOCK_OPEN,
+  BORROW_AMP,
 };
 
 // The state has to fit tree-sitter's 1024-byte serialization buffer. Names are
@@ -328,6 +329,16 @@ bool tree_sitter_tandem_external_scanner_scan(void *payload, TSLexer *lexer, con
       lexer->advance(lexer, false);
       lexer->mark_end(lexer);
       lexer->result_symbol = BLOCK_OPEN;
+      return true;
+    }
+  }
+  if (valid_symbols[BORROW_AMP]) {
+    while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
+    if (lexer->lookahead == '&') {
+      lexer->advance(lexer, false);
+      if (lexer->lookahead == '&') return false;
+      lexer->mark_end(lexer);
+      lexer->result_symbol = BORROW_AMP;
       return true;
     }
   }
