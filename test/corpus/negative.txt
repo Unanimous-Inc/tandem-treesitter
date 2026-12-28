@@ -4289,3 +4289,18 @@ fn m(): void { async fn inner(): void {}(); }
 ---
 
 (source_file)
+
+==================
+a stray empty parens after a function declaration
+:error
+==================
+
+async fn acceptLoop(): void {
+  while (true) {}
+}
+
+();
+
+---
+
+(source_file)
