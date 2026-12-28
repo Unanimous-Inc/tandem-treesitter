@@ -1550,7 +1550,12 @@
           ]
         },
         {
-          "type": "STRING",
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_statement_fn"
+          },
+          "named": false,
           "value": "fn"
         },
         {
@@ -11242,10 +11247,6 @@
       "array"
     ],
     [
-      "function_declaration",
-      "function_expression"
-    ],
-    [
       "enum_declaration"
     ],
     [
@@ -11411,6 +11412,10 @@
     {
       "type": "SYMBOL",
       "name": "_regex"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_statement_fn"
     }
   ],
   "inline": [],
