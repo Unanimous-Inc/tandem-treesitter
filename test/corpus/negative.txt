@@ -3970,3 +3970,25 @@ fn f(xs: [i32]): void { let [a ...r] = xs; }
 ---
 
 (source_file)
+
+==================
+a keyword cannot name a type alias
+:error
+==================
+
+type return = f64;
+
+---
+
+(source_file)
+
+==================
+a keyword cannot name a type alias in an export
+:error
+==================
+
+export type if = f64;
+
+---
+
+(source_file)
