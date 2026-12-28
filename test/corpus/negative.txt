@@ -3915,3 +3915,25 @@ fn f(): void { let c = 1; let y = &&mut c; }
 ---
 
 (source_file)
+
+==================
+a returned borrow cannot start with two ampersands
+:error
+==================
+
+fn f(): void { let c = 1; return &&c; }
+
+---
+
+(source_file)
+
+==================
+an array element borrow cannot start with two ampersands
+:error
+==================
+
+fn f(): void { let c = 1; let xs = [&&c]; }
+
+---
+
+(source_file)
