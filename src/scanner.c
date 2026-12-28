@@ -17,6 +17,7 @@ enum TokenType {
   YIELD_STOP,
   MINUS,
   REGEX,
+  STATEMENT_FN,
 };
 
 // The state has to fit tree-sitter's 1024-byte serialization buffer. Names are
@@ -292,7 +293,7 @@ static bool is_reserved_word(const char *word, size_t len) {
   return false;
 }
 
-static bool scan_label_name(Scanner *scanner, TSLexer *lexer) {
+static bool scan_label_name(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
   while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
   if (!is_ident_start(lexer->lookahead)) return false;
   char word[16];
@@ -305,7 +306,32 @@ static bool scan_label_name(Scanner *scanner, TSLexer *lexer) {
     hash *= 16777619u;
     lexer->advance(lexer, false);
   }
+  // `fn` followed by a name is a declaration in parser.c, not a function
+  // expression that can be called: `fn f(): void {}()` is an error there,
+  // while `fn(): void {}()` and `let g = fn f(): void {}();` parse. The word
+  // is reserved for a label, so this is the one place it is read.
+  if (n == 2 && word[0] == 'f' && word[1] == 'n') {
+    if (!valid_symbols[STATEMENT_FN]) return false;
+    lexer->mark_end(lexer);
+    int32_t c = lexer->lookahead;
+    while (is_space(c)) {
+      lexer->advance(lexer, false);
+      c = lexer->lookahead;
+    }
+    if (c == '*') {
+      lexer->advance(lexer, false);
+      c = lexer->lookahead;
+      while (is_space(c)) {
+        lexer->advance(lexer, false);
+        c = lexer->lookahead;
+      }
+    }
+    if (!is_ident_start(c)) return false;
+    lexer->result_symbol = STATEMENT_FN;
+    return true;
+  }
   if (n <= sizeof word && is_reserved_word(word, n)) return false;
+  if (!valid_symbols[LABEL_NAME]) return false;
   lexer->mark_end(lexer);
   // After mark_end the lookahead is not part of the token, so it is read
   // without skipping: skip=true would drop the label text from the tree.
@@ -536,7 +562,7 @@ bool tree_sitter_tandem_external_scanner_scan(void *payload, TSLexer *lexer, con
       return true;
     }
   }
-  if (valid_symbols[LABEL_NAME]) return scan_label_name(scanner, lexer);
+  if (valid_symbols[LABEL_NAME] || valid_symbols[STATEMENT_FN]) return scan_label_name(scanner, lexer, valid_symbols);
   if (valid_symbols[LABEL_END]) return scan_label_end(scanner, lexer);
   if (valid_symbols[JUMP_LABEL]) return scan_jump_label(scanner, lexer);
   if (valid_symbols[TYPE_ALIAS_NAME]) return scan_type_alias_name(scanner, lexer);

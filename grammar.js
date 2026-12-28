@@ -96,7 +96,7 @@ module.exports = grammar({
 
   extras: ($) => [/\s/, $.line_comment, $.block_comment],
 
-  externals: ($) => [$._enum_value, $._type_alias_name, $._enum_name, $._enum_member_name, $._label_name, $._label_end, $._jump_label, $._block_open, $._borrow_amp, $._yield_stop, $._minus, $._regex],
+  externals: ($) => [$._enum_value, $._type_alias_name, $._enum_name, $._enum_member_name, $._label_name, $._label_end, $._jump_label, $._block_open, $._borrow_amp, $._yield_stop, $._minus, $._regex, $._statement_fn],
 
   word: ($) => $.identifier,
 
@@ -125,7 +125,6 @@ module.exports = grammar({
     [$._pattern_key, $._object_key],
     [$.variable_declaration_no_semi, $._pattern],
     [$.array_pattern, $.array],
-    [$.function_declaration, $.function_expression],
     [$.enum_declaration],
     [$.function_type_parameters, $.parenthesized_type],
     [$.if_statement],
@@ -429,7 +428,7 @@ module.exports = grammar({
     function_declaration: ($) =>
       seq(
         optional('async'),
-        'fn',
+        alias($._statement_fn, 'fn'),
         optional('*'),
         field('name', $._identifier),
         optional(field('type_parameters', $.type_parameters)),
