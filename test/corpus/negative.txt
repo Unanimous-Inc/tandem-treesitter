@@ -3040,3 +3040,38 @@ class A { abstract static class(); }
 ---
 
 (source_file)
+
+==================
+duplicate type alias name
+:error
+==================
+
+type A = f64;
+type A = f64;
+
+---
+
+(source_file)
+
+==================
+duplicate exported type alias name
+:error
+==================
+
+export type A = f64;
+type A = f64;
+
+---
+
+(source_file)
+
+==================
+duplicate type alias name in function body
+:error
+==================
+
+fn f(): void { type A = f64; type A = f64; }
+
+---
+
+(source_file)
