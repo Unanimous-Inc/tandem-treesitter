@@ -70,6 +70,7 @@ Every one of these is a place a JavaScript-derived grammar would be subtly wrong
 | interface method parameters take `?` before the name, `...` rest and a trailing comma | no interface parameter markers | `interface_parameters` |
 | `this` is not a keyword: it parses as an identifier and the analyzer refuses it | `this` is a keyword | `identifier`; there is no `this` node |
 | class member shape follows its modifiers: abstract methods have no body, ordinary methods have a block, and fields cannot be abstract, async or generators | JavaScript class fields and methods are looser | `class_member`, `method_definition`, `field_definition` |
+| a modified member's name cannot be a keyword: `static default() {}`, `public default() {}`, `static static() {}`, `static get: f64;`, `*default() {}`, `static *default() {}`, `abstract default(): void;` and `static async: f64;` parse while `static class() {}`, `public if() {}`, `abstract class();`, `async class() {}`, `static *class() {}`, `static class: f64;` are rejected, because parser.c's `member_follows` only accepts a name, `async` or `*` after a modifier; an unmodified member may still be named by a keyword (`class() {}`, `if() {}`, `new: f64;`) | JavaScript class members may take any keyword as a name | `_modified_member_name`, `_modified_non_constructor_method_definition`, `_modified_field_definition` |
 | abstract methods take name parameters only: `abstract m(x: any, y?: any, ...z: any, w: any = 1);` parses while `abstract m({x}: any);`, `abstract m([x]: any);`, `abstract m(x: any, {y}: any);` and `abstract set x({y}: any);` are rejected, because parser.c's `bind_param_patterns` needs a body to bind a pattern in | JavaScript has no abstract methods | `_abstract_method_definition`, `_abstract_parameters`, `_name_parameter` |
 | a constructor cannot be abstract or a generator unless it is static: `abstract constructor();`, `abstract *constructor();` and `*constructor() {}` are rejected while `static *constructor() {}`, `abstract static constructor();` and `abstract *static constructor();` parse | JavaScript constructors are ordinary methods | `class_member`, `_constructor_abstract_method_definition`, `_constructor_generator_method_definition` |
 | `constructor` is a class-member name, not a reserved word: `const constructor = 1;`, `o.constructor` and `{ constructor: 1 }` parse | JavaScript reserves `constructor` only in class bodies | `_identifier`, `_non_constructor_property_name` |
@@ -131,7 +132,7 @@ types, contextual names, pattern parameters, destructuring defaults, function
 types, empty enums, enum values and their range and syntax errors, switch
 defaults, for-in forms, defer loop labels, import and export forms, generic calls, `new`, `super`,
 arrows, `this` as an identifier, class member shapes, abstract method
-parameters, accessor identifier names and no generic accessors, constructor methods and names, one constructor per
+parameters, accessor identifier names and no generic accessors, modified member names, constructor methods and names, one constructor per
 class, keyword property names,
 contextual identifiers, extern `void` returns, assignment/update/delete
 targets, parenthesized targets, comparisons beside generic calls, generic call
