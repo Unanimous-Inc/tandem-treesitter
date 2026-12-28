@@ -50,6 +50,7 @@ printf '%s\n' \
     '    let b = &mut total;' \
     '    let r = /ab/gi;' \
     '    let d = total - 1;' \
+    '    fn inner(): void {}' \
     '}' > $sample
 
 set -l failures 0
@@ -96,7 +97,8 @@ for want in \
     'function.call, .*text: `load`' \
     'keyword.modifier, .*text: `mut`' \
     'string.regexp, .*text: `/ab/gi`' \
-    'operator, .*text: `-`'
+    'operator, .*text: `-`' \
+    'function, .*text: `inner`'
     if not string match -rq -- $want (cat $tmp/highlights.out)
         echo "check-queries: highlights.scm never captures $want" >&2
         set failures (math $failures + 1)
