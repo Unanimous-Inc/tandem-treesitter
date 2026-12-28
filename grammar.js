@@ -1245,10 +1245,32 @@ module.exports = grammar({
         )
       ),
 
+    // `kind x++` is an update over a target: parser.c's parse_postfix calls
+    // check_target on the operand, so a name, member or index — including an
+    // optional member or index — is valid while a call, literal, `new` or
+    // optional call is not.
+    _kind_target: ($) =>
+      choice(
+        $._identifier,
+        alias($._kind_member, $.member_expression),
+        alias($._kind_index, $.index_expression),
+        alias($._kind_optional_target, $.optional_expression)
+      ),
+
+    _kind_optional_target: ($) =>
+      prec(
+        PREC.kind_member,
+        seq(
+          field('object', $._kind_operand_plain),
+          '?.',
+          field('rest', choice($._property_name, seq('[', $.expression, ']')))
+        )
+      ),
+
     _kind_update: ($) =>
       prec.left(
         PREC.kind_member,
-        seq(field('argument', $._kind_operand_plain), field('operator', choice('++', '--')))
+        seq(field('argument', $._kind_target), field('operator', choice('++', '--')))
       ),
 
     // `kind delete x.y`: parser.c starts the delete operator only when a name
