@@ -239,8 +239,11 @@ static uint32_t hash_identifier(TSLexer *lexer) {
   return hash;
 }
 
+// Called after the label name is marked, so the whitespace and word that
+// follow are read without skipping: a skip advance would move the token's
+// start past the mark and collapse the label to an empty span.
 static bool loop_word_follows(TSLexer *lexer) {
-  while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
+  while (is_space(lexer->lookahead)) lexer->advance(lexer, false);
   char word[6];
   int n = 0;
   while (is_ident_part(lexer->lookahead) && n < 5) {
@@ -282,9 +285,11 @@ static bool scan_label_name(Scanner *scanner, TSLexer *lexer) {
   }
   if (n <= sizeof word && is_reserved_word(word, n)) return false;
   lexer->mark_end(lexer);
-  while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
+  // After mark_end the lookahead is not part of the token, so it is read
+  // without skipping: skip=true would drop the label text from the tree.
+  while (is_space(lexer->lookahead)) lexer->advance(lexer, false);
   if (lexer->lookahead != ':') return false;
-  lexer->advance(lexer, true);
+  lexer->advance(lexer, false);
   if (!loop_word_follows(lexer)) return false;
   if (scanner->nlabels < MAX_LABELS)
     scanner->labels[scanner->nlabels++] = hash;
