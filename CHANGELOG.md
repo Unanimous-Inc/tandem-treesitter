@@ -4,6 +4,15 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
 
 ## Unreleased
 
+- Add `queries/indents.scm`: blocks, switch, class and interface bodies,
+  object and array literals and patterns, argument, parameter and type lists,
+  the statement bodies and a block comment open an indent, and a closing
+  brace, bracket or paren ends one. `scripts/check-queries.fish` compiles it
+  and requires an indent capture.
+- Audit the queries against every node type. `docs/queries.md` lists the 33 of
+  119 named node types that no query names, grouped as statements whose
+  keywords and punctuation are token rules, expressions coloured through their
+  children, and type forms whose parts are captured.
 - Reject a bare `yield` before a template substitution's closing brace.
   `compiler/lexer.c` reads that brace as `TOK_TPL_EXPR_END`, not the
   `TOK_PUNC` `}` that `is_yield_stop` accepts, so `${yield}` reports
