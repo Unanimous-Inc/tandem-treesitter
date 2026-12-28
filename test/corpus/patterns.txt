@@ -346,3 +346,29 @@ for (const [, v] of pairs) {}
       (primary_expression
         (identifier)))
     (block)))
+
+==================
+array pattern rest element after an elided slot
+==================
+
+const [head, , ...tail] = list;
+const [...rest] = list;
+---
+
+(source_file
+  (variable_declaration
+    (array_pattern
+      (pattern_element
+        (identifier))
+      (rest_pattern
+        (identifier)))
+    (expression
+      (primary_expression
+        (identifier))))
+  (variable_declaration
+    (array_pattern
+      (rest_pattern
+        (identifier)))
+    (expression
+      (primary_expression
+        (identifier)))))
