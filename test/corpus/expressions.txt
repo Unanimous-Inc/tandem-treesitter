@@ -2657,3 +2657,40 @@ fn f(): void { yield - 1; yield * 2; yield a + 1; }
             (expression
               (primary_expression
                 (number)))))))))
+
+==================
+yield of a call, a name and another yield
+==================
+
+fn f(): void { yield f(); yield (x); yield yield; }
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (primitive_type)
+    (block
+      (expression_statement
+        (expression
+          (yield_expression
+            (expression
+              (primary_expression
+                (call_expression
+                  (primary_expression
+                    (identifier))
+                  (arguments)))))))
+      (expression_statement
+        (expression
+          (yield_expression
+            (expression
+              (primary_expression
+                (parenthesized_expression
+                  (expression
+                    (primary_expression
+                      (identifier)))))))))
+      (expression_statement
+        (expression
+          (yield_expression
+            (expression
+              (yield_expression))))))))
