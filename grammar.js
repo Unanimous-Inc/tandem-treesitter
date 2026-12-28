@@ -151,6 +151,9 @@ module.exports = grammar({
     [$._generic_callee, $._plain_generic_callee],
     [$.primary_expression, $._generic_callee, $._plain_generic_callee],
     [$.expression, $._expression_without_kind],
+    [$.expression, $._expression_without_assignment, $._expression_without_kind],
+    [$._expression_without_assignment, $._expression_without_kind],
+    [$.expression, $._expression_without_assignment],
     [$._expression_without_kind, $._plain_expression],
   ],
 
@@ -944,6 +947,32 @@ module.exports = grammar({
         $.arrow_function
       ),
 
+    // parser.c reads an assignment only at the top of an expression: a binary,
+    // logical or prefix operator takes its operand from parse_unary, so
+    // `a + b = 1` is an assignment whose target is `a + b` (rejected by
+    // check_target) rather than `a + (b = 1)`. Parentheses, call arguments,
+    // array and object entries, return and yield take a full assignment.
+    _expression_without_assignment: ($) =>
+      choice(
+        $.primary_expression,
+        $.ternary_expression,
+        $.binary_expression,
+        $.logical_expression,
+        $.is_expression,
+        $.in_expression,
+        $.as_expression,
+        $.kind_expression,
+        $.unary_expression,
+        $.update_expression,
+        $.await_expression,
+        $.yield_expression,
+        $.borrow_expression,
+        $.delete_expression,
+        $.new_expression,
+        $.function_expression,
+        $.arrow_function
+      ),
+
     // parser.c's `kind` is a unary expression, not a postfix base: `kind x.y`
     // is `kind (x.y)` and `kind x as T` is `kind (x as T)`. Parentheses are
     // what make a kind expression a member, index, optional or call object.
@@ -1005,7 +1034,7 @@ module.exports = grammar({
       prec.right(
         PREC.ternary,
         seq(
-          field('condition', $.expression),
+          field('condition', alias($._expression_without_assignment, $.expression)),
           // A token of its own, aliased to '?', the way the JavaScript grammar
           // does it: the ternary's question mark then cannot be confused with
           // the optional marker in `x?: T`, and `a ? b : 3` parses.
@@ -1022,8 +1051,8 @@ module.exports = grammar({
 
     logical_expression: ($) =>
       choice(
-        prec.left(PREC.logical_or, seq(field('left', $.expression), field('operator', choice('||', '??')), field('right', $.expression))),
-        prec.left(PREC.logical_and, seq(field('left', $.expression), field('operator', '&&'), field('right', $.expression)))
+        prec.left(PREC.logical_or, seq(field('left', alias($._expression_without_assignment, $.expression)), field('operator', choice('||', '??')), field('right', alias($._expression_without_assignment, $.expression)))),
+        prec.left(PREC.logical_and, seq(field('left', alias($._expression_without_assignment, $.expression)), field('operator', '&&'), field('right', alias($._expression_without_assignment, $.expression))))
       ),
 
     binary_expression: ($) => {
@@ -1042,14 +1071,14 @@ module.exports = grammar({
         // precedence still prefers a generic call when both parses succeed.
         prec.left(
           PREC.relational,
-          seq(field('left', choice($.expression, $.primary_expression)), field('operator', '<'), field('right', $.expression))
+          seq(field('left', choice(alias($._expression_without_assignment, $.expression), $.primary_expression)), field('operator', '<'), field('right', alias($._expression_without_assignment, $.expression)))
         ),
         ...levels.map(([ops, p]) =>
           choice(
             ...ops.map((op) =>
               prec.left(
                 p,
-                seq(field('left', $.expression), field('operator', op), field('right', $.expression))
+                seq(field('left', alias($._expression_without_assignment, $.expression)), field('operator', op), field('right', alias($._expression_without_assignment, $.expression)))
               )
             )
           )
@@ -1060,17 +1089,17 @@ module.exports = grammar({
         prec.left(
           PREC.shift,
           seq(
-            field('left', choice($.expression, $.primary_expression)),
+            field('left', choice(alias($._expression_without_assignment, $.expression), $.primary_expression)),
             field('operator', seq('<', '<')),
-            field('right', $.expression)
+            field('right', alias($._expression_without_assignment, $.expression))
           )
         ),
         prec.left(
           PREC.shift,
           seq(
-            field('left', $.expression),
+            field('left', alias($._expression_without_assignment, $.expression)),
             field('operator', choice(seq('>', '>'), seq('>', '>', '>'))),
-            field('right', $.expression)
+            field('right', alias($._expression_without_assignment, $.expression))
           )
         )
       );
@@ -1082,13 +1111,13 @@ module.exports = grammar({
     is_expression: ($) =>
       prec.left(
         PREC.relational,
-        seq(field('left', $.expression), field('operator', $._is_word), field('right', $.expression))
+        seq(field('left', alias($._expression_without_assignment, $.expression)), field('operator', $._is_word), field('right', alias($._expression_without_assignment, $.expression)))
       ),
 
     _is_word: ($) => 'is',
 
     in_expression: ($) =>
-      prec.left(PREC.relational, seq(field('left', $.expression), 'in', field('right', $.expression))),
+      prec.left(PREC.relational, seq(field('left', alias($._expression_without_assignment, $.expression)), 'in', field('right', alias($._expression_without_assignment, $.expression)))),
 
     // `expr as Type` asserts a type; it chains and binds tighter than any
     // binary or prefix operator, looser than postfix. parser.c's parse_unary
@@ -1117,7 +1146,7 @@ module.exports = grammar({
       ),
 
     unary_expression: ($) =>
-      prec(PREC.unary, seq(field('operator', choice('!', '-', '~')), field('argument', $.expression))),
+      prec(PREC.unary, seq(field('operator', choice('!', '-', '~')), field('argument', alias($._expression_without_assignment, $.expression)))),
 
     // `kind expr` is the prefix operator word (the compiler's replacement for
     // `typeof`). It is only the operator when what follows can be nothing but
@@ -1367,7 +1396,7 @@ module.exports = grammar({
         prec.right(PREC.unary, seq(field('operator', choice('++', '--')), field('argument', choice($._identifier, $.member_expression, $.index_expression, alias($._parenthesized_target, $.parenthesized_expression)))))
       ),
 
-    await_expression: ($) => prec(PREC.unary, seq('await', field('argument', $.expression))),
+    await_expression: ($) => prec(PREC.unary, seq('await', field('argument', alias($._expression_without_assignment, $.expression)))),
 
     yield_expression: ($) =>
       prec.right(
@@ -1376,7 +1405,7 @@ module.exports = grammar({
       ),
 
     borrow_expression: ($) =>
-      prec(PREC.unary, seq('&', optional('mut'), field('argument', $.expression))),
+      prec(PREC.unary, seq('&', optional('mut'), field('argument', alias($._expression_without_assignment, $.expression)))),
 
     // `delete` is the operator only when a name follows it and the chain ends
     // in a member or index (parser.c's `cur(p, 1)->type == TOK_NAME` check),

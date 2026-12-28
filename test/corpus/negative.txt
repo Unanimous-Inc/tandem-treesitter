@@ -3629,3 +3629,157 @@ enum E { M0, M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M
 ---
 
 (source_file)
+
+==================
+assignment as arithmetic operand
+:error
+==================
+
+const x = a + b = 1;
+
+---
+
+(source_file)
+
+==================
+assignment as multiply operand
+:error
+==================
+
+const x = a * b = 1;
+
+---
+
+(source_file)
+
+==================
+assignment as comparison operand
+:error
+==================
+
+const x = a == b = 1;
+
+---
+
+(source_file)
+
+==================
+assignment as bitwise operand
+:error
+==================
+
+const x = a & b = 1;
+
+---
+
+(source_file)
+
+==================
+assignment as logical operand
+:error
+==================
+
+const x = a && b = 1;
+
+---
+
+(source_file)
+
+==================
+assignment as nullish operand
+:error
+==================
+
+const x = a ?? b = 1;
+
+---
+
+(source_file)
+
+==================
+assignment as is operand
+:error
+==================
+
+const x = a is B = 1;
+
+---
+
+(source_file)
+
+==================
+assignment as in operand
+:error
+==================
+
+const x = a in B = 1;
+
+---
+
+(source_file)
+
+==================
+assignment as unary operand
+:error
+==================
+
+const x = !a = 1;
+
+---
+
+(source_file)
+
+==================
+assignment as negate operand
+:error
+==================
+
+const x = -a = 1;
+
+---
+
+(source_file)
+
+==================
+assignment as bitwise-not operand
+:error
+==================
+
+const x = ~a = 1;
+
+---
+
+(source_file)
+
+==================
+assignment as borrow operand
+:error
+==================
+
+const x = &a = 1;
+
+---
+
+(source_file)
+
+==================
+assignment as mutable borrow operand
+:error
+==================
+
+const x = &mut a = 1;
+
+---
+
+(source_file)
+
+==================
+assignment as await operand
+:error
+==================
+
+async fn f(): void { await a = 1; }
+
+---
+
+(source_file)

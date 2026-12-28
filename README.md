@@ -10,7 +10,7 @@ against the compiler's own front end — `compiler/lexer.c`, `compiler/parser.c`
 below, because a highlighter that guesses is worse than none.
 
 **Docs status:** documents the grammar against Tandem 4.13.0 at `c2ffc81`,
-checked at `adf637e`. The corpus numbers below were measured against that
+checked at `02bf9d2`. The corpus numbers below were measured against that
 checkout; the primitive type list matches that compiler's `PRIMITIVE_TYPES`
 table.
 
@@ -86,7 +86,7 @@ Every one of these is a place a JavaScript-derived grammar would be subtly wrong
 | an async arrow takes no type parameters; `<T>(x: T): T => x` is the generic arrow | JavaScript has no generic arrows | `arrow_function` |
 | keywords are tokens, not names; contextual words remain identifiers, and property/pattern keys take keywords back | JavaScript keywords are reserved everywhere | `reserved`, `_keyword_name`, `_property_name`, `_pattern_key` |
 | extern parameter types cannot be `void`; `void` is a return type only | C allows `void` parameters in some forms | `extern_parameter`, `c_type` |
-| assignment and update targets are names, members or indexes; parentheses are unwrapped, so `(a) = 1` and `((a)) = 1` parse while `(1) = 2`, `(a?.b) = 1`, `(1)++` and `(a?.b)++` are rejected | JavaScript has looser assignment targets | `assignment_expression`, `update_expression`, `_parenthesized_target` |
+| assignment and update targets are names, members or indexes; parentheses are unwrapped, so `(a) = 1` and `((a)) = 1` parse while `(1) = 2`, `(a?.b) = 1`, `(1)++` and `(a?.b)++` are rejected; an assignment is read only at the top of an expression, so `a + b = 1`, `a && b = 1`, `a is B = 1`, `!a = 1`, `&a = 1` and `await a = 1` are rejected while `a + (b = 1)`, `a ? b = 1 : c`, `f(a = 1)`, `return a = 1;` and `yield a = 1;` parse | JavaScript has looser assignment targets and precedence | `assignment_expression`, `update_expression`, `_parenthesized_target`, `_expression_without_assignment` |
 | `delete` is the operator only when a name follows it and the chain ends in a member or index: `delete obj.key`, `delete obj[0]`, `delete obj.foo.bar`, `delete f().x`, `delete x++.y`, `delete this.foo` and `(delete obj.foo).bar` parse while `delete true.x`, `delete 1 .x`, `delete "s".x`, `delete {}.x`, `delete new C().x`, `delete !x.y`, `delete class.x`, `delete super.foo`, `delete x?.y`, `delete x` and `delete f()` are rejected; `delete(x).y` and `delete [1].x` are a call and an index over a name called `delete`, and a call callee is a primary, `new` or function expression | JavaScript `delete` and call syntax are looser | `delete_expression`, `_delete_primary`, `_delete_member`, `_delete_index`, `call_expression` |
 | `*get x()` and `*set x()` are rejected; `*get()` is a generator method named `get` | JavaScript has no generator accessors | `class_member`, `_accessor_definition` |
 | `defer { ... }` and `defer expr;` are statements, and `defer` is also a valid loop label: `defer: while (true) { break defer; }` and `defer: for await (const x of xs) {}` parse while `defer;`, `defer = 1;`, `defer.foo;` and `defer: switch (x) {}` are rejected, because parser.c checks for a label before it checks for `defer` | JavaScript has no `defer` statement | `defer_statement`, `labelled_statement` |
@@ -143,7 +143,7 @@ parameters, accessor identifier names and no generic accessors, modified member 
 class, keyword property names,
 contextual identifiers, extern `void` returns, assignment/update/delete
 targets, delete operand chains and `delete` as a name, empty and trailing-comma
-lists, parenthesized targets, comparisons beside generic calls, generic call
+lists, assignments inside operands, parenthesized targets, comparisons beside generic calls, generic call
 callees, parenthesized generic callees and their optional-chain comparisons,
 calls on postfix update expressions, duplicate type alias and enum member names,
 labelled loops and unknown break/continue labels, `kind` update targets, numeric
