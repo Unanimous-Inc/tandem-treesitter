@@ -4,6 +4,15 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
 
 ## Unreleased
 
+- Read an assignment only at the top of an expression, matching `parser.c`'s
+  `parse_assign`, which wraps `parse_ternary`: the operands of binary, logical,
+  `is`, `in`, unary (`!`, `-`, `~`), `await` and borrow (`&`, `&mut`) operators
+  and a ternary's condition no longer take an unparenthesized assignment, so
+  `a + b = 1`, `a && b = 1`, `a is B = 1`, `!a = 1`, `&a = 1` and
+  `await a = 1` are rejected, while `a + (b = 1)`, `a ? b = 1 : c`,
+  `f(a = 1)`, `[a = 1]`, `{ k: a = 1 }`, `\`v${a = 1}\``, `return a = 1;`,
+  `yield a = 1;` and `a = b = 1` still parse.
+- Add corpus tests for assignments in operand and value positions.
 - Raise the external scanner's state caps inside tree-sitter's 1024-byte
   serialization buffer: names are now kept as 32-bit FNV-1a hashes under three
   one-byte counts, so the scanner remembers 120 type alias names (was 48), 96
