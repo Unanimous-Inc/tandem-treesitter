@@ -828,3 +828,70 @@ const g = kind delete(x).y as T;
             (identifier))
           (type_identifier
             (identifier)))))))
+
+==================
+kind update over assignment targets
+==================
+
+const a = kind x++;
+const b = kind x.y++;
+const c = kind arr[0]++;
+const d = kind x?.y++;
+const e = kind x?.[0]++;
+const f = kind f().x++;
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (update_expression
+          (identifier)))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (update_expression
+          (member_expression
+            (identifier)
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (update_expression
+          (index_expression
+            (identifier)
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (update_expression
+          (optional_expression
+            (identifier)
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (update_expression
+          (optional_expression
+            (identifier)
+            (expression
+              (primary_expression
+                (number))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (kind_expression
+        (update_expression
+          (member_expression
+            (call_expression
+              (identifier)
+              (arguments))
+            (identifier)))))))
