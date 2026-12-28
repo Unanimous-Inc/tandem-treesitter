@@ -3970,3 +3970,80 @@ fn f(xs: [i32]): void { let [a ...r] = xs; }
 ---
 
 (source_file)
+
+==================
+a keyword cannot name a type alias
+:error
+==================
+
+type return = f64;
+
+---
+
+(source_file)
+
+==================
+a keyword cannot name a type alias in an export
+:error
+==================
+
+export type if = f64;
+
+---
+
+(source_file)
+
+==================
+a keyword cannot name an enum
+:error
+==================
+
+enum if { A }
+
+---
+
+(source_file)
+
+==================
+a keyword cannot name an enum member
+:error
+==================
+
+enum E { try }
+
+---
+
+(source_file)
+
+==================
+a keyword cannot name a valued enum member
+:error
+==================
+
+enum E { await = 1 }
+
+---
+
+(source_file)
+
+==================
+a keyword cannot sit among enum members
+:error
+==================
+
+enum E { A, if, B }
+
+---
+
+(source_file)
+
+==================
+a keyword cannot value an enum member
+:error
+==================
+
+enum E { A, for = 1 }
+
+---
+
+(source_file)

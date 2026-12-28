@@ -1098,3 +1098,66 @@ enum E { M0, M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M
       (identifier))
     (enum_member
       (identifier))))
+
+==================
+contextual words name type aliases and enum members
+==================
+
+type default = f64;
+type get = string;
+enum E { default, get, defer, abstract, static, type, enum, interface }
+---
+
+(source_file
+  (type_alias_declaration
+    (identifier)
+    (primitive_type))
+  (type_alias_declaration
+    (identifier)
+    (primitive_type))
+  (enum_declaration
+    (identifier)
+    (enum_member
+      (identifier))
+    (enum_member
+      (identifier))
+    (enum_member
+      (identifier))
+    (enum_member
+      (identifier))
+    (enum_member
+      (identifier))
+    (enum_member
+      (identifier))
+    (enum_member
+      (identifier))
+    (enum_member
+      (identifier))))
+
+==================
+contextual keyword names on generic aliases and exported enums
+==================
+
+export type default<T> = T;
+enum E { defer }
+export enum F { A }
+---
+
+(source_file
+  (export_statement
+    (type_alias_declaration
+      (identifier)
+      (type_parameters
+        (type_parameter
+          (identifier)))
+      (type_identifier
+        (identifier))))
+  (enum_declaration
+    (identifier)
+    (enum_member
+      (identifier)))
+  (export_statement
+    (enum_declaration
+      (identifier)
+      (enum_member
+        (identifier)))))

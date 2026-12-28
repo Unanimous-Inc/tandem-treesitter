@@ -179,15 +179,22 @@ static bool scan_prefixed_integer(TSLexer *lexer, int base) {
 // A type alias name is read so a repeated `type A = ...` can be rejected the
 // way parser.c's parse_type_alias rejects it. Names are kept as 32-bit hashes
 // in the serialized scanner state.
+static bool is_reserved_word(const char *word, size_t len);
+
 static bool scan_type_alias_name(Scanner *scanner, TSLexer *lexer) {
   while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
   if (!is_ident_start(lexer->lookahead)) return false;
+  char word[16];
+  size_t n = 0;
   uint32_t hash = 2166136261u;
   while (is_ident_part(lexer->lookahead)) {
+    if (n < sizeof word) word[n] = (char)lexer->lookahead;
+    n++;
     hash ^= (uint32_t)(unsigned char)lexer->lookahead;
     hash *= 16777619u;
     lexer->advance(lexer, false);
   }
+  if (n <= sizeof word && is_reserved_word(word, n)) return false;
   for (size_t i = 0; i < scanner->naliases; i++)
     if (scanner->aliases[i] == hash) return false;
   if (scanner->naliases < MAX_ALIAS_NAMES)
@@ -202,9 +209,14 @@ static bool scan_type_alias_name(Scanner *scanner, TSLexer *lexer) {
 static bool scan_enum_name(Scanner *scanner, TSLexer *lexer) {
   while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
   if (!is_ident_start(lexer->lookahead)) return false;
+  char word[16];
+  size_t n = 0;
   do {
+    if (n < sizeof word) word[n] = (char)lexer->lookahead;
+    n++;
     lexer->advance(lexer, false);
   } while (is_ident_part(lexer->lookahead));
+  if (n <= sizeof word && is_reserved_word(word, n)) return false;
   scanner->nmembers = 0;
   lexer->result_symbol = ENUM_NAME;
   lexer->mark_end(lexer);
@@ -214,12 +226,17 @@ static bool scan_enum_name(Scanner *scanner, TSLexer *lexer) {
 static bool scan_enum_member_name(Scanner *scanner, TSLexer *lexer) {
   while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
   if (!is_ident_start(lexer->lookahead)) return false;
+  char word[16];
+  size_t n = 0;
   uint32_t hash = 2166136261u;
   while (is_ident_part(lexer->lookahead)) {
+    if (n < sizeof word) word[n] = (char)lexer->lookahead;
+    n++;
     hash ^= (uint32_t)(unsigned char)lexer->lookahead;
     hash *= 16777619u;
     lexer->advance(lexer, false);
   }
+  if (n <= sizeof word && is_reserved_word(word, n)) return false;
   for (size_t i = 0; i < scanner->nmembers; i++)
     if (scanner->members[i] == hash) return false;
   if (scanner->nmembers < MAX_ENUM_MEMBERS)
