@@ -4,6 +4,19 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
 
 ## Unreleased
 
+- Require a list to hold an item before its trailing comma. A lone comma is no
+  longer a list with no items: `f(,)`, `x?.(,)`, `f(1,, 2)`, `fn f(,)`,
+  `class C { m(,): void {} }`, `(,) => 1`, `[,]`, `{,}`, `type T = [,]`,
+  `type T = (,) => void`, `type T = fn(,): void`,
+  `extern "m" fn f(,): void`, `interface I { m(,): void; }`,
+  `import { , } from "./m.tdm"` and `export { , }` are now rejected, while empty
+  lists (`[]`, `{}`, `f()`, `fn f()`, `() => 1`) and trailing commas after an
+  item (`f(1,)`, `[1,]`, `{ a: 1, }`, `fn f(x,): void {}`, `(x,) => x`,
+  `type T = [i32,]`, `import { a, }`) still parse.
+- Add corpus tests for the comma-only lists and for empty and trailing-comma
+  lists, and re-measure at Tandem main `c2ffc81`: 1395 of 1439 files parse
+  cleanly, with 44 expected failures (22 `tests/negative/`, 17 `tests/cases/`
+  and 5 `package.tdm` manifests).
 - Restrict `delete` to the shape `compiler/parser.c` parses: the operator starts
   only when a name follows it and its operand is a chain that ends in a member
   or index. `delete obj.key`, `delete obj[0]`, `delete obj.foo.bar`,
