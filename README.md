@@ -68,6 +68,8 @@ Every one of these is a place a JavaScript-derived grammar would be subtly wrong
 | `1_000`, `0x1_2`, `1_0.0_1`; `1_`, `1__0` and `0x_1` are rejected | numeric separators sit between digits | `number` requires `_` between digits of the literal's base |
 | enum member values must be integer literals in 32-bit range: `enum E { A = 1, B = -2, C = 1.0, D = 0x10, E = 1e2 }` parse while `1.5`, `1e-2`, `2147483648`, `-2147483648`, `0x80000000` and `1e999999` are rejected | TypeScript allows constant expressions | `enum_member`, `_enum_value`, `src/scanner.c` evaluates the literal the way parser.c's `strtod` check does |
 | `"\x41"`, `"\u0041"`, `"\u{1F600}"`, `"\uD83D\uDE00"`; `"\xGG"`, `"\u12"`, `"\u{}"`, `"\u{110000}"` and `"\uD800"` are rejected | JavaScript escapes are similar, but lone surrogate halves and code points past U+10FFFF are invalid | `string` and `escape_sequence` validate escapes the way `lex_escape` does |
+| `--` and `++` are one token whenever the two characters are adjacent, because `compiler/lexer.c` matches its longest operator first: `a - -b`, `0 - -1`, `a--`, `--a` and `-1` parse while `0 --1` is an error (the lexer reads `0--`, which is an invalid assignment target), and `a - - b` is how a negative operand is subtracted; the binary and unary `-` are the scanner's token, so a doubled `-` never splits into two operators | JavaScript reads `0 --1` as `0 - (-1)` | `binary_expression`, `unary_expression`, `update_expression`, `_minus` |
+| a regular expression is read before a `//` or `/*` comment, and a `/` straight after one starts another pattern: `/a/.test("x")`, `(/a/) === /a/`, `/[a/b]/`, `/a/ /* c */ ;` and `6 / 2` parse while `/abc//i.test("x")` and `/a/ / 2` are errors, because `compiler/lexer.c`'s `regex_allowed` has no case for `TOK_REGEX`, so the second `/` begins a pattern that runs to the end of the line | JavaScript reads the second slash as division | `regex`, `_regex` |
 | template text runs to the next `${`, backtick or backslash, and a `$` that does not open a substitution is text of its own: `` `a$b` ``, `` `$` ``, `` `a$` ``, `` `${x}$` `` and `` `$${x}` `` parse (the last as a dollar beside a substitution), and an unterminated template is rejected | JavaScript templates behave the same way | `template_string`, `template_substitution`, `_template_chunk` |
 | `expr as Type` binds tighter than any binary or prefix operator, looser than postfix | no such operator | `as_expression` sits between `unary_expression` and `update_expression`; `!x as T` is `!(x as T)` |
 | `for (const k in o)` walks `Object.keys(o)`; `let`/`const` is required and a pattern is only allowed with `of` | bare `for (k in o)` is valid | `for_in_statement` covers `of` and `in` alike |
@@ -175,7 +177,8 @@ meeting `&&`, a mutable borrow with and without its operand, assignments inside 
 callees, parenthesized generic callees and their optional-chain comparisons,
 calls on postfix update expressions, duplicate type alias and enum member names,
 labelled loops and unknown break/continue labels, `kind` update targets, numeric
-separators, string and template escapes, template dollars, keyword labels,
+separators, string and template escapes, template dollars, the minus operator as
+one token, regular expressions before members and comments, keyword labels,
 real-file shapes and the deliberately invalid shapes.
 
 ## Verifying against the real corpus
