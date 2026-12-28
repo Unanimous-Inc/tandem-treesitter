@@ -2513,3 +2513,108 @@ fn f(b: P): void { let z = (++b).x; }
                       (update_expression
                         (identifier))))))
               (identifier))))))))
+
+==================
+a bare yield in front of a stop token
+==================
+
+fn f(): void {
+  yield;
+  yield x;
+  yield* x;
+  yield*;
+  yield /* c */;
+  g(yield);
+  let xs = [yield];
+  let o = { a: yield };
+  let z = (yield) + 1;
+  let w = a + yield;
+  let t = c ? yield : 1;
+}
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (primitive_type)
+    (block
+      (expression_statement
+        (expression
+          (yield_expression)))
+      (expression_statement
+        (expression
+          (yield_expression
+            (expression
+              (primary_expression
+                (identifier))))))
+      (expression_statement
+        (expression
+          (yield_expression
+            (expression
+              (primary_expression
+                (identifier))))))
+      (expression_statement
+        (expression
+          (yield_expression)))
+      (expression_statement
+        (expression
+          (yield_expression)))
+      (expression_statement
+        (expression
+          (primary_expression
+            (call_expression
+              (primary_expression
+                (identifier))
+              (arguments
+                (expression
+                  (yield_expression)))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (array
+              (expression
+                (yield_expression))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (object
+              (pair
+                (identifier)
+                (expression
+                  (yield_expression)))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (binary_expression
+            (expression
+              (primary_expression
+                (parenthesized_expression
+                  (expression
+                    (yield_expression)))))
+            (expression
+              (primary_expression
+                (number))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (binary_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (expression
+              (yield_expression)))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (ternary_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (expression
+              (yield_expression))
+            (expression
+              (primary_expression
+                (number)))))))))
