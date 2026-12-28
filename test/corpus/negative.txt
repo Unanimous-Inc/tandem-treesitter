@@ -4304,3 +4304,14 @@ async fn acceptLoop(): void {
 ---
 
 (source_file)
+
+==================
+a bare yield closing a template substitution
+:error
+==================
+
+fn f(): void { let s = `${yield}`; }
+
+---
+
+(source_file)
