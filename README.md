@@ -25,6 +25,7 @@ src/node-types.json generated alongside it
 queries/
   highlights.scm    variables, keywords, types, functions, literals, operators
   folds.scm         blocks, literals, argument and parameter lists
+  indents.scm       blocks, lists, statement bodies and block comments
   injections.scm    empty by design: Tandem source embeds no other language
 scripts/
   run-tests.fish      run the tree-sitter corpus tests
@@ -154,9 +155,11 @@ scripts/run-tests.fish
 ```
 
 or `tree-sitter test` directly. `scripts/check-queries.fish` checks the queries
-themselves: it compiles `highlights.scm`, `folds.scm` and `injections.scm`
-against a sample file and fails when a capture has no text — an empty span
-colours nothing — or when an expected capture stops appearing.
+themselves: it compiles `highlights.scm`, `folds.scm`, `indents.scm` and
+`injections.scm` against a sample file and fails when a capture has no text —
+an empty span colours nothing — or when an expected capture stops appearing.
+[docs/queries.md](docs/queries.md) lists every named node type the queries do
+not name, and why.
 
 The tests cover the operator words and their
 name readings, nested `kind`/`delete` operands, `as` precedence, extern and unsafe, qualified types, primitive
