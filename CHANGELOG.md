@@ -4,6 +4,19 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
 
 ## Unreleased
 
+- Require a comma before an array rest element. The comma-separated list of
+  array pattern slots was letting a rest element follow a slot with no comma
+  between them: `const [x ...r] = xs;` parsed where `compiler/parser.c` reports
+  `Expected ']' but found '...'`.
+- Read a prefix update over the member or index it targets. `compiler/parser.c`
+  takes a prefix `++`/`--` operand from `parse_unary`, so `++a.b` is `++(a.b)`
+  and `(++a).b` needs its parentheses; the grammar read `++a.b` as `(++a).b`,
+  which also let `++(++b.x)` pass as an update of a parenthesized target. The
+  prefix update is now its own rule kept out of the postfix bases, and the
+  `update_expression` rule is the choice of its prefix and postfix forms.
+- Add corpus tests for a rest element with no comma before it, a parenthesized
+  prefix update as a target, and a prefix update binding a member and an index.
+  Corpus tests 485 (was 482).
 - Read a statement's opening brace as a block. `compiler/parser.c` never
   starts an expression statement with an object literal, so `{ a: 1 }` is a
   block whose `a:` label has a non-loop body and is an error, while `({ a: 1
