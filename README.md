@@ -193,6 +193,12 @@ produced `ERROR` or `MISSING` nodes. The corpus is the acceptance test: a
 grammar change that loses a file is a regression even if the diff looks
 harmless. Pass `--cli PATH` if `tree-sitter` is not on `PATH`.
 
+It also prints `marked`, the number of files whose root the CST pass shows
+with errors, and `recovered`, how many of those the summary did not count. A
+parse that recovers by inserting a missing token — the module path of
+`import a from ;` is one — prints no summary line at all, so a non-zero
+`recovered` fails the run: the file only parsed because the parser repaired it.
+
 ### Where it stands
 
 **1395 of 1439 files parse with no `ERROR` and no `MISSING` node.** That is
