@@ -14,19 +14,26 @@ enum TokenType {
   JUMP_LABEL,
 };
 
+// The state has to fit tree-sitter's 1024-byte serialization buffer. Names are
+// kept as 32-bit FNV-1a hashes under three one-byte counts, which fits 253
+// entries instead of the 126 that 64-bit hashes allowed.
 #define MAX_ALIAS_NAMES 48
 #define MAX_ENUM_MEMBERS 40
 #define MAX_LABELS 16
+
+#define SERIALIZED_ENTRIES (MAX_ALIAS_NAMES + MAX_ENUM_MEMBERS + MAX_LABELS)
+#define SERIALIZED_BYTES (3 + 4 * SERIALIZED_ENTRIES)
+_Static_assert(SERIALIZED_BYTES <= 1024, "scanner state must fit the 1024-byte buffer");
 
 typedef struct {
   char *buf;
   size_t len;
   size_t cap;
-  uint64_t aliases[MAX_ALIAS_NAMES];
+  uint32_t aliases[MAX_ALIAS_NAMES];
   size_t naliases;
-  uint64_t members[MAX_ENUM_MEMBERS];
+  uint32_t members[MAX_ENUM_MEMBERS];
   size_t nmembers;
-  uint64_t labels[MAX_LABELS];
+  uint32_t labels[MAX_LABELS];
   size_t nlabels;
 } Scanner;
 
@@ -50,19 +57,15 @@ unsigned tree_sitter_tandem_external_scanner_serialize(void *payload, char *buff
   if (nm > MAX_ENUM_MEMBERS) nm = MAX_ENUM_MEMBERS;
   unsigned nl = (unsigned)scanner->nlabels;
   if (nl > MAX_LABELS) nl = MAX_LABELS;
-  unsigned at = 0;
-  memcpy(buffer + at, &na, sizeof na);
-  at += sizeof na;
-  memcpy(buffer + at, &nm, sizeof nm);
-  at += sizeof nm;
-  memcpy(buffer + at, &nl, sizeof nl);
-  at += sizeof nl;
-  memcpy(buffer + at, scanner->aliases, na * sizeof(uint64_t));
-  at += na * sizeof(uint64_t);
-  memcpy(buffer + at, scanner->members, nm * sizeof(uint64_t));
-  at += nm * sizeof(uint64_t);
-  memcpy(buffer + at, scanner->labels, nl * sizeof(uint64_t));
-  at += nl * sizeof(uint64_t);
+  unsigned char counts[3] = {(unsigned char)na, (unsigned char)nm, (unsigned char)nl};
+  memcpy(buffer, counts, sizeof counts);
+  unsigned at = sizeof counts;
+  memcpy(buffer + at, scanner->aliases, na * sizeof(uint32_t));
+  at += na * sizeof(uint32_t);
+  memcpy(buffer + at, scanner->members, nm * sizeof(uint32_t));
+  at += nm * sizeof(uint32_t);
+  memcpy(buffer + at, scanner->labels, nl * sizeof(uint32_t));
+  at += nl * sizeof(uint32_t);
   return at;
 }
 
@@ -72,28 +75,27 @@ void tree_sitter_tandem_external_scanner_deserialize(void *payload, const char *
   scanner->naliases = 0;
   scanner->nmembers = 0;
   scanner->nlabels = 0;
-  if (length < 3 * sizeof(unsigned)) return;
-  unsigned na = 0, nm = 0, nl = 0;
-  memcpy(&na, buffer, sizeof na);
-  memcpy(&nm, buffer + sizeof na, sizeof nm);
-  memcpy(&nl, buffer + 2 * sizeof(unsigned), sizeof nl);
+  if (length < 3) return;
+  unsigned na = (unsigned char)buffer[0];
+  unsigned nm = (unsigned char)buffer[1];
+  unsigned nl = (unsigned char)buffer[2];
   if (na > MAX_ALIAS_NAMES) na = MAX_ALIAS_NAMES;
   if (nm > MAX_ENUM_MEMBERS) nm = MAX_ENUM_MEMBERS;
   if (nl > MAX_LABELS) nl = MAX_LABELS;
-  unsigned at = 3 * sizeof(unsigned);
-  unsigned left = (length - at) / sizeof(uint64_t);
+  unsigned at = 3;
+  unsigned left = (length - at) / sizeof(uint32_t);
   if (na > left) na = left;
-  memcpy(scanner->aliases, buffer + at, na * sizeof(uint64_t));
-  at += na * sizeof(uint64_t);
+  memcpy(scanner->aliases, buffer + at, na * sizeof(uint32_t));
+  at += na * sizeof(uint32_t);
   left -= na;
   scanner->naliases = na;
   if (nm > left) nm = left;
-  memcpy(scanner->members, buffer + at, nm * sizeof(uint64_t));
-  at += nm * sizeof(uint64_t);
+  memcpy(scanner->members, buffer + at, nm * sizeof(uint32_t));
+  at += nm * sizeof(uint32_t);
   left -= nm;
   scanner->nmembers = nm;
   if (nl > left) nl = left;
-  memcpy(scanner->labels, buffer + at, nl * sizeof(uint64_t));
+  memcpy(scanner->labels, buffer + at, nl * sizeof(uint32_t));
   scanner->nlabels = nl;
 }
 
@@ -172,15 +174,15 @@ static bool scan_prefixed_integer(TSLexer *lexer, int base) {
 }
 
 // A type alias name is read so a repeated `type A = ...` can be rejected the
-// way parser.c's parse_type_alias rejects it. Names are kept as 64-bit hashes
+// way parser.c's parse_type_alias rejects it. Names are kept as 32-bit hashes
 // in the serialized scanner state.
 static bool scan_type_alias_name(Scanner *scanner, TSLexer *lexer) {
   while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
   if (!is_ident_start(lexer->lookahead)) return false;
-  uint64_t hash = 1469598103934665603ULL;
+  uint32_t hash = 2166136261u;
   while (is_ident_part(lexer->lookahead)) {
-    hash ^= (uint64_t)(unsigned char)lexer->lookahead;
-    hash *= 1099511628211ULL;
+    hash ^= (uint32_t)(unsigned char)lexer->lookahead;
+    hash *= 16777619u;
     lexer->advance(lexer, false);
   }
   for (size_t i = 0; i < scanner->naliases; i++)
@@ -209,10 +211,10 @@ static bool scan_enum_name(Scanner *scanner, TSLexer *lexer) {
 static bool scan_enum_member_name(Scanner *scanner, TSLexer *lexer) {
   while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
   if (!is_ident_start(lexer->lookahead)) return false;
-  uint64_t hash = 1469598103934665603ULL;
+  uint32_t hash = 2166136261u;
   while (is_ident_part(lexer->lookahead)) {
-    hash ^= (uint64_t)(unsigned char)lexer->lookahead;
-    hash *= 1099511628211ULL;
+    hash ^= (uint32_t)(unsigned char)lexer->lookahead;
+    hash *= 16777619u;
     lexer->advance(lexer, false);
   }
   for (size_t i = 0; i < scanner->nmembers; i++)
@@ -226,11 +228,11 @@ static bool scan_enum_member_name(Scanner *scanner, TSLexer *lexer) {
 
 // A loop label is pushed when it is declared and popped when the labelled
 // loop ends; `break` and `continue` labels must name one that is still open.
-static uint64_t hash_identifier(TSLexer *lexer) {
-  uint64_t hash = 1469598103934665603ULL;
+static uint32_t hash_identifier(TSLexer *lexer) {
+  uint32_t hash = 2166136261u;
   while (is_ident_part(lexer->lookahead)) {
-    hash ^= (uint64_t)(unsigned char)lexer->lookahead;
-    hash *= 1099511628211ULL;
+    hash ^= (uint32_t)(unsigned char)lexer->lookahead;
+    hash *= 16777619u;
     lexer->advance(lexer, false);
   }
   return hash;
@@ -269,12 +271,12 @@ static bool scan_label_name(Scanner *scanner, TSLexer *lexer) {
   if (!is_ident_start(lexer->lookahead)) return false;
   char word[16];
   size_t n = 0;
-  uint64_t hash = 1469598103934665603ULL;
+  uint32_t hash = 2166136261u;
   while (is_ident_part(lexer->lookahead)) {
     if (n < sizeof word) word[n] = (char)lexer->lookahead;
     n++;
-    hash ^= (uint64_t)(unsigned char)lexer->lookahead;
-    hash *= 1099511628211ULL;
+    hash ^= (uint32_t)(unsigned char)lexer->lookahead;
+    hash *= 16777619u;
     lexer->advance(lexer, false);
   }
   if (n <= sizeof word && is_reserved_word(word, n)) return false;
@@ -292,7 +294,7 @@ static bool scan_label_name(Scanner *scanner, TSLexer *lexer) {
 static bool scan_jump_label(Scanner *scanner, TSLexer *lexer) {
   while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
   if (!is_ident_start(lexer->lookahead)) return false;
-  uint64_t hash = hash_identifier(lexer);
+  uint32_t hash = hash_identifier(lexer);
   lexer->mark_end(lexer);
   for (size_t i = 0; i < scanner->nlabels; i++)
     if (scanner->labels[i] == hash) {
