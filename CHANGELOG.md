@@ -4,6 +4,12 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
 
 ## Unreleased
 
+- Keep a loop label's name in the tree. The label scan read the `:` and the loop
+  word that follow the name with a skipping advance, which moved the token's
+  start past the mark and collapsed the label to a zero-width node:
+  `outer: while (true) {}` parsed with a `labelled_statement` whose text began
+  at the `:` and a `label: (identifier)` with no text, so no capture could
+  colour it. The label identifier now spans its name.
 - Highlight every `identifier` as `@variable`, so a name no more specific rule
   claims (`@function`, `@function.call`, `@property`, `@type`,
   `@variable.parameter`, `@label`) is coloured at all, and colour the `super` of
