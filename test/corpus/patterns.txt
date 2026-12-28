@@ -287,3 +287,62 @@ for (const { id, ok } of recs) {
               (expression
                 (primary_expression
                   (identifier))))))))))
+
+==================
+array pattern elided slots and trailing commas
+==================
+
+const [, second] = pair;
+const [a, , c] = triple;
+const [first, last,] = pair;
+const [, ,] = triple;
+---
+
+(source_file
+  (variable_declaration
+    (array_pattern
+      (pattern_element
+        (identifier)))
+    (expression
+      (primary_expression
+        (identifier))))
+  (variable_declaration
+    (array_pattern
+      (pattern_element
+        (identifier))
+      (pattern_element
+        (identifier)))
+    (expression
+      (primary_expression
+        (identifier))))
+  (variable_declaration
+    (array_pattern
+      (pattern_element
+        (identifier))
+      (pattern_element
+        (identifier)))
+    (expression
+      (primary_expression
+        (identifier))))
+  (variable_declaration
+    (array_pattern)
+    (expression
+      (primary_expression
+        (identifier)))))
+
+==================
+for-of array pattern with an elided slot
+==================
+
+for (const [, v] of pairs) {}
+---
+
+(source_file
+  (for_in_statement
+    (array_pattern
+      (pattern_element
+        (identifier)))
+    (expression
+      (primary_expression
+        (identifier)))
+    (block)))
