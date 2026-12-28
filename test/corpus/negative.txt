@@ -3860,3 +3860,36 @@ const [...a, , b] = xs;
 ---
 
 (source_file)
+
+==================
+a block statement is not an object literal
+:error
+==================
+
+fn f(): void { let o; { a: 1 }; }
+
+---
+
+(source_file)
+
+==================
+a top level brace opens a block, not an object
+:error
+==================
+
+{ a: 1 }
+
+---
+
+(source_file)
+
+==================
+an if body takes a block, not an object literal
+:error
+==================
+
+fn f(x: bool): void { if (x) { a: 1 } }
+
+---
+
+(source_file)
