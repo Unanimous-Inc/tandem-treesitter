@@ -3673,3 +3673,47 @@ const x = a & b = 1;
 ---
 
 (source_file)
+
+==================
+assignment as logical operand
+:error
+==================
+
+const x = a && b = 1;
+
+---
+
+(source_file)
+
+==================
+assignment as nullish operand
+:error
+==================
+
+const x = a ?? b = 1;
+
+---
+
+(source_file)
+
+==================
+assignment as is operand
+:error
+==================
+
+const x = a is B = 1;
+
+---
+
+(source_file)
+
+==================
+assignment as in operand
+:error
+==================
+
+const x = a in B = 1;
+
+---
+
+(source_file)
