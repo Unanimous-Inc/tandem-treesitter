@@ -3337,3 +3337,36 @@ f(1,, 2);
 ---
 
 (source_file)
+
+==================
+comma-only function parameter list
+:error
+==================
+
+fn f(,): void {}
+
+---
+
+(source_file)
+
+==================
+comma-only method parameter list
+:error
+==================
+
+class C { m(,): void {} }
+
+---
+
+(source_file)
+
+==================
+comma-only arrow parameter list
+:error
+==================
+
+const f = (,) => 1;
+
+---
+
+(source_file)
