@@ -158,7 +158,20 @@ module.exports = grammar({
   ],
 
   rules: {
-    source_file: ($) => repeat($._top_level),
+    // A leading `#![no_std]` or `#![tier = "core|alloc|std"]` line declares a
+    // module's runtime tier. compiler/modules.c scans these before lexing and
+    // blanks them, so they are only valid at the top of a file.
+    source_file: ($) => seq(repeat($.attribute_item), repeat($._top_level)),
+
+    attribute_item: ($) =>
+      seq(
+        '#![',
+        choice(
+          'no_std',
+          seq('tier', '=', choice('"core"', '"alloc"', '"std"'))
+        ),
+        ']'
+      ),
 
     _top_level: ($) =>
       choice($.import_statement, $.export_statement, $._statement),
