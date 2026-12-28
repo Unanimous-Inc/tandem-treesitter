@@ -4,6 +4,17 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
 
 ## Unreleased
 
+- Reject a bare `yield` before a template substitution's closing brace.
+  `compiler/lexer.c` reads that brace as `TOK_TPL_EXPR_END`, not the
+  `TOK_PUNC` `}` that `is_yield_stop` accepts, so `${yield}` reports
+  `Unexpected '}'`; the grammar accepted it. `${` and the substitution's `}`
+  are now the scanner's tokens and the scanner counts open substitutions, so a
+  `}` seen while one is open is not a yield stop. `yield;`, `yield* x;`,
+  `g(yield)`, `[yield]`, `a + yield` and nested substitutions still parse,
+  and a template or an object literal inside a substitution does not disturb
+  the count.
+- Add corpus tests for the rejected `${yield}` and a block over template
+  substitutions with nested braces and objects. Corpus tests 531 (was 529).
 - Report a parse that only succeeds with an inserted missing token.
   `scripts/verify-corpus.fish` counted a file as parsed when the CLI's summary
   said so, but that summary says nothing about a token the parser inserted to
