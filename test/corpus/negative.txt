@@ -3937,3 +3937,25 @@ fn f(): void { let c = 1; let xs = [&&c]; }
 ---
 
 (source_file)
+
+==================
+an array rest element needs a comma before it
+:error
+==================
+
+const [x ...r] = xs;
+
+---
+
+(source_file)
+
+==================
+a parenthesized prefix update is not an update target
+:error
+==================
+
+fn f(b: P): void { ++(++b.x); }
+
+---
+
+(source_file)
