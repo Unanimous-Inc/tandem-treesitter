@@ -4,6 +4,13 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
 
 ## Unreleased
 
+- Reject a keyword where the scanner reads a name: an enum name (`enum if { A }`),
+  an enum member (`enum E { try }`, `enum E { A, if, B }`) and a type alias
+  (`type return = f64;`) are errors now, because `compiler/parser.c` expects a
+  name token there and a keyword is not one. Contextual words still name them
+  (`type default = f64;`, `enum E { default, get, defer }` parse).
+- Add corpus tests for the keyword enum, enum member and type alias names and
+  one block for the contextual names. Corpus tests 495 (was 487).
 - Require a comma before an array rest element. The comma-separated list of
   array pattern slots was letting a rest element follow a slot with no comma
   between them: `const [x ...r] = xs;` parsed where `compiler/parser.c` reports
