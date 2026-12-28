@@ -9,7 +9,7 @@ against the compiler's own front end — `compiler/lexer.c`, `compiler/parser.c`
 `compiler/ast.h` — not against JavaScript's, and the differences are listed
 below, because a highlighter that guesses is worse than none.
 
-**Docs status:** documents the grammar against Tandem 4.13.0 at `e2f5bd4`,
+**Docs status:** documents the grammar against Tandem 4.13.0 at `b15da85`,
 checked at `475e1c3`. The corpus numbers below were measured against that
 checkout; the primitive type list matches that compiler's `PRIMITIVE_TYPES`
 table.
@@ -34,6 +34,7 @@ test/corpus/
   declarations.txt    extern, unsafe, qualified types, enum values, contextual names
   patterns.txt        pattern parameters and destructuring defaults
   statements.txt      switch defaults, for-in forms and defer labels
+  attributes.txt      module tier attributes
   modules.txt         import and export forms
   expressions.txt     generic calls, new, super, arrows, this and targets
   classes.txt         abstract members, modifiers, accessor names and keyword names
@@ -51,6 +52,7 @@ Every one of these is a place a JavaScript-derived grammar would be subtly wrong
 | `fn name(a: T): R { }` | `function` | `fn` is the only function keyword; `function` and `var` are not keywords |
 | every statement ends in `;` | ASI | nothing is terminated by a line break |
 | `abstract`, `interface`, `enum`, `type`, `defer`, `delete`, `mut`, `as`, `from`, `default`, `static`, `get`, `set`, `private`, `public`, `protected`, `extends`, `implements`, `kind`, `is`, `extern`, `load`, `unsafe` are contextual names | reserved words | they still parse as identifiers, and highlight as keywords only where the node they build says so |
+| a leading `#![no_std]` or `#![tier = "core"|"alloc"|"std"]` line declares a module's runtime tier: `#![no_std]`, `#![tier = "alloc"]`, `#![tier="core"]` and `#![ tier = "std" ]` parse while `#![other]`, `#![tier = "bogus"]`, `#![tier = core]`, `#![tier]`, `#![no_std` and an attribute after a declaration are rejected; compiler/modules.c scans and blanks these lines before lexing, so they exist only at the top of a file | JavaScript has no file-level attributes | `attribute_item` |
 | `kind expr` is a prefix operator word; `a is B` is a binary operator word | `typeof`, `instanceof` | neither word is reserved: `kind(x)`, `kind[0]`, `kind - 1`, `Object.is` and `const is = false` still read as names |
 | `kind` takes a full unary operand, including nested `kind` and `delete`: `kind kind x`, `kind kind x as T`, `kind delete x.y` and `kind delete f<T>().x` parse while `kind delete x.y as T`, `kind delete x.y?.z`, `kind delete x.y++`, `kind delete x.y()` and `kind delete true.x` are rejected; `kind` is not a postfix base, so `kind x.y` is `kind (x.y)` and `(kind x).y` needs parentheses | JavaScript has no `kind` operator | `kind_expression`, `_kind_operand`, `_kind_delete` |
 | `extern "m" fn cos(x: f64): f64;` and `unsafe { }` | no FFI surface | `extern_declaration` and `unsafe_block`; `extern load "lib" fn ...` binds through dlopen |
@@ -130,7 +132,7 @@ or `tree-sitter test` directly. The tests cover the operator words and their
 name readings, nested `kind`/`delete` operands, `as` precedence, extern and unsafe, qualified types, primitive
 types, contextual names, pattern parameters, destructuring defaults, function
 types, empty enums, enum values and their range and syntax errors, switch
-defaults, for-in forms, defer loop labels, import and export forms, generic calls, `new`, `super`,
+defaults, for-in forms, defer loop labels, module tier attributes, import and export forms, generic calls, `new`, `super`,
 arrows, `this` as an identifier, class member shapes, abstract method
 parameters, accessor identifier names and no generic accessors, modified member names, constructor methods and names, one constructor per
 class, keyword property names,
@@ -153,24 +155,26 @@ harmless. Pass `--cli PATH` if `tree-sitter` is not on `PATH`.
 
 ### Where it stands
 
-**1299 of 1339 files parse with no `ERROR` and no `MISSING` node.** That is
-every `.tdm` file in the Tandem checkout at `e2f5bd4` (`benchmarks/`,
+**1383 of 1426 files parse with no `ERROR` and no `MISSING` node.** That is
+every `.tdm` file in the Tandem checkout at `b15da85` (`benchmarks/`,
 `examples/`, `tests/`, `demos/`, `std/`, `lib/`, `bench/`, `playground/`,
-`tools/`), measured with this grammar. The 40 that do not:
+`tools/`), measured with this grammar. The 43 that do not:
 
-- **35 fixtures that are deliberately invalid Tandem**: 22 under
+- **38 fixtures that are deliberately invalid Tandem**: 22 under
   `tests/negative/` (malformed numbers and property names, numeric separators,
   unterminated strings, comments, templates and regular expressions, invalid
-  escapes, and keyword names) and 13 under `tests/cases/` (`048`, `049`, `051`,
-  `052`, `053`, `054`, `265`, `276`, `277`, `1798`, `1799`, `1818`, `1819`),
-  each carrying a `//! expect:` line. A parse error is the correct answer. The
-  compiler negative cases `054` (invalid assignment target), `265` (optional
-  chain assignment), `276` and `277` (numeric separators), `968` (keyword
-  name), `969` (numeric separator between digits), `972`, `973`, `974`, `979`
-  and `982` (invalid escapes), `976` (a number after `.` is not a property
-  name), `1798` (rest pattern parameter), `1799` (optional pattern parameter),
-  `1818` (rest element not last) and `1819` (rest element with a default) are
-  now matched by the grammar.
+  escapes, and keyword names) and 16 under `tests/cases/` (`048`, `049`, `051`,
+  `052`, `053`, `054`, `265`, `276`, `277`, `1798`, `1799`, `1818`, `1819`,
+  `2352`, `2353`, `2354`), each carrying a `//! expect:` line. A parse error is
+  the correct answer. The compiler negative cases `054` (invalid assignment
+  target), `265` (optional chain assignment), `276` and `277` (numeric
+  separators), `968` (keyword name), `969` (numeric separator between digits),
+  `972`, `973`, `974`, `979` and `982` (invalid escapes), `976` (a number
+  after `.` is not a property name), `1798` (rest pattern parameter), `1799`
+  (optional pattern parameter), `1818` (rest element not last), `1819` (rest
+  element with a default), `2352` (a number in a qualified type name), `2353`
+  and `2354` (invalid escapes in a string and a template) are now matched by
+  the grammar.
 - **5 `package.tdm` manifests**, which are `name = "geometry"` lines rather than
   source; `tandem fmt`, `lint` and `check` skip them by name.
 
