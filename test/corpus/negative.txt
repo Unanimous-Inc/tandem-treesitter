@@ -2710,3 +2710,80 @@ class A { protected true() {} }
 ---
 
 (source_file)
+
+==================
+abstract modifier before keyword method name
+:error
+==================
+
+class A { abstract class(); }
+
+---
+
+(source_file)
+
+==================
+abstract modifier before keyword field name
+:error
+==================
+
+class A { abstract class: f64; }
+
+---
+
+(source_file)
+
+==================
+abstract before if method
+:error
+==================
+
+class A { abstract if(); }
+
+---
+
+(source_file)
+
+==================
+abstract before true method
+:error
+==================
+
+class A { abstract true(); }
+
+---
+
+(source_file)
+
+==================
+abstract method keyword name in abstract class
+:error
+==================
+
+abstract class A { abstract class(): void; }
+
+---
+
+(source_file)
+
+==================
+abstract public before keyword method name
+:error
+==================
+
+abstract class A { abstract public class(): void; }
+
+---
+
+(source_file)
+
+==================
+abstract public before keyword method
+:error
+==================
+
+class A { abstract public class(); }
+
+---
+
+(source_file)
