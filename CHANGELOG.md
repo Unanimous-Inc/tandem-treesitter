@@ -16,7 +16,7 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
   `update_expression` rule is the choice of its prefix and postfix forms.
 - Add corpus tests for a rest element with no comma before it, a parenthesized
   prefix update as a target, and a prefix update binding a member and an index.
-  Corpus tests 485 (was 482).
+  Corpus tests 487 (was 482).
 - Read a statement's opening brace as a block. `compiler/parser.c` never
   starts an expression statement with an object literal, so `{ a: 1 }` is a
   block whose `a:` label has a non-loop body and is an error, while `({ a: 1
