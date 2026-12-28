@@ -5427,6 +5427,79 @@
         }
       ]
     },
+    "_expression_without_assignment": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "primary_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "ternary_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "binary_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "logical_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "is_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "in_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "as_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "kind_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "unary_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "update_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "await_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "yield_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "borrow_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "delete_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "new_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "function_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "arrow_function"
+        }
+      ]
+    },
     "_expression_without_kind": {
       "type": "CHOICE",
       "members": [
@@ -5687,8 +5760,13 @@
             "type": "FIELD",
             "name": "condition",
             "content": {
-              "type": "SYMBOL",
-              "name": "expression"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_expression_without_assignment"
+              },
+              "named": true,
+              "value": "expression"
             }
           },
           {
@@ -5736,8 +5814,13 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "SYMBOL",
-                  "name": "expression"
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_expression_without_assignment"
+                  },
+                  "named": true,
+                  "value": "expression"
                 }
               },
               {
@@ -5761,8 +5844,13 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "SYMBOL",
-                  "name": "expression"
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_expression_without_assignment"
+                  },
+                  "named": true,
+                  "value": "expression"
                 }
               }
             ]
@@ -5778,8 +5866,13 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "SYMBOL",
-                  "name": "expression"
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_expression_without_assignment"
+                  },
+                  "named": true,
+                  "value": "expression"
                 }
               },
               {
@@ -5794,8 +5887,13 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "SYMBOL",
-                  "name": "expression"
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_expression_without_assignment"
+                  },
+                  "named": true,
+                  "value": "expression"
                 }
               }
             ]
@@ -5819,8 +5917,13 @@
                   "type": "CHOICE",
                   "members": [
                     {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     },
                     {
                       "type": "SYMBOL",
@@ -5841,8 +5944,13 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "SYMBOL",
-                  "name": "expression"
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_expression_without_assignment"
+                  },
+                  "named": true,
+                  "value": "expression"
                 }
               }
             ]
@@ -5861,8 +5969,13 @@
                     "type": "FIELD",
                     "name": "left",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   },
                   {
@@ -5877,8 +5990,13 @@
                     "type": "FIELD",
                     "name": "right",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   }
                 ]
@@ -5899,8 +6017,13 @@
                     "type": "FIELD",
                     "name": "left",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   },
                   {
@@ -5915,8 +6038,13 @@
                     "type": "FIELD",
                     "name": "right",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   }
                 ]
@@ -5937,8 +6065,13 @@
                     "type": "FIELD",
                     "name": "left",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   },
                   {
@@ -5953,8 +6086,13 @@
                     "type": "FIELD",
                     "name": "right",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   }
                 ]
@@ -5975,8 +6113,13 @@
                     "type": "FIELD",
                     "name": "left",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   },
                   {
@@ -5991,8 +6134,13 @@
                     "type": "FIELD",
                     "name": "right",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   }
                 ]
@@ -6008,8 +6156,13 @@
                     "type": "FIELD",
                     "name": "left",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   },
                   {
@@ -6024,8 +6177,13 @@
                     "type": "FIELD",
                     "name": "right",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   }
                 ]
@@ -6041,8 +6199,13 @@
                     "type": "FIELD",
                     "name": "left",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   },
                   {
@@ -6057,8 +6220,13 @@
                     "type": "FIELD",
                     "name": "right",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   }
                 ]
@@ -6074,8 +6242,13 @@
                     "type": "FIELD",
                     "name": "left",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   },
                   {
@@ -6090,8 +6263,13 @@
                     "type": "FIELD",
                     "name": "right",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   }
                 ]
@@ -6112,8 +6290,13 @@
                     "type": "FIELD",
                     "name": "left",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   },
                   {
@@ -6128,8 +6311,13 @@
                     "type": "FIELD",
                     "name": "right",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   }
                 ]
@@ -6145,8 +6333,13 @@
                     "type": "FIELD",
                     "name": "left",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   },
                   {
@@ -6161,8 +6354,13 @@
                     "type": "FIELD",
                     "name": "right",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   }
                 ]
@@ -6178,8 +6376,13 @@
                     "type": "FIELD",
                     "name": "left",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   },
                   {
@@ -6194,8 +6397,13 @@
                     "type": "FIELD",
                     "name": "right",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   }
                 ]
@@ -6216,8 +6424,13 @@
                     "type": "FIELD",
                     "name": "left",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   },
                   {
@@ -6232,8 +6445,13 @@
                     "type": "FIELD",
                     "name": "right",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   }
                 ]
@@ -6249,8 +6467,13 @@
                     "type": "FIELD",
                     "name": "left",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   },
                   {
@@ -6265,8 +6488,13 @@
                     "type": "FIELD",
                     "name": "right",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   }
                 ]
@@ -6287,8 +6515,13 @@
                     "type": "FIELD",
                     "name": "left",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   },
                   {
@@ -6303,8 +6536,13 @@
                     "type": "FIELD",
                     "name": "right",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   }
                 ]
@@ -6320,8 +6558,13 @@
                     "type": "FIELD",
                     "name": "left",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   },
                   {
@@ -6336,8 +6579,13 @@
                     "type": "FIELD",
                     "name": "right",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   }
                 ]
@@ -6353,8 +6601,13 @@
                     "type": "FIELD",
                     "name": "left",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   },
                   {
@@ -6369,8 +6622,13 @@
                     "type": "FIELD",
                     "name": "right",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     }
                   }
                 ]
@@ -6391,8 +6649,13 @@
                   "type": "CHOICE",
                   "members": [
                     {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression_without_assignment"
+                      },
+                      "named": true,
+                      "value": "expression"
                     },
                     {
                       "type": "SYMBOL",
@@ -6422,8 +6685,13 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "SYMBOL",
-                  "name": "expression"
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_expression_without_assignment"
+                  },
+                  "named": true,
+                  "value": "expression"
                 }
               }
             ]
@@ -6439,8 +6707,13 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "SYMBOL",
-                  "name": "expression"
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_expression_without_assignment"
+                  },
+                  "named": true,
+                  "value": "expression"
                 }
               },
               {
@@ -6486,8 +6759,13 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "SYMBOL",
-                  "name": "expression"
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_expression_without_assignment"
+                  },
+                  "named": true,
+                  "value": "expression"
                 }
               }
             ]
@@ -6505,8 +6783,13 @@
             "type": "FIELD",
             "name": "left",
             "content": {
-              "type": "SYMBOL",
-              "name": "expression"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_expression_without_assignment"
+              },
+              "named": true,
+              "value": "expression"
             }
           },
           {
@@ -6521,8 +6804,13 @@
             "type": "FIELD",
             "name": "right",
             "content": {
-              "type": "SYMBOL",
-              "name": "expression"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_expression_without_assignment"
+              },
+              "named": true,
+              "value": "expression"
             }
           }
         ]
@@ -6542,8 +6830,13 @@
             "type": "FIELD",
             "name": "left",
             "content": {
-              "type": "SYMBOL",
-              "name": "expression"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_expression_without_assignment"
+              },
+              "named": true,
+              "value": "expression"
             }
           },
           {
@@ -6554,8 +6847,13 @@
             "type": "FIELD",
             "name": "right",
             "content": {
-              "type": "SYMBOL",
-              "name": "expression"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_expression_without_assignment"
+              },
+              "named": true,
+              "value": "expression"
             }
           }
         ]
@@ -6646,8 +6944,13 @@
             "type": "FIELD",
             "name": "argument",
             "content": {
-              "type": "SYMBOL",
-              "name": "expression"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_expression_without_assignment"
+              },
+              "named": true,
+              "value": "expression"
             }
           }
         ]
@@ -7743,8 +8046,13 @@
             "type": "FIELD",
             "name": "argument",
             "content": {
-              "type": "SYMBOL",
-              "name": "expression"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_expression_without_assignment"
+              },
+              "named": true,
+              "value": "expression"
             }
           }
         ]
@@ -7817,8 +8125,13 @@
             "type": "FIELD",
             "name": "argument",
             "content": {
-              "type": "SYMBOL",
-              "name": "expression"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_expression_without_assignment"
+              },
+              "named": true,
+              "value": "expression"
             }
           }
         ]
@@ -11060,6 +11373,19 @@
     [
       "expression",
       "_expression_without_kind"
+    ],
+    [
+      "expression",
+      "_expression_without_assignment",
+      "_expression_without_kind"
+    ],
+    [
+      "_expression_without_assignment",
+      "_expression_without_kind"
+    ],
+    [
+      "expression",
+      "_expression_without_assignment"
     ],
     [
       "_expression_without_kind",
