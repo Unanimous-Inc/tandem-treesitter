@@ -2195,3 +2195,32 @@ const e = `\`$`;
       (primary_expression
         (template_string
           (escape_sequence))))))
+
+==================
+a dollar before a template substitution
+==================
+
+const a = `$${x}`;
+const b = `$$${y}`;
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (template_string
+          (template_substitution
+            (expression
+              (primary_expression
+                (identifier))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (template_string
+          (template_substitution
+            (expression
+              (primary_expression
+                (identifier)))))))))
