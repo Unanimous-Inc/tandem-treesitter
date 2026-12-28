@@ -3557,3 +3557,64 @@ async: for (;;) {}
 ---
 
 (source_file)
+
+==================
+duplicate type alias past the old cap
+:error
+==================
+
+type T0 = f64;
+type T1 = f64;
+type T2 = f64;
+type T3 = f64;
+type T4 = f64;
+type T5 = f64;
+type T6 = f64;
+type T7 = f64;
+type T8 = f64;
+type T9 = f64;
+type T10 = f64;
+type T11 = f64;
+type T12 = f64;
+type T13 = f64;
+type T14 = f64;
+type T15 = f64;
+type T16 = f64;
+type T17 = f64;
+type T18 = f64;
+type T19 = f64;
+type T20 = f64;
+type T21 = f64;
+type T22 = f64;
+type T23 = f64;
+type T24 = f64;
+type T25 = f64;
+type T26 = f64;
+type T27 = f64;
+type T28 = f64;
+type T29 = f64;
+type T30 = f64;
+type T31 = f64;
+type T32 = f64;
+type T33 = f64;
+type T34 = f64;
+type T35 = f64;
+type T36 = f64;
+type T37 = f64;
+type T38 = f64;
+type T39 = f64;
+type T40 = f64;
+type T41 = f64;
+type T42 = f64;
+type T43 = f64;
+type T44 = f64;
+type T45 = f64;
+type T46 = f64;
+type T47 = f64;
+type T48 = f64;
+type T49 = f64;
+type T49 = f64;
+
+---
+
+(source_file)
