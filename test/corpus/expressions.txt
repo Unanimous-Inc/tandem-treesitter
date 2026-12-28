@@ -2321,3 +2321,106 @@ const e = x = 1 ? y : z;
             (expression
               (primary_expression
                 (identifier)))))))))
+
+==================
+assignments in value positions
+==================
+
+const a = f(x = 1);
+const b = [x = 1];
+const c = { k: x = 1 };
+const d = `v${x = 1}`;
+fn r(): void { return x = 1; }
+fn* g(): void { yield x = 1; }
+const e = x = y = 1;
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (call_expression
+          (primary_expression
+            (identifier))
+          (arguments
+            (expression
+              (assignment_expression
+                (identifier)
+                (expression
+                  (primary_expression
+                    (number))))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (array
+          (expression
+            (assignment_expression
+              (identifier)
+              (expression
+                (primary_expression
+                  (number)))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (object
+          (pair
+            (identifier)
+            (expression
+              (assignment_expression
+                (identifier)
+                (expression
+                  (primary_expression
+                    (number))))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (primary_expression
+        (template_string
+          (template_substitution
+            (expression
+              (assignment_expression
+                (identifier)
+                (expression
+                  (primary_expression
+                    (number))))))))))
+  (function_declaration
+    (identifier)
+    (parameters)
+    (primitive_type)
+    (block
+      (return_statement
+        (expression
+          (assignment_expression
+            (identifier)
+            (expression
+              (primary_expression
+                (number))))))))
+  (function_declaration
+    (identifier)
+    (parameters)
+    (primitive_type)
+    (block
+      (expression_statement
+        (expression
+          (yield_expression
+            (expression
+              (assignment_expression
+                (identifier)
+                (expression
+                  (primary_expression
+                    (number))))))))))
+  (variable_declaration
+    (identifier)
+    (expression
+      (assignment_expression
+        (identifier)
+        (expression
+          (assignment_expression
+            (identifier)
+            (expression
+              (primary_expression
+                (number)))))))))
