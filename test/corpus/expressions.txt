@@ -2694,3 +2694,76 @@ fn f(): void { yield f(); yield (x); yield yield; }
           (yield_expression
             (expression
               (yield_expression))))))))
+
+==================
+an awaited chain and an awaited parenthesized member
+==================
+
+fn f(): void {
+  let z = await a.b;
+  let y = (await a).b;
+  let w = await a[0];
+  (await a).b = 1;
+}
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (primitive_type)
+    (block
+      (variable_declaration
+        (identifier)
+        (expression
+          (await_expression
+            (expression
+              (primary_expression
+                (member_expression
+                  (expression
+                    (primary_expression
+                      (identifier)))
+                  (identifier)))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (member_expression
+              (expression
+                (primary_expression
+                  (parenthesized_expression
+                    (expression
+                      (await_expression
+                        (expression
+                          (primary_expression
+                            (identifier))))))))
+              (identifier)))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (await_expression
+            (expression
+              (primary_expression
+                (index_expression
+                  (expression
+                    (primary_expression
+                      (identifier)))
+                  (expression
+                    (primary_expression
+                      (number)))))))))
+      (expression_statement
+        (expression
+          (assignment_expression
+            (member_expression
+              (expression
+                (primary_expression
+                  (parenthesized_expression
+                    (expression
+                      (await_expression
+                        (expression
+                          (primary_expression
+                            (identifier))))))))
+              (identifier))
+            (expression
+              (primary_expression
+                (number)))))))))
