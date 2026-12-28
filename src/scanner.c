@@ -12,6 +12,7 @@ enum TokenType {
   LABEL_NAME,
   LABEL_END,
   JUMP_LABEL,
+  BLOCK_OPEN,
 };
 
 // The state has to fit tree-sitter's 1024-byte serialization buffer. Names are
@@ -321,6 +322,15 @@ static bool scan_label_end(Scanner *scanner, TSLexer *lexer) {
 bool tree_sitter_tandem_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   Scanner *scanner = payload;
   if (!scanner) return false;
+  if (valid_symbols[BLOCK_OPEN]) {
+    while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
+    if (lexer->lookahead == '{') {
+      lexer->advance(lexer, false);
+      lexer->mark_end(lexer);
+      lexer->result_symbol = BLOCK_OPEN;
+      return true;
+    }
+  }
   if (valid_symbols[LABEL_NAME]) return scan_label_name(scanner, lexer);
   if (valid_symbols[LABEL_END]) return scan_label_end(scanner, lexer);
   if (valid_symbols[JUMP_LABEL]) return scan_jump_label(scanner, lexer);
