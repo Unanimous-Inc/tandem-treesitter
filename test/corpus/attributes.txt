@@ -123,3 +123,83 @@ fn add(a: f64, b: f64): f64 {
             (expression
               (primary_expression
                 (identifier)))))))))
+==================
+unknown tier name is rejected
+:error
+==================
+
+#![tier = "bogus"]
+
+---
+
+(source_file)
+==================
+unquoted tier name is rejected
+:error
+==================
+
+#![tier = core]
+
+---
+
+(source_file)
+==================
+single-quoted tier name is rejected
+:error
+==================
+
+#![tier = 'alloc']
+
+---
+
+(source_file)
+==================
+attribute name is case sensitive
+:error
+==================
+
+#![TIER = "alloc"]
+
+---
+
+(source_file)
+==================
+tier without a value is rejected
+:error
+==================
+
+#![tier]
+
+---
+
+(source_file)
+==================
+tier without an equals sign is rejected
+:error
+==================
+
+#![tier "alloc"]
+
+---
+
+(source_file)
+==================
+tier with two equals signs is rejected
+:error
+==================
+
+#![tier == "alloc"]
+
+---
+
+(source_file)
+==================
+tier with trailing text is rejected
+:error
+==================
+
+#![tier = "alloc" extra]
+
+---
+
+(source_file)
