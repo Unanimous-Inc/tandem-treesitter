@@ -2999,3 +2999,43 @@ fn f(): void {
                   (expression
                     (primary_expression
                       (number))))))))))))
+
+==================
+a mutable borrow skips a comment before its operand
+==================
+
+fn f(): void {
+  let a = 1;
+  let z = &mut /* c */ a;
+  let y = &mut // note
+    a;
+}
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (primitive_type)
+    (block
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (number))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (borrow_expression
+            (block_comment)
+            (expression
+              (primary_expression
+                (identifier))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (borrow_expression
+            (line_comment)
+            (expression
+              (primary_expression
+                (identifier)))))))))
