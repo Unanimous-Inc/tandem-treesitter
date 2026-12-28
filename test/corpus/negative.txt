@@ -3278,3 +3278,16 @@ delete {}.x;
 ---
 
 (source_file)
+
+==================
+delete before new and non-name chains
+:error
+==================
+
+delete new C().x;
+delete !x.y;
+delete class.x;
+
+---
+
+(source_file)
