@@ -4146,3 +4146,36 @@ fn f(): void { await a.b.c = 1; }
 ---
 
 (source_file)
+
+==================
+a comparison is not a postfix base
+:error
+==================
+
+fn f(): void { a < x[0] = 10; }
+
+---
+
+(source_file)
+
+==================
+an addition is not a postfix base
+:error
+==================
+
+fn f(): void { a + b.c = 10; }
+
+---
+
+(source_file)
+
+==================
+an addition is not indexed as a target
+:error
+==================
+
+fn f(): void { a + b[0] = 10; }
+
+---
+
+(source_file)
