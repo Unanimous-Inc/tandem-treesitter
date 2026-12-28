@@ -94,7 +94,7 @@ module.exports = grammar({
 
   extras: ($) => [/\s/, $.line_comment, $.block_comment],
 
-  externals: ($) => [$._enum_value],
+  externals: ($) => [$._enum_value, $._type_alias_name, $._enum_name, $._enum_member_name, $._label_name, $._label_end, $._jump_label],
 
   word: ($) => $.identifier,
 
@@ -104,14 +104,11 @@ module.exports = grammar({
     [$.interface_declaration, $._reserved_identifier],
     [$._default_class_declaration, $._reserved_identifier],
     [$._default_function_declaration, $.function_expression],
-    [$.enum_declaration, $._reserved_identifier],
-    [$.type_alias_declaration, $._reserved_identifier],
     [$.delete_expression, $._reserved_identifier],
     [$.primary_expression, $.delete_expression],
     [$.generic_type, $.qualified_type],
     [$.shorthand_property_identifier_pattern, $.property_identifier],
     [$._pattern, $.primary_expression],
-    [$.labelled_statement, $._property_name, $.property_identifier],
     [$.rest_pattern, $.primary_expression],
     [$.type_parameter, $.primary_expression],
     [$.primary_expression, $._name_parameter],
@@ -404,18 +401,19 @@ module.exports = grammar({
     unsafe_block: ($) => seq('unsafe', field('body', $.block)),
 
     break_statement: ($) =>
-      seq('break', optional(field('label', $._identifier)), ';'),
+      seq('break', optional(field('label', alias($._jump_label, $.identifier))), ';'),
 
     continue_statement: ($) =>
-      seq('continue', optional(field('label', $._identifier)), ';'),
+      seq('continue', optional(field('label', alias($._jump_label, $.identifier))), ';'),
 
     // parser.c checks for a label before it checks for `defer`, so `defer:` is
     // a loop label while a bare `defer;` is still a defer statement error.
     labelled_statement: ($) =>
       seq(
-        field('label', choice($._identifier, alias('defer', $.identifier))),
+        field('label', alias($._label_name, $.identifier)),
         ':',
-        field('body', choice($.for_statement, $.for_in_statement, $.while_statement, $.do_statement))
+        field('body', choice($.for_statement, $.for_in_statement, $.while_statement, $.do_statement)),
+        $._label_end
       ),
 
     expression_statement: ($) => seq($.expression, ';'),
@@ -753,7 +751,7 @@ module.exports = grammar({
     enum_declaration: ($) =>
       seq(
         'enum',
-        field('name', $._identifier),
+        field('name', alias($._enum_name, $.identifier)),
         '{',
         optional(seq(commaSep1($.enum_member), optional(','))),
         '}',
@@ -765,14 +763,14 @@ module.exports = grammar({
     // aliases the accepted token back to `number`.
     enum_member: ($) =>
       seq(
-        field('name', $._identifier),
+        field('name', alias($._enum_member_name, $.identifier)),
         optional(seq('=', optional('-'), field('value', alias($._enum_value, $.number))))
       ),
 
     type_alias_declaration: ($) =>
       seq(
         'type',
-        field('name', $._identifier),
+        field('name', alias($._type_alias_name, $.identifier)),
         optional(field('type_parameters', $.type_parameters)),
         '=',
         field('value', $._type),
@@ -1247,10 +1245,32 @@ module.exports = grammar({
         )
       ),
 
+    // `kind x++` is an update over a target: parser.c's parse_postfix calls
+    // check_target on the operand, so a name, member or index — including an
+    // optional member or index — is valid while a call, literal, `new` or
+    // optional call is not.
+    _kind_target: ($) =>
+      choice(
+        $._identifier,
+        alias($._kind_member, $.member_expression),
+        alias($._kind_index, $.index_expression),
+        alias($._kind_optional_target, $.optional_expression)
+      ),
+
+    _kind_optional_target: ($) =>
+      prec(
+        PREC.kind_member,
+        seq(
+          field('object', $._kind_operand_plain),
+          '?.',
+          field('rest', choice($._property_name, seq('[', $.expression, ']')))
+        )
+      ),
+
     _kind_update: ($) =>
       prec.left(
         PREC.kind_member,
-        seq(field('argument', $._kind_operand_plain), field('operator', choice('++', '--')))
+        seq(field('argument', $._kind_target), field('operator', choice('++', '--')))
       ),
 
     // `kind delete x.y`: parser.c starts the delete operator only when a name

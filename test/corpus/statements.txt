@@ -199,3 +199,77 @@ defer: for await (const x of xs) { break defer; }
       (block
         (break_statement
           (identifier))))))
+
+==================
+labelled loops with break and continue
+==================
+
+outer: while (true) { break outer; }
+outer2: do { continue outer2; } while (true);
+outer3: for (;;) { break outer3; }
+outer4: for (const x of xs) { continue outer4; }
+outer5: for (const k in o) { break outer5; }
+nested: for (;;) { inner: while (true) { break nested; continue inner; } }
+
+---
+
+(source_file
+  (labelled_statement
+    (identifier)
+    (while_statement
+      (expression
+        (primary_expression
+          (true)))
+      (block
+        (break_statement
+          (identifier)))))
+  (labelled_statement
+    (identifier)
+    (do_statement
+      (block
+        (continue_statement
+          (identifier)))
+      (expression
+        (primary_expression
+          (true)))))
+  (labelled_statement
+    (identifier)
+    (for_statement
+      (block
+        (break_statement
+          (identifier)))))
+  (labelled_statement
+    (identifier)
+    (for_in_statement
+      (identifier)
+      (expression
+        (primary_expression
+          (identifier)))
+      (block
+        (continue_statement
+          (identifier)))))
+  (labelled_statement
+    (identifier)
+    (for_in_statement
+      (identifier)
+      (expression
+        (primary_expression
+          (identifier)))
+      (block
+        (break_statement
+          (identifier)))))
+  (labelled_statement
+    (identifier)
+    (for_statement
+      (block
+        (labelled_statement
+          (identifier)
+          (while_statement
+            (expression
+              (primary_expression
+                (true)))
+            (block
+              (break_statement
+                (identifier))
+              (continue_statement
+                (identifier)))))))))

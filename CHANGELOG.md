@@ -4,6 +4,24 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
 
 ## Unreleased
 
+- Reject duplicate type alias names and duplicate enum member names, as
+  `compiler/parser.c` does: `type A = f64; type A = f64;` and
+  `enum E { A, A }` are errors while `enum E { A } enum F { A }` still parses.
+  The scanner remembers 48 type alias names and 40 member names per enum and
+  stops recording past those.
+- Check `break` and `continue` labels against the enclosing loops: a label names
+  a loop declared with `while`, `for` or `do`, so `break inner` inside `outer`
+  and `break outer` after the loop are errors while nested labels resolve to
+  their own loop. `default:` in a switch is unaffected.
+- Restrict the operand of `kind x++` to an assignment target: names, members,
+  optional members, indexes and chains ending in one parse, while calls,
+  literals, `new`, optional calls, parenthesised names and object literals are
+  rejected the way `check_target` rejects them.
+- Add corpus tests for distinct and duplicate type alias and enum member names,
+  labelled loops, unknown break and continue labels, and `kind` update over
+  targets and non-targets. The corpus now parses 1382 of 1426 files, with 44
+  expected failures (39 invalid fixtures including `280-labeled-unknown.tdm`
+  and 5 package manifests).
 - Require numeric separators to sit between digits in decimal, hex, binary and
   octal literals, matching `compiler/lexer.c`'s `lex_separator`.
 - Validate string and template escape sequences against `lex_escape`: `\x`

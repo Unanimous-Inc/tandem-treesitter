@@ -3040,3 +3040,227 @@ class A { abstract static class(); }
 ---
 
 (source_file)
+
+==================
+duplicate type alias name
+:error
+==================
+
+type A = f64;
+type A = f64;
+
+---
+
+(source_file)
+
+==================
+duplicate exported type alias name
+:error
+==================
+
+export type A = f64;
+type A = f64;
+
+---
+
+(source_file)
+
+==================
+duplicate type alias name in function body
+:error
+==================
+
+fn f(): void { type A = f64; type A = f64; }
+
+---
+
+(source_file)
+
+==================
+duplicate enum member name
+:error
+==================
+
+enum E { A, A }
+
+---
+
+(source_file)
+
+==================
+duplicate enum member name with values
+:error
+==================
+
+enum E { A = 1, B = 2, A = 3 }
+
+---
+
+(source_file)
+
+==================
+duplicate enum member name in exported enum
+:error
+==================
+
+export enum E { A, A }
+
+---
+
+(source_file)
+
+==================
+break with unknown label
+:error
+==================
+
+outer: while (true) { break inner; }
+
+---
+
+(source_file)
+
+==================
+continue with unknown label
+:error
+==================
+
+outer: while (true) { continue inner; }
+
+---
+
+(source_file)
+
+==================
+break with label after loop ends
+:error
+==================
+
+outer: while (true) {}
+break outer;
+
+---
+
+(source_file)
+
+==================
+continue with label after loop ends
+:error
+==================
+
+outer: for (;;) {}
+continue outer;
+
+---
+
+(source_file)
+
+==================
+break with label on unlabelled loop
+:error
+==================
+
+while (true) { break outer; }
+
+---
+
+(source_file)
+
+==================
+continue with label on unlabelled loop
+:error
+==================
+
+for (;;) { continue outer; }
+
+---
+
+(source_file)
+
+==================
+kind update over a call
+:error
+==================
+
+const a = kind f()++;
+
+---
+
+(source_file)
+
+==================
+kind update over a number literal
+:error
+==================
+
+const a = kind 1++;
+
+---
+
+(source_file)
+
+==================
+kind update over a boolean literal
+:error
+==================
+
+const a = kind true++;
+
+---
+
+(source_file)
+
+==================
+kind update over a new expression
+:error
+==================
+
+const a = kind new C()++;
+
+---
+
+(source_file)
+
+==================
+kind update over a string literal
+:error
+==================
+
+const a = kind "s"++;
+
+---
+
+(source_file)
+
+==================
+kind update over an optional call
+:error
+==================
+
+const a = kind x?.()++;
+
+---
+
+(source_file)
+
+==================
+kind update over a parenthesised name
+:error
+==================
+
+const a = kind (x)++;
+
+---
+
+(source_file)
+
+==================
+kind update over an object literal
+:error
+==================
+
+const a = kind { a: 1 }++;
+
+---
+
+(source_file)
