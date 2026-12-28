@@ -3502,3 +3502,58 @@ let: for (;;) {}
 ---
 
 (source_file)
+
+==================
+keyword loop label class
+:error
+==================
+
+class: while (true) {}
+
+---
+
+(source_file)
+
+==================
+keyword loop label do
+:error
+==================
+
+do: while (true) {}
+
+---
+
+(source_file)
+
+==================
+keyword loop label of
+:error
+==================
+
+of: for (;;) {}
+
+---
+
+(source_file)
+
+==================
+keyword loop label true
+:error
+==================
+
+true: while (true) {}
+
+---
+
+(source_file)
+
+==================
+keyword loop label async
+:error
+==================
+
+async: for (;;) {}
+
+---
+
+(source_file)
