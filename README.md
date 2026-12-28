@@ -29,6 +29,7 @@ queries/
 scripts/
   run-tests.fish      run the tree-sitter corpus tests
   verify-corpus.fish  parse every .tdm in a tandem checkout and report failures
+  check-queries.fish  compile the queries and check their captures on a sample
 test/corpus/
   operators.txt       kind and is as operators, nested kind/delete operands and names
   declarations.txt    extern, unsafe, qualified types, enum values, contextual names, distinct names
@@ -142,7 +143,12 @@ trees, and `:error` cases for syntax Tandem rejects. Run them with:
 scripts/run-tests.fish
 ```
 
-or `tree-sitter test` directly. The tests cover the operator words and their
+or `tree-sitter test` directly. `scripts/check-queries.fish` checks the queries
+themselves: it compiles `highlights.scm`, `folds.scm` and `injections.scm`
+against a sample file and fails when a capture has no text — an empty span
+colours nothing — or when an expected capture stops appearing.
+
+The tests cover the operator words and their
 name readings, nested `kind`/`delete` operands, `as` precedence, extern and unsafe, qualified types, primitive
 types, contextual names, pattern parameters, destructuring defaults, function
 types, empty enums, enum values and their range and syntax errors, switch
