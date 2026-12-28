@@ -83,6 +83,16 @@
 (continue_statement label: (identifier) @label)
 (labelled_statement label: (identifier) @label)
 
+; ---- attributes ---------------------------------------------------------
+
+(attribute_item "#![" @punctuation.special)
+(attribute_item "no_std" @constant.builtin)
+(attribute_item "tier" @keyword)
+(attribute_item "=" @operator)
+(attribute_item "]" @punctuation.bracket)
+(attribute_item
+  ["\"core\"" "\"alloc\"" "\"std\""] @string)
+
 ; ---- literals ------------------------------------------------------------
 
 (true) @boolean
