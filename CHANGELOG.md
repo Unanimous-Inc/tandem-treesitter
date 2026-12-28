@@ -10,7 +10,7 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
   recover: `import a from ;` parses without a line there while the root carries
   an error in the CST pass. The script now prints `marked` (roots the CST pass
   marks) and `recovered` (marked minus failed) and exits non-zero when a file
-  was only recovered. Measured on the Tandem corpus at `c2ffc81`: 1448 files,
+  was only recovered. Measured on the Tandem corpus at `c2ffc81`: 1439 files,
   1395 parsed, 44 failed, 44 marked, 0 recovered.
 - Read a named `fn` at a statement start as a declaration only. `compiler/parser.c`
   takes `fn` followed by a name there as `parse_function_decl`, so
