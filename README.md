@@ -9,8 +9,8 @@ against the compiler's own front end — `compiler/lexer.c`, `compiler/parser.c`
 `compiler/ast.h` — not against JavaScript's, and the differences are listed
 below, because a highlighter that guesses is worse than none.
 
-**Docs status:** documents the grammar against Tandem 4.13.0 at `c2ffc81`,
-checked at `1a3e1fa`. The corpus numbers below were measured against that
+**Docs status:** documents the grammar against Tandem 4.13.0 at `2c16aec`,
+checked at `e71b809`. The corpus numbers below were measured against that
 checkout; the primitive type list matches that compiler's `PRIMITIVE_TYPES`
 table.
 
@@ -25,6 +25,7 @@ src/node-types.json generated alongside it
 queries/
   highlights.scm    variables, keywords, types, functions, literals, operators
   folds.scm         blocks, literals, argument and parameter lists
+  indents.scm       blocks, lists, statement bodies and block comments
   injections.scm    empty by design: Tandem source embeds no other language
 scripts/
   run-tests.fish      run the tree-sitter corpus tests
@@ -154,9 +155,11 @@ scripts/run-tests.fish
 ```
 
 or `tree-sitter test` directly. `scripts/check-queries.fish` checks the queries
-themselves: it compiles `highlights.scm`, `folds.scm` and `injections.scm`
-against a sample file and fails when a capture has no text — an empty span
-colours nothing — or when an expected capture stops appearing.
+themselves: it compiles `highlights.scm`, `folds.scm`, `indents.scm` and
+`injections.scm` against a sample file and fails when a capture has no text —
+an empty span colours nothing — or when an expected capture stops appearing.
+[docs/queries.md](docs/queries.md) lists every named node type the queries do
+not name, and why.
 
 The tests cover the operator words and their
 name readings, nested `kind`/`delete` operands, `as` precedence, extern and unsafe, qualified types, primitive
@@ -202,8 +205,8 @@ parse that recovers by inserting a missing token — the module path of
 
 ### Where it stands
 
-**1395 of 1439 files parse with no `ERROR` and no `MISSING` node.** That is
-every `.tdm` file in the Tandem checkout at `c2ffc81` (`benchmarks/`,
+**1398 of 1442 files parse with no `ERROR` and no `MISSING` node.** That is
+every `.tdm` file in the Tandem checkout at `2c16aec` (`benchmarks/`,
 `examples/`, `tests/`, `demos/`, `std/`, `lib/`, `bench/`, `playground/`,
 `tools/`), measured with this grammar. The 44 that do not:
 
