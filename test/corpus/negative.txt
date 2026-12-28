@@ -3469,3 +3469,36 @@ export { , };
 ---
 
 (source_file)
+
+==================
+keyword loop label for
+:error
+==================
+
+for: while (true) {}
+
+---
+
+(source_file)
+
+==================
+keyword loop label while
+:error
+==================
+
+while: while (true) {}
+
+---
+
+(source_file)
+
+==================
+keyword loop label let
+:error
+==================
+
+let: for (;;) {}
+
+---
+
+(source_file)
