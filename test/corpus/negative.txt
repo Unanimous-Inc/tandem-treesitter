@@ -2919,3 +2919,69 @@ class A { public static class() {} }
 ---
 
 (source_file)
+
+==================
+static field before keyword name
+:error
+==================
+
+class A { static class: f64; }
+
+---
+
+(source_file)
+
+==================
+static field initializer before keyword name
+:error
+==================
+
+class A { static class = 1; }
+
+---
+
+(source_file)
+
+==================
+optional static field before keyword name
+:error
+==================
+
+class A { static class?; }
+
+---
+
+(source_file)
+
+==================
+static field before if name
+:error
+==================
+
+class A { static if: f64; }
+
+---
+
+(source_file)
+
+==================
+static field before true name
+:error
+==================
+
+class A { static true: f64; }
+
+---
+
+(source_file)
+
+==================
+static method before keyword return type
+:error
+==================
+
+class A { static class(): void {} }
+
+---
+
+(source_file)
