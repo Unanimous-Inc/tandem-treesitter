@@ -134,3 +134,22 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
   keyword method names, abstract before keyword member names, async before
   keyword member names, generator before keyword member names, modified fields
   with keyword names and modifier chains before keyword member names.
+- Parse a module's leading runtime-tier attributes, matching
+  compiler/modules.c's `scan_tier_attributes`: `#![no_std]`,
+  `#![tier = "core"]`, `#![tier = "alloc"]`, `#![tier = "std"]`,
+  `#![tier="core"]`, `#![ tier = "alloc" ]`, attributes after comments and
+  blank lines and several attributes in one file parse; `#![other]`,
+  `#![tier = "bogus"]`, `#![tier = core]`, `#![tier = 'alloc']`,
+  `#![TIER = "alloc"]`, `#![tier]`, `#![tier "alloc"]`,
+  `#![tier == "alloc"]`, `#![tier = "alloc" extra]`, `#![no_std extra]`,
+  `#![no_std`, `#! [no_std]`, `#![no_std]]`, an attribute after a declaration
+  and an attribute inside a block are rejected. The tier attributes are new in
+  Tandem main after `e2f5bd4`, where 37 real sources (`std/web`, `std/net`,
+  `lib/collections`, `lib/sql`, `lib/opentui`, `lib/ui` and the wasm fixtures)
+  failed to parse.
+- Add `test/corpus/attributes.txt` with the valid tier attribute forms, the
+  valid forms with imports, exports and comments, and the malformed attribute
+  value and placement errors, plus highlight captures for the attribute.
+- Move the documented Tandem checkout to `b15da85`: 1383 of 1426 files parse
+  cleanly, with 43 expected failures (22 `tests/negative/`, 16 `tests/cases/`
+  and 5 `package.tdm` manifests).
