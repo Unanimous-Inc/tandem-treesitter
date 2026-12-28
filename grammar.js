@@ -905,8 +905,27 @@ module.exports = grammar({
 
     // A comma on its own is an elided slot: `const [, second] = pair`.
     // parser.c requires a rest element to be last and forbids a default on it.
+    // Slots are separated by commas; two adjacent elements (`[p q]`) are not a
+    // list, because the compiler's pattern loop only advances on a comma.
     array_pattern: ($) =>
-      seq('[', repeat(choice($.pattern_element, ',')), optional($.rest_pattern), ']'),
+      seq(
+        '[',
+        repeat(','),
+        optional(
+          choice(
+            $.rest_pattern,
+            seq(
+              $.pattern_element,
+              repeat(seq(repeat1(','), $.pattern_element)),
+              choice(
+                seq(repeat(','), $.rest_pattern),
+                repeat(',')
+              )
+            )
+          )
+        ),
+        ']'
+      ),
 
     pattern_element: ($) =>
       seq(

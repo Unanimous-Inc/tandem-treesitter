@@ -3783,3 +3783,80 @@ async fn f(): void { await a = 1; }
 ---
 
 (source_file)
+
+==================
+array pattern elements need a comma
+:error
+==================
+
+const [p q] = xs;
+
+---
+
+(source_file)
+
+==================
+array pattern parameter elements need a comma
+:error
+==================
+
+fn sum([a b]: f64[]): f64 { return 0; }
+
+---
+
+(source_file)
+
+==================
+for-of array pattern elements need a comma
+:error
+==================
+
+for (const [a b] of pairs) {}
+
+---
+
+(source_file)
+
+==================
+nested array pattern elements need a comma
+:error
+==================
+
+const { tags: [a b] } = cfg;
+
+---
+
+(source_file)
+
+==================
+array rest takes no trailing comma
+:error
+==================
+
+const [a, ...b,] = xs;
+
+---
+
+(source_file)
+
+==================
+array rest cannot follow another rest
+:error
+==================
+
+const [...a, ...b] = xs;
+
+---
+
+(source_file)
+
+==================
+array rest cannot follow an elided slot
+:error
+==================
+
+const [...a, , b] = xs;
+
+---
+
+(source_file)

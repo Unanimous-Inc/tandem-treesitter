@@ -287,3 +287,123 @@ for (const { id, ok } of recs) {
               (expression
                 (primary_expression
                   (identifier))))))))))
+
+==================
+array pattern elided slots and trailing commas
+==================
+
+const [, second] = pair;
+const [a, , c] = triple;
+const [first, last,] = pair;
+const [, ,] = triple;
+---
+
+(source_file
+  (variable_declaration
+    (array_pattern
+      (pattern_element
+        (identifier)))
+    (expression
+      (primary_expression
+        (identifier))))
+  (variable_declaration
+    (array_pattern
+      (pattern_element
+        (identifier))
+      (pattern_element
+        (identifier)))
+    (expression
+      (primary_expression
+        (identifier))))
+  (variable_declaration
+    (array_pattern
+      (pattern_element
+        (identifier))
+      (pattern_element
+        (identifier)))
+    (expression
+      (primary_expression
+        (identifier))))
+  (variable_declaration
+    (array_pattern)
+    (expression
+      (primary_expression
+        (identifier)))))
+
+==================
+for-of array pattern with an elided slot
+==================
+
+for (const [, v] of pairs) {}
+---
+
+(source_file
+  (for_in_statement
+    (array_pattern
+      (pattern_element
+        (identifier)))
+    (expression
+      (primary_expression
+        (identifier)))
+    (block)))
+
+==================
+array pattern rest element after an elided slot
+==================
+
+const [head, , ...tail] = list;
+const [...rest] = list;
+---
+
+(source_file
+  (variable_declaration
+    (array_pattern
+      (pattern_element
+        (identifier))
+      (rest_pattern
+        (identifier)))
+    (expression
+      (primary_expression
+        (identifier))))
+  (variable_declaration
+    (array_pattern
+      (rest_pattern
+        (identifier)))
+    (expression
+      (primary_expression
+        (identifier)))))
+
+==================
+array pattern default after an elided slot
+==================
+
+const [, b = 2] = pair;
+class C { m([, v]: [i32]): void {} }
+---
+
+(source_file
+  (variable_declaration
+    (array_pattern
+      (pattern_element
+        (identifier)
+        (expression
+          (primary_expression
+            (number)))))
+    (expression
+      (primary_expression
+        (identifier))))
+  (class_declaration
+    (identifier)
+    (class_body
+      (class_member
+        (method_definition
+          (identifier)
+          (parameters
+            (parameter
+              (array_pattern
+                (pattern_element
+                  (identifier)))
+              (tuple_type
+                (primitive_type))))
+          (primitive_type)
+          (block))))))

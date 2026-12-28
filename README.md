@@ -10,7 +10,7 @@ against the compiler's own front end — `compiler/lexer.c`, `compiler/parser.c`
 below, because a highlighter that guesses is worse than none.
 
 **Docs status:** documents the grammar against Tandem 4.13.0 at `c2ffc81`,
-checked at `69ddd35`. The corpus numbers below were measured against that
+checked at `599f43a`. The corpus numbers below were measured against that
 checkout; the primitive type list matches that compiler's `PRIMITIVE_TYPES`
 table.
 
@@ -33,7 +33,7 @@ scripts/
 test/corpus/
   operators.txt       kind and is as operators, nested kind/delete operands and names
   declarations.txt    extern, unsafe, qualified types, enum values, contextual names, distinct names
-  patterns.txt        pattern parameters and destructuring defaults
+  patterns.txt        pattern parameters, destructuring defaults and elided slots
   statements.txt      switch defaults, for-in forms, defer labels and labelled loops
   attributes.txt      module tier attributes
   modules.txt         import and export forms
@@ -60,6 +60,7 @@ Every one of these is a place a JavaScript-derived grammar would be subtly wrong
 | `extern "m" fn cos(x: f64): f64;` and `unsafe { }` | no FFI surface | `extern_declaration` and `unsafe_block`; `extern load "lib" fn ...` binds through dlopen |
 | `flex.LayoutNode`, `web.Request` | qualified types are not a thing | `qualified_type`; `implements Has<f64>` takes type arguments |
 | `fn dist({ x, y }: Point)` | destructuring parameters | `parameter` takes an object or array pattern; array slots take defaults and nest |
+| array pattern slots are separated by commas: `const [a, , c] = xs;` and `const [a, b,] = xs;` parse (a lone comma is an elided slot, and a trailing comma is allowed) while `const [a b] = xs;` is rejected in a declaration, a parameter and a `for-of` pattern | JavaScript destructuring needs commas between elements as well | `array_pattern` |
 | `switch` has no fallthrough | falls through | each clause holds a statement list |
 | calls take named arguments: `f(rows: 10)` | `f({ rows: 10 })` | `named_argument` |
 | `<<` and `>>` are two adjacent `<`/`>` tokens folded by the parser; `>>>` is one token | three operators | shifts are spelled as characters, so `A<B<C>>` closes two type argument lists correctly |
@@ -150,7 +151,8 @@ colours nothing — or when an expected capture stops appearing.
 
 The tests cover the operator words and their
 name readings, nested `kind`/`delete` operands, `as` precedence, extern and unsafe, qualified types, primitive
-types, contextual names, pattern parameters, destructuring defaults, function
+types, contextual names, pattern parameters, destructuring defaults, array
+pattern slots needing a comma and elided slots, function
 types, empty enums, enum values and their range and syntax errors, switch
 defaults, for-in forms, defer loop labels, module tier attributes, import and export forms, generic calls, `new`, `super`,
 arrows, `this` as an identifier, class member shapes, abstract method

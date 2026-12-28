@@ -4,6 +4,14 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
 
 ## Unreleased
 
+- Require a comma between array pattern slots. The pattern loop in
+  `compiler/parser.c` only advances on a comma, so `const [a b] = xs;` is a
+  syntax error there while the grammar read the two names as separate slots.
+  `array_pattern` now separates its slots by commas, which keeps elided slots
+  (`const [, second] = xs;`, `const [a, , c] = xs;`), a trailing comma after an
+  item and a rest element last (`const [head, , ...tail] = xs;`) and rejects
+  `const [a b] = xs;` in a declaration, a parameter and a `for-of` pattern.
+  Corpus tests 473 (was 462).
 - Keep a loop label's name in the tree. The label scan read the `:` and the loop
   word that follow the name with a skipping advance, which moved the token's
   start past the mark and collapsed the label to a zero-width node:
