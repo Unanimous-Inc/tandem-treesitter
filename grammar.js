@@ -146,10 +146,11 @@ module.exports = grammar({
     [$.primary_expression, $._plain_primary_expression],
     [$.call_expression, $._plain_call_expression],
     [$.member_expression, $._plain_member_expression],
-    [$.update_expression, $._plain_postfix_update_expression],
     [$._generic_callee, $._plain_generic_callee],
     [$.primary_expression, $._generic_callee, $._plain_generic_callee],
     [$.expression, $._expression_without_kind],
+    [$._expression_without_kind, $.update_expression],
+    [$._postfix_update_expression, $._plain_postfix_update_expression],
     [$.expression, $._expression_without_assignment, $._expression_without_kind],
     [$._expression_without_assignment, $._expression_without_kind],
     [$.expression, $._expression_without_assignment],
@@ -1009,7 +1010,7 @@ module.exports = grammar({
         $.in_expression,
         $.as_expression,
         $.unary_expression,
-        $.update_expression,
+        alias($._postfix_update_expression, $.update_expression),
         $.await_expression,
         $.yield_expression,
         $.borrow_expression,
@@ -1413,9 +1414,28 @@ module.exports = grammar({
       ),
 
     update_expression: ($) =>
-      choice(
-        prec.left(PREC.update, seq(field('argument', choice($._identifier, $.member_expression, $.index_expression, alias($._parenthesized_target, $.parenthesized_expression))), field('operator', choice('++', '--')))),
-        prec.right(PREC.unary, seq(field('operator', choice('++', '--')), field('argument', choice($._identifier, $.member_expression, $.index_expression, alias($._parenthesized_target, $.parenthesized_expression)))))
+      choice($._postfix_update_expression, $._prefix_update_expression),
+
+    // parser.c reads a prefix update with parse_unary, so `++a.b` is `++(a.b)`
+    // and `(++a).b` needs its parentheses. The postfix form is a postfix base
+    // (`a++.b` parses), the prefix one is not, so the prefix rule stays out of
+    // `_expression_without_kind`.
+    _postfix_update_expression: ($) =>
+      prec.left(
+        PREC.update,
+        seq(
+          field('argument', choice($._identifier, $.member_expression, $.index_expression, alias($._parenthesized_target, $.parenthesized_expression))),
+          field('operator', choice('++', '--'))
+        )
+      ),
+
+    _prefix_update_expression: ($) =>
+      prec.right(
+        PREC.unary,
+        seq(
+          field('operator', choice('++', '--')),
+          field('argument', choice($._identifier, $.member_expression, $.index_expression, alias($._parenthesized_target, $.parenthesized_expression)))
+        )
       ),
 
     await_expression: ($) => prec(PREC.unary, seq('await', field('argument', alias($._expression_without_assignment, $.expression)))),

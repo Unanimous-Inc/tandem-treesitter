@@ -1856,10 +1856,10 @@ const b = (--a.b)<f64>(1);
         (primary_expression
           (parenthesized_expression
             (expression
-              (primary_expression
+              (update_expression
                 (member_expression
                   (expression
-                    (update_expression
+                    (primary_expression
                       (identifier)))
                   (identifier))))))
         (expression
@@ -1880,10 +1880,10 @@ const b = (--a.b)<f64>(1);
         (primary_expression
           (parenthesized_expression
             (expression
-              (primary_expression
+              (update_expression
                 (member_expression
                   (expression
-                    (update_expression
+                    (primary_expression
                       (identifier)))
                   (identifier))))))
         (expression
