@@ -3196,3 +3196,65 @@ fn f(): void {
           (primary_expression
             (regex)))
         (block_comment)))))
+
+==================
+a named function at a statement start is a declaration
+==================
+
+fn m(): void {
+  fn(): void {}();
+  let g = fn inner(): void {}();
+  let h = fn inner(): void {};
+  fn inner(): void {}
+  foo: while (true) { break foo; }
+}
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (primitive_type)
+    (block
+      (expression_statement
+        (expression
+          (primary_expression
+            (call_expression
+              (function_expression
+                (parameters)
+                (primitive_type)
+                (block))
+              (arguments)))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (call_expression
+              (function_expression
+                (identifier)
+                (parameters)
+                (primitive_type)
+                (block))
+              (arguments)))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (function_expression
+            (identifier)
+            (parameters)
+            (primitive_type)
+            (block))))
+      (function_declaration
+        (identifier)
+        (parameters)
+        (primitive_type)
+        (block))
+      (labelled_statement
+        (identifier)
+        (while_statement
+          (expression
+            (primary_expression
+              (true)))
+          (block
+            (break_statement
+              (identifier))))))))
