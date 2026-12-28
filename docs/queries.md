@@ -15,4 +15,3 @@ Every named node type in `src/node-types.json` is either named in a query or lis
 ## Type forms whose parts are captured (name, punctuation): 6
 
 `array_type`, `function_type`, `function_type_parameters`, `parenthesized_type`, `tuple_type`, `union_type`
-
