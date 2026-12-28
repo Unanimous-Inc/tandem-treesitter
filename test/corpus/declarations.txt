@@ -1133,3 +1133,31 @@ enum E { default, get, defer, abstract, static, type, enum, interface }
       (identifier))
     (enum_member
       (identifier))))
+
+==================
+contextual keyword names on generic aliases and exported enums
+==================
+
+export type default<T> = T;
+enum E { defer }
+export enum F { A }
+---
+
+(source_file
+  (export_statement
+    (type_alias_declaration
+      (identifier)
+      (type_parameters
+        (type_parameter
+          (identifier)))
+      (type_identifier
+        (identifier))))
+  (enum_declaration
+    (identifier)
+    (enum_member
+      (identifier)))
+  (export_statement
+    (enum_declaration
+      (identifier)
+      (enum_member
+        (identifier)))))
