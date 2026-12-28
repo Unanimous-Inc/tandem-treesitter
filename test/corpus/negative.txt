@@ -4179,3 +4179,36 @@ fn f(): void { a + b[0] = 10; }
 ---
 
 (source_file)
+
+==================
+a mutable borrow with no operand
+:error
+==================
+
+fn f(): void { let z = &mut ; }
+
+---
+
+(source_file)
+
+==================
+a mutable borrow over a bare member dot
+:error
+==================
+
+fn f(): void { let z = &mut.x; }
+
+---
+
+(source_file)
+
+==================
+a mutable borrow of a variable named mut
+:error
+==================
+
+fn f(): void { let mut = 1; let z = &mut; }
+
+---
+
+(source_file)
