@@ -4,6 +4,21 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
 
 ## Unreleased
 
+- Read `--` and `++` as one token wherever the two characters are adjacent.
+  `compiler/lexer.c` matches its operators longest-first, so `0 --1` lexes
+  `0--` and reports `Invalid assignment target`, while this grammar read it as
+  `0 - (-1)`; `a - -b`, `0 - -1`, `a--`, `--a` and `-1` still parse, and `a - -
+  b` is how a negative operand is subtracted. The binary and unary `-` are the
+  scanner's token so a doubled `-` is never two operators.
+- Read a regular expression the way the lexer does. `regex_allowed` in
+  `compiler/lexer.c` has no `TOK_REGEX` case, so a `/` after a literal starts
+  another pattern and runs to the end of the line: `/abc//i.test("x")` and
+  `/a/ / 2` are errors there while this grammar read the second slash as
+  division. The regular expression is now the scanner's token, read before a
+  `//` or `/*` comment and refused when a `/` follows it; `/a/.test("x")`,
+  `(/a/) === /a/`, `/[a/b]/`, `/a/ /* c */ ;` and `6 / 2` still parse.
+- Add corpus tests for the doubled minus, the slash after a regular expression
+  and the accepted shapes of both. Corpus tests 524 (was 519).
 - Reject a mutable borrow with no operand. `compiler/parser.c`'s `parse_unary`
   reads the `&`, takes a name `mut` after it as the modifier and then requires
   an operand, so `&mut ;`, `&mut.x` and `let mut = 1; let z = &mut;` are
