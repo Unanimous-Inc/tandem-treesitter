@@ -3108,3 +3108,71 @@ export enum E { A, A }
 ---
 
 (source_file)
+
+==================
+break with unknown label
+:error
+==================
+
+outer: while (true) { break inner; }
+
+---
+
+(source_file)
+
+==================
+continue with unknown label
+:error
+==================
+
+outer: while (true) { continue inner; }
+
+---
+
+(source_file)
+
+==================
+break with label after loop ends
+:error
+==================
+
+outer: while (true) {}
+break outer;
+
+---
+
+(source_file)
+
+==================
+continue with label after loop ends
+:error
+==================
+
+outer: for (;;) {}
+continue outer;
+
+---
+
+(source_file)
+
+==================
+break with label on unlabelled loop
+:error
+==================
+
+while (true) { break outer; }
+
+---
+
+(source_file)
+
+==================
+continue with label on unlabelled loop
+:error
+==================
+
+for (;;) { continue outer; }
+
+---
+
+(source_file)
