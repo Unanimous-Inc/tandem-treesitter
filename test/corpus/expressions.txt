@@ -3126,3 +3126,73 @@ fn f(): void {
             (expression
               (primary_expression
                 (number)))))))))
+
+==================
+a regular expression stands before a member and a comment
+==================
+
+fn f(): void {
+  let r = /ab+c/gi;
+  let z = /a/.test("x");
+  let y = (/a/) === /a/;
+  let w = /[a/b]/;
+  let v = /\d+/;
+  let u = /a/ /* c */ ;
+}
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (primitive_type)
+    (block
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (regex))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (call_expression
+              (primary_expression
+                (member_expression
+                  (expression
+                    (primary_expression
+                      (regex)))
+                  (identifier)))
+              (arguments
+                (expression
+                  (primary_expression
+                    (string))))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (binary_expression
+            (expression
+              (primary_expression
+                (parenthesized_expression
+                  (expression
+                    (primary_expression
+                      (regex))))))
+            (expression
+              (primary_expression
+                (regex))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (regex))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (regex))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (regex)))
+        (block_comment)))))
