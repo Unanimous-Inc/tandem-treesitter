@@ -17,7 +17,7 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
   borrow ampersand is now the scanner's token (`_borrow_amp`).
 - Add corpus tests for the block statement, the rejected object literal in three
   positions, the two rejected `&&` prefixes and a borrow of a borrow beside a
-  logical and. Corpus tests 480 (was 473).
+  logical and. Corpus tests 482 (was 473).
 - Require a comma between array pattern slots. The pattern loop in
   `compiler/parser.c` only advances on a comma, so `const [a b] = xs;` is a
   syntax error there while the grammar read the two names as separate slots.
