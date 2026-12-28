@@ -1411,8 +1411,13 @@
               "type": "FIELD",
               "name": "label",
               "content": {
-                "type": "SYMBOL",
-                "name": "_identifier"
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_jump_label"
+                },
+                "named": true,
+                "value": "identifier"
               }
             },
             {
@@ -1440,8 +1445,13 @@
               "type": "FIELD",
               "name": "label",
               "content": {
-                "type": "SYMBOL",
-                "name": "_identifier"
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_jump_label"
+                },
+                "named": true,
+                "value": "identifier"
               }
             },
             {
@@ -1462,22 +1472,13 @@
           "type": "FIELD",
           "name": "label",
           "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "_identifier"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "STRING",
-                  "value": "defer"
-                },
-                "named": true,
-                "value": "identifier"
-              }
-            ]
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_label_name"
+            },
+            "named": true,
+            "value": "identifier"
           }
         },
         {
@@ -1508,6 +1509,10 @@
               }
             ]
           }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_label_end"
         }
       ]
     },
@@ -4197,8 +4202,13 @@
           "type": "FIELD",
           "name": "name",
           "content": {
-            "type": "SYMBOL",
-            "name": "_identifier"
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_enum_name"
+            },
+            "named": true,
+            "value": "identifier"
           }
         },
         {
@@ -4280,8 +4290,13 @@
           "type": "FIELD",
           "name": "name",
           "content": {
-            "type": "SYMBOL",
-            "name": "_identifier"
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_enum_member_name"
+            },
+            "named": true,
+            "value": "identifier"
           }
         },
         {
@@ -4339,8 +4354,13 @@
           "type": "FIELD",
           "name": "name",
           "content": {
-            "type": "SYMBOL",
-            "name": "_identifier"
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_type_alias_name"
+            },
+            "named": true,
+            "value": "identifier"
           }
         },
         {
@@ -10734,14 +10754,6 @@
       "function_expression"
     ],
     [
-      "enum_declaration",
-      "_reserved_identifier"
-    ],
-    [
-      "type_alias_declaration",
-      "_reserved_identifier"
-    ],
-    [
       "delete_expression",
       "_reserved_identifier"
     ],
@@ -10760,11 +10772,6 @@
     [
       "_pattern",
       "primary_expression"
-    ],
-    [
-      "labelled_statement",
-      "_property_name",
-      "property_identifier"
     ],
     [
       "rest_pattern",
@@ -10942,6 +10949,30 @@
     {
       "type": "SYMBOL",
       "name": "_enum_value"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_type_alias_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_enum_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_enum_member_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_label_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_label_end"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_jump_label"
     }
   ],
   "inline": [],

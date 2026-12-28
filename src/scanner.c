@@ -1,15 +1,33 @@
 #include "tree_sitter/parser.h"
 
+#include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 enum TokenType {
   ENUM_VALUE,
+  TYPE_ALIAS_NAME,
+  ENUM_NAME,
+  ENUM_MEMBER_NAME,
+  LABEL_NAME,
+  LABEL_END,
+  JUMP_LABEL,
 };
+
+#define MAX_ALIAS_NAMES 48
+#define MAX_ENUM_MEMBERS 40
+#define MAX_LABELS 16
 
 typedef struct {
   char *buf;
   size_t len;
   size_t cap;
+  uint64_t aliases[MAX_ALIAS_NAMES];
+  size_t naliases;
+  uint64_t members[MAX_ENUM_MEMBERS];
+  size_t nmembers;
+  uint64_t labels[MAX_LABELS];
+  size_t nlabels;
 } Scanner;
 
 void *tree_sitter_tandem_external_scanner_create(void) {
@@ -24,15 +42,59 @@ void tree_sitter_tandem_external_scanner_destroy(void *payload) {
 }
 
 unsigned tree_sitter_tandem_external_scanner_serialize(void *payload, char *buffer) {
-  (void)payload;
-  (void)buffer;
-  return 0;
+  Scanner *scanner = payload;
+  if (!scanner) return 0;
+  unsigned na = (unsigned)scanner->naliases;
+  if (na > MAX_ALIAS_NAMES) na = MAX_ALIAS_NAMES;
+  unsigned nm = (unsigned)scanner->nmembers;
+  if (nm > MAX_ENUM_MEMBERS) nm = MAX_ENUM_MEMBERS;
+  unsigned nl = (unsigned)scanner->nlabels;
+  if (nl > MAX_LABELS) nl = MAX_LABELS;
+  unsigned at = 0;
+  memcpy(buffer + at, &na, sizeof na);
+  at += sizeof na;
+  memcpy(buffer + at, &nm, sizeof nm);
+  at += sizeof nm;
+  memcpy(buffer + at, &nl, sizeof nl);
+  at += sizeof nl;
+  memcpy(buffer + at, scanner->aliases, na * sizeof(uint64_t));
+  at += na * sizeof(uint64_t);
+  memcpy(buffer + at, scanner->members, nm * sizeof(uint64_t));
+  at += nm * sizeof(uint64_t);
+  memcpy(buffer + at, scanner->labels, nl * sizeof(uint64_t));
+  at += nl * sizeof(uint64_t);
+  return at;
 }
 
 void tree_sitter_tandem_external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
-  (void)payload;
-  (void)buffer;
-  (void)length;
+  Scanner *scanner = payload;
+  if (!scanner) return;
+  scanner->naliases = 0;
+  scanner->nmembers = 0;
+  scanner->nlabels = 0;
+  if (length < 3 * sizeof(unsigned)) return;
+  unsigned na = 0, nm = 0, nl = 0;
+  memcpy(&na, buffer, sizeof na);
+  memcpy(&nm, buffer + sizeof na, sizeof nm);
+  memcpy(&nl, buffer + 2 * sizeof(unsigned), sizeof nl);
+  if (na > MAX_ALIAS_NAMES) na = MAX_ALIAS_NAMES;
+  if (nm > MAX_ENUM_MEMBERS) nm = MAX_ENUM_MEMBERS;
+  if (nl > MAX_LABELS) nl = MAX_LABELS;
+  unsigned at = 3 * sizeof(unsigned);
+  unsigned left = (length - at) / sizeof(uint64_t);
+  if (na > left) na = left;
+  memcpy(scanner->aliases, buffer + at, na * sizeof(uint64_t));
+  at += na * sizeof(uint64_t);
+  left -= na;
+  scanner->naliases = na;
+  if (nm > left) nm = left;
+  memcpy(scanner->members, buffer + at, nm * sizeof(uint64_t));
+  at += nm * sizeof(uint64_t);
+  left -= nm;
+  scanner->nmembers = nm;
+  if (nl > left) nl = left;
+  memcpy(scanner->labels, buffer + at, nl * sizeof(uint64_t));
+  scanner->nlabels = nl;
 }
 
 static bool is_space(int32_t c) {
@@ -41,6 +103,14 @@ static bool is_space(int32_t c) {
 
 static bool is_digit(int32_t c) {
   return c >= '0' && c <= '9';
+}
+
+static bool is_ident_start(int32_t c) {
+  return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
+}
+
+static bool is_ident_part(int32_t c) {
+  return is_ident_start(c) || is_digit(c);
 }
 
 static int hex_digit(int32_t c) {
@@ -101,10 +171,130 @@ static bool scan_prefixed_integer(TSLexer *lexer, int base) {
   return digits > 0 && value <= 2147483647ULL;
 }
 
+// A type alias name is read so a repeated `type A = ...` can be rejected the
+// way parser.c's parse_type_alias rejects it. Names are kept as 64-bit hashes
+// in the serialized scanner state.
+static bool scan_type_alias_name(Scanner *scanner, TSLexer *lexer) {
+  while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
+  if (!is_ident_start(lexer->lookahead)) return false;
+  uint64_t hash = 1469598103934665603ULL;
+  while (is_ident_part(lexer->lookahead)) {
+    hash ^= (uint64_t)(unsigned char)lexer->lookahead;
+    hash *= 1099511628211ULL;
+    lexer->advance(lexer, false);
+  }
+  for (size_t i = 0; i < scanner->naliases; i++)
+    if (scanner->aliases[i] == hash) return false;
+  if (scanner->naliases < MAX_ALIAS_NAMES)
+    scanner->aliases[scanner->naliases++] = hash;
+  lexer->result_symbol = TYPE_ALIAS_NAME;
+  lexer->mark_end(lexer);
+  return true;
+}
+
+// The enum name is read only to reset the member list: a member name may not
+// repeat within one enum, the way parse_enum_decl rejects it.
+static bool scan_enum_name(Scanner *scanner, TSLexer *lexer) {
+  while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
+  if (!is_ident_start(lexer->lookahead)) return false;
+  do {
+    lexer->advance(lexer, false);
+  } while (is_ident_part(lexer->lookahead));
+  scanner->nmembers = 0;
+  lexer->result_symbol = ENUM_NAME;
+  lexer->mark_end(lexer);
+  return true;
+}
+
+static bool scan_enum_member_name(Scanner *scanner, TSLexer *lexer) {
+  while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
+  if (!is_ident_start(lexer->lookahead)) return false;
+  uint64_t hash = 1469598103934665603ULL;
+  while (is_ident_part(lexer->lookahead)) {
+    hash ^= (uint64_t)(unsigned char)lexer->lookahead;
+    hash *= 1099511628211ULL;
+    lexer->advance(lexer, false);
+  }
+  for (size_t i = 0; i < scanner->nmembers; i++)
+    if (scanner->members[i] == hash) return false;
+  if (scanner->nmembers < MAX_ENUM_MEMBERS)
+    scanner->members[scanner->nmembers++] = hash;
+  lexer->result_symbol = ENUM_MEMBER_NAME;
+  lexer->mark_end(lexer);
+  return true;
+}
+
+// A loop label is pushed when it is declared and popped when the labelled
+// loop ends; `break` and `continue` labels must name one that is still open.
+static uint64_t hash_identifier(TSLexer *lexer) {
+  uint64_t hash = 1469598103934665603ULL;
+  while (is_ident_part(lexer->lookahead)) {
+    hash ^= (uint64_t)(unsigned char)lexer->lookahead;
+    hash *= 1099511628211ULL;
+    lexer->advance(lexer, false);
+  }
+  return hash;
+}
+
+static bool loop_word_follows(TSLexer *lexer) {
+  while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
+  char word[6];
+  int n = 0;
+  while (is_ident_part(lexer->lookahead) && n < 5) {
+    word[n++] = (char)lexer->lookahead;
+    lexer->advance(lexer, false);
+  }
+  word[n] = 0;
+  return strcmp(word, "while") == 0 || strcmp(word, "for") == 0 ||
+         strcmp(word, "do") == 0;
+}
+
+static bool scan_label_name(Scanner *scanner, TSLexer *lexer) {
+  while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
+  if (!is_ident_start(lexer->lookahead)) return false;
+  uint64_t hash = hash_identifier(lexer);
+  lexer->mark_end(lexer);
+  while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
+  if (lexer->lookahead != ':') return false;
+  lexer->advance(lexer, true);
+  if (!loop_word_follows(lexer)) return false;
+  if (scanner->nlabels < MAX_LABELS)
+    scanner->labels[scanner->nlabels++] = hash;
+  lexer->result_symbol = LABEL_NAME;
+  return true;
+}
+
+static bool scan_jump_label(Scanner *scanner, TSLexer *lexer) {
+  while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
+  if (!is_ident_start(lexer->lookahead)) return false;
+  uint64_t hash = hash_identifier(lexer);
+  lexer->mark_end(lexer);
+  for (size_t i = 0; i < scanner->nlabels; i++)
+    if (scanner->labels[i] == hash) {
+      lexer->result_symbol = JUMP_LABEL;
+      return true;
+    }
+  return false;
+}
+
+static bool scan_label_end(Scanner *scanner, TSLexer *lexer) {
+  while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
+  if (scanner->nlabels > 0) scanner->nlabels--;
+  lexer->mark_end(lexer);
+  lexer->result_symbol = LABEL_END;
+  return true;
+}
+
 bool tree_sitter_tandem_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
-  if (!valid_symbols[ENUM_VALUE]) return false;
   Scanner *scanner = payload;
   if (!scanner) return false;
+  if (valid_symbols[LABEL_NAME]) return scan_label_name(scanner, lexer);
+  if (valid_symbols[LABEL_END]) return scan_label_end(scanner, lexer);
+  if (valid_symbols[JUMP_LABEL]) return scan_jump_label(scanner, lexer);
+  if (valid_symbols[TYPE_ALIAS_NAME]) return scan_type_alias_name(scanner, lexer);
+  if (valid_symbols[ENUM_NAME]) return scan_enum_name(scanner, lexer);
+  if (valid_symbols[ENUM_MEMBER_NAME]) return scan_enum_member_name(scanner, lexer);
+  if (!valid_symbols[ENUM_VALUE]) return false;
 
   while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
   if (!is_digit(lexer->lookahead)) return false;
