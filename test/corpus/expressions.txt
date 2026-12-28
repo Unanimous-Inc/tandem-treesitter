@@ -3258,3 +3258,87 @@ fn m(): void {
           (block
             (break_statement
               (identifier))))))))
+
+==================
+template substitutions keep their own braces
+==================
+
+fn f(): void {
+  let a = `x${1}y`;
+  let b = `a ${1} b`;
+  let c = `${`n${1}`}`;
+  let d = `${ { a: 1 }.a }`;
+  let e = `$`;
+  let g = `$${1}`;
+}
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (primitive_type)
+    (block
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (template_string
+              (template_substitution
+                (expression
+                  (primary_expression
+                    (number))))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (template_string
+              (template_substitution
+                (expression
+                  (primary_expression
+                    (number))))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (template_string
+              (template_substitution
+                (expression
+                  (primary_expression
+                    (template_string
+                      (template_substitution
+                        (expression
+                          (primary_expression
+                            (number))))))))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (template_string
+              (template_substitution
+                (expression
+                  (primary_expression
+                    (member_expression
+                      (expression
+                        (primary_expression
+                          (object
+                            (pair
+                              (identifier)
+                              (expression
+                                (primary_expression
+                                  (number)))))))
+                      (identifier)))))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (template_string))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (template_string
+              (template_substitution
+                (expression
+                  (primary_expression
+                    (number)))))))))))

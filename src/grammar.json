@@ -10194,7 +10194,12 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "STRING",
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_template_start"
+          },
+          "named": false,
           "value": "${"
         },
         {
@@ -10202,7 +10207,12 @@
           "name": "expression"
         },
         {
-          "type": "STRING",
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_template_end"
+          },
+          "named": false,
           "value": "}"
         }
       ]
@@ -11416,6 +11426,14 @@
     {
       "type": "SYMBOL",
       "name": "_statement_fn"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_template_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_template_end"
     }
   ],
   "inline": [],

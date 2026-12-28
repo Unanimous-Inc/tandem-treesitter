@@ -10,7 +10,7 @@ against the compiler's own front end — `compiler/lexer.c`, `compiler/parser.c`
 below, because a highlighter that guesses is worse than none.
 
 **Docs status:** documents the grammar against Tandem 4.13.0 at `c2ffc81`,
-checked at `6763dc8`. The corpus numbers below were measured against that
+checked at `1a3e1fa`. The corpus numbers below were measured against that
 checkout; the primitive type list matches that compiler's `PRIMITIVE_TYPES`
 table.
 
@@ -94,7 +94,7 @@ Every one of these is a place a JavaScript-derived grammar would be subtly wrong
 | extern parameter types cannot be `void`; `void` is a return type only | C allows `void` parameters in some forms | `extern_parameter`, `c_type` |
 | assignment and update targets are names, members or indexes; parentheses are unwrapped, so `(a) = 1` and `((a)) = 1` parse while `(1) = 2`, `(a?.b) = 1`, `(1)++` and `(a?.b)++` are rejected; an assignment is read only at the top of an expression, so `a + b = 1`, `a && b = 1`, `a is B = 1`, `!a = 1`, `&a = 1` and `await a = 1` are rejected while `a + (b = 1)`, `a ? b = 1 : c`, `f(a = 1)`, `return a = 1;` and `yield a = 1;` parse | JavaScript has looser assignment targets and precedence | `assignment_expression`, `update_expression`, `_parenthesized_target`, `_expression_without_assignment` |
 | a postfix step applies only to a primary expression, so a binary, logical, ternary, `as`, `is`, `in`, `await` or `yield` expression is not a base without parentheses: `(a + b).c`, `(a ? b : c).d`, `(a as T).b`, `(a < b)[0]`, `(await a).b`, `a + b.c` and `a + b[0]` parse while `await a.b = 1`, `await a[0] = 1`, `a < x[0] = 10` and `a + b.c = 10` are rejected, because `compiler/parser.c` reads `await`'s operand as a postfix chain, so `await a.b` is `await (a.b)` | JavaScript reads postfix steps over any expression and `await` binds tighter than a member | `_expression_without_kind`, `await_expression`, `member_expression`, `index_expression` |
-| `yield` with no operand is only allowed before `;`, `)`, `}`, `]`, `,`, `:` or the end of input: `yield;`, `yield* x;`, `yield*;`, `g(yield)`, `[yield]`, `{ a: yield }`, `(yield) + 1`, `a + yield` and `c ? yield : 1` parse while `yield.foo`, `yield + 1`, `yield ? 1 : 2` and `yield = 1` are rejected, because parser.c checks `is_yield_stop` before taking the no-operand reading; a template interpolation's closing brace is a different token there, so `${yield}` is an error in tandem and still parses in this grammar | JavaScript lets a bare `yield` stand anywhere | `yield_expression`, `_yield_stop` |
+| `yield` with no operand is only allowed before `;`, `)`, `}`, `]`, `,`, `:` or the end of input: `yield;`, `yield* x;`, `yield*;`, `g(yield)`, `[yield]`, `{ a: yield }`, `(yield) + 1`, `a + yield` and `c ? yield : 1` parse while `yield.foo`, `yield + 1`, `yield ? 1 : 2` and `yield = 1` are rejected, because parser.c checks `is_yield_stop` before taking the no-operand reading; a template interpolation's closing brace is `TOK_TPL_EXPR_END` there, not the `TOK_PUNC` `}` the stop set accepts, so `${yield}` is rejected too: the scanner tracks how many substitutions are open and refuses `}` as a stop while one is | JavaScript lets a bare `yield` stand anywhere | `yield_expression`, `_yield_stop` |
 | `delete` is the operator only when a name follows it and the chain ends in a member or index: `delete obj.key`, `delete obj[0]`, `delete obj.foo.bar`, `delete f().x`, `delete x++.y`, `delete this.foo` and `(delete obj.foo).bar` parse while `delete true.x`, `delete 1 .x`, `delete "s".x`, `delete {}.x`, `delete new C().x`, `delete !x.y`, `delete class.x`, `delete super.foo`, `delete x?.y`, `delete x` and `delete f()` are rejected; `delete(x).y` and `delete [1].x` are a call and an index over a name called `delete`, and a call callee is a primary, `new` or function expression | JavaScript `delete` and call syntax are looser | `delete_expression`, `_delete_primary`, `_delete_member`, `_delete_index`, `call_expression` |
 | `*get x()` and `*set x()` are rejected; `*get()` is a generator method named `get` | JavaScript has no generator accessors | `class_member`, `_accessor_definition` |
 | `defer { ... }` and `defer expr;` are statements, and `defer` is also a valid loop label: `defer: while (true) { break defer; }` and `defer: for await (const x of xs) {}` parse while `defer;`, `defer = 1;`, `defer.foo;` and `defer: switch (x) {}` are rejected, because parser.c checks for a label before it checks for `defer` | JavaScript has no `defer` statement | `defer_statement`, `labelled_statement` |
@@ -170,6 +170,7 @@ arrows, `this` as an identifier, class member shapes, abstract method
 parameters, accessor identifier names and no generic accessors, modified member names, constructor methods and names, one constructor per
 class, keyword property names,
 contextual identifiers, named function statements and anonymous function expressions, extern `void` returns, a bare `yield` and its stop
+tokens, template substitutions and their nested braces,
 tokens, assignment/update/delete
 targets, delete operand chains and `delete` as a name, await expressions as
 postfix bases and members, parenthesized postfix bases, empty and trailing-comma
@@ -192,6 +193,12 @@ It parses every `.tdm` file in the checkout with the generated parser and report
 produced `ERROR` or `MISSING` nodes. The corpus is the acceptance test: a
 grammar change that loses a file is a regression even if the diff looks
 harmless. Pass `--cli PATH` if `tree-sitter` is not on `PATH`.
+
+It also prints `marked`, the number of files whose root the CST pass shows
+with errors, and `recovered`, how many of those the summary did not count. A
+parse that recovers by inserting a missing token — the module path of
+`import a from ;` is one — prints no summary line at all, so a non-zero
+`recovered` fails the run: the file only parsed because the parser repaired it.
 
 ### Where it stands
 

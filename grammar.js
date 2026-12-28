@@ -96,7 +96,7 @@ module.exports = grammar({
 
   extras: ($) => [/\s/, $.line_comment, $.block_comment],
 
-  externals: ($) => [$._enum_value, $._type_alias_name, $._enum_name, $._enum_member_name, $._label_name, $._label_end, $._jump_label, $._block_open, $._borrow_amp, $._yield_stop, $._minus, $._regex, $._statement_fn],
+  externals: ($) => [$._enum_value, $._type_alias_name, $._enum_name, $._enum_member_name, $._label_name, $._label_end, $._jump_label, $._block_open, $._borrow_amp, $._yield_stop, $._minus, $._regex, $._statement_fn, $._template_start, $._template_end],
 
   word: ($) => $.identifier,
 
@@ -1800,7 +1800,10 @@ module.exports = grammar({
         '`'
       ),
 
-    template_substitution: ($) => seq('${', $.expression, '}'),
+    // The braces are the scanner's tokens so the substitution's nesting is
+    // known: compiler/lexer.c reads the closing `}` as TOK_TPL_EXPR_END, not
+    // the TOK_PUNC `}` that is_yield_stop accepts, so `${yield}` is an error.
+    template_substitution: ($) => seq(alias($._template_start, '${'), $.expression, alias($._template_end, '}')),
 
     // Template text is any run without a backtick, a backslash or a `$`, and
     // a `$` that does not open `${` is text of its own: `\`a$\`` ends in a
