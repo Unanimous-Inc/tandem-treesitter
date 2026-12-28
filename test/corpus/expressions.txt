@@ -3039,3 +3039,90 @@ fn f(): void {
             (expression
               (primary_expression
                 (identifier)))))))))
+
+==================
+the minus operator reads one token at a time
+==================
+
+fn f(): void {
+  let a = 1;
+  let b = 2;
+  let z = a - b;
+  let y = a - -b;
+  let w = -a;
+  let v = a--;
+  let u = --a;
+  let t = 1 - 2 - 3;
+}
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (primitive_type)
+    (block
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (number))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (number))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (binary_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (expression
+              (primary_expression
+                (identifier))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (binary_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (expression
+              (unary_expression
+                (expression
+                  (primary_expression
+                    (identifier))))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (unary_expression
+            (expression
+              (primary_expression
+                (identifier))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (update_expression
+            (identifier))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (update_expression
+            (identifier))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (binary_expression
+            (expression
+              (binary_expression
+                (expression
+                  (primary_expression
+                    (number)))
+                (expression
+                  (primary_expression
+                    (number)))))
+            (expression
+              (primary_expression
+                (number)))))))))
