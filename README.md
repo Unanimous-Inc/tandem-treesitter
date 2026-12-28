@@ -9,7 +9,7 @@ against the compiler's own front end — `compiler/lexer.c`, `compiler/parser.c`
 `compiler/ast.h` — not against JavaScript's, and the differences are listed
 below, because a highlighter that guesses is worse than none.
 
-**Docs status:** documents the grammar against Tandem 4.13.0 at `c2ffc81`,
+**Docs status:** documents the grammar against Tandem 4.13.0 at `2c16aec`,
 checked at `1a3e1fa`. The corpus numbers below were measured against that
 checkout; the primitive type list matches that compiler's `PRIMITIVE_TYPES`
 table.
@@ -202,8 +202,8 @@ parse that recovers by inserting a missing token — the module path of
 
 ### Where it stands
 
-**1395 of 1439 files parse with no `ERROR` and no `MISSING` node.** That is
-every `.tdm` file in the Tandem checkout at `c2ffc81` (`benchmarks/`,
+**1398 of 1442 files parse with no `ERROR` and no `MISSING` node.** That is
+every `.tdm` file in the Tandem checkout at `2c16aec` (`benchmarks/`,
 `examples/`, `tests/`, `demos/`, `std/`, `lib/`, `bench/`, `playground/`,
 `tools/`), measured with this grammar. The 44 that do not:
 
