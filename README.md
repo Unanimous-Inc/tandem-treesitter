@@ -9,8 +9,8 @@ against the compiler's own front end — `compiler/lexer.c`, `compiler/parser.c`
 `compiler/ast.h` — not against JavaScript's, and the differences are listed
 below, because a highlighter that guesses is worse than none.
 
-**Docs status:** documents the grammar against Tandem 4.13.0 at `454d487`,
-checked at `e2f9e22`. The corpus numbers below were measured against that
+**Docs status:** documents the grammar against Tandem 4.13.0 at `c2ffc81`,
+checked at `f076e19`. The corpus numbers below were measured against that
 checkout; the primitive type list matches that compiler's `PRIMITIVE_TYPES`
 table.
 
@@ -162,8 +162,8 @@ harmless. Pass `--cli PATH` if `tree-sitter` is not on `PATH`.
 
 ### Where it stands
 
-**1392 of 1436 files parse with no `ERROR` and no `MISSING` node.** That is
-every `.tdm` file in the Tandem checkout at `454d487` (`benchmarks/`,
+**1395 of 1439 files parse with no `ERROR` and no `MISSING` node.** That is
+every `.tdm` file in the Tandem checkout at `c2ffc81` (`benchmarks/`,
 `examples/`, `tests/`, `demos/`, `std/`, `lib/`, `bench/`, `playground/`,
 `tools/`), measured with this grammar. The 44 that do not:
 
