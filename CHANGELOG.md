@@ -4,6 +4,20 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
 
 ## Unreleased
 
+- Restrict `delete` to the shape `compiler/parser.c` parses: the operator starts
+  only when a name follows it and its operand is a chain that ends in a member
+  or index. `delete obj.key`, `delete obj[0]`, `delete obj.foo.bar`,
+  `delete f().x`, `delete x++.y`, `delete this.foo` and `(delete obj.foo).bar`
+  parse, while `delete true.x`, `delete 1 .x`, `delete "s".x`, `delete {}.x`,
+  `delete new C().x`, `delete !x.y`, `delete class.x`, `delete super.foo`,
+  `delete x?.y`, `delete x` and `delete f()` are rejected; `delete(x).y` is a
+  call to a name called `delete` and `delete [1].x` is an index over it, and
+  `delete` is no longer a postfix base, so `delete obj.foo.bar` is one delete of
+  the whole chain.
+- Add corpus tests for delete over named chains, delete used as a name and the
+  rejected operands, and re-measure at Tandem main `454d487`: 1392 of 1436
+  files parse cleanly, with 44 expected failures (22 `tests/negative/`, 17
+  `tests/cases/` and 5 `package.tdm` manifests).
 - Reject duplicate type alias names and duplicate enum member names, as
   `compiler/parser.c` does: `type A = f64; type A = f64;` and
   `enum E { A, A }` are errors while `enum E { A } enum F { A }` still parses.

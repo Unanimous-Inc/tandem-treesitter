@@ -3264,3 +3264,43 @@ const a = kind { a: 1 }++;
 ---
 
 (source_file)
+
+==================
+delete before a keyword or literal
+:error
+==================
+
+delete true.x;
+delete 1 .x;
+delete "s".x;
+delete {}.x;
+
+---
+
+(source_file)
+
+==================
+delete before new and non-name chains
+:error
+==================
+
+delete new C().x;
+delete !x.y;
+delete class.x;
+
+---
+
+(source_file)
+
+==================
+delete over an optional chain or missing target
+:error
+==================
+
+delete x?.y;
+delete x;
+delete f();
+
+---
+
+(source_file)

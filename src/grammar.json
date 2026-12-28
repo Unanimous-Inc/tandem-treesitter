@@ -5459,10 +5459,6 @@
         },
         {
           "type": "SYMBOL",
-          "name": "delete_expression"
-        },
-        {
-          "type": "SYMBOL",
           "name": "new_expression"
         },
         {
@@ -7326,7 +7322,7 @@
                   "type": "ALIAS",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_kind_delete_member"
+                    "name": "_delete_member"
                   },
                   "named": true,
                   "value": "member_expression"
@@ -7335,7 +7331,7 @@
                   "type": "ALIAS",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_kind_delete_index"
+                    "name": "_delete_index"
                   },
                   "named": true,
                   "value": "index_expression"
@@ -7346,7 +7342,7 @@
         ]
       }
     },
-    "_kind_delete_primary": {
+    "_delete_primary": {
       "type": "CHOICE",
       "members": [
         {
@@ -7357,7 +7353,7 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
-            "name": "_kind_delete_call"
+            "name": "_delete_call"
           },
           "named": true,
           "value": "call_expression"
@@ -7366,7 +7362,7 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
-            "name": "_kind_delete_member"
+            "name": "_delete_member"
           },
           "named": true,
           "value": "member_expression"
@@ -7375,7 +7371,7 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
-            "name": "_kind_delete_index"
+            "name": "_delete_index"
           },
           "named": true,
           "value": "index_expression"
@@ -7384,14 +7380,14 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
-            "name": "_kind_delete_update"
+            "name": "_delete_update"
           },
           "named": true,
           "value": "update_expression"
         }
       ]
     },
-    "_kind_delete_call": {
+    "_delete_call": {
       "type": "CHOICE",
       "members": [
         {
@@ -7417,7 +7413,7 @@
                         "type": "ALIAS",
                         "content": {
                           "type": "SYMBOL",
-                          "name": "_kind_delete_member"
+                          "name": "_delete_member"
                         },
                         "named": true,
                         "value": "member_expression"
@@ -7456,7 +7452,7 @@
                 "name": "function",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "_kind_delete_primary"
+                  "name": "_delete_primary"
                 }
               },
               {
@@ -7472,7 +7468,7 @@
         }
       ]
     },
-    "_kind_delete_member": {
+    "_delete_member": {
       "type": "PREC",
       "value": 22,
       "content": {
@@ -7483,7 +7479,7 @@
             "name": "object",
             "content": {
               "type": "SYMBOL",
-              "name": "_kind_delete_primary"
+              "name": "_delete_primary"
             }
           },
           {
@@ -7501,7 +7497,7 @@
         ]
       }
     },
-    "_kind_delete_index": {
+    "_delete_index": {
       "type": "PREC",
       "value": 22,
       "content": {
@@ -7512,7 +7508,7 @@
             "name": "object",
             "content": {
               "type": "SYMBOL",
-              "name": "_kind_delete_primary"
+              "name": "_delete_primary"
             }
           },
           {
@@ -7534,7 +7530,7 @@
         ]
       }
     },
-    "_kind_delete_update": {
+    "_delete_update": {
       "type": "PREC_LEFT",
       "value": 22,
       "content": {
@@ -7554,7 +7550,7 @@
                   "type": "ALIAS",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_kind_delete_member"
+                    "name": "_delete_member"
                   },
                   "named": true,
                   "value": "member_expression"
@@ -7563,7 +7559,7 @@
                   "type": "ALIAS",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_kind_delete_index"
+                    "name": "_delete_index"
                   },
                   "named": true,
                   "value": "index_expression"
@@ -7803,65 +7799,45 @@
         ]
       }
     },
-    "_delete_member_expression": {
+    "delete_expression": {
       "type": "PREC",
-      "value": 17,
+      "value": 21,
       "content": {
         "type": "SEQ",
         "members": [
           {
-            "type": "FIELD",
-            "name": "object",
-            "content": {
-              "type": "SYMBOL",
-              "name": "expression"
-            }
-          },
-          {
             "type": "STRING",
-            "value": "."
+            "value": "delete"
           },
           {
             "type": "FIELD",
-            "name": "property",
+            "name": "argument",
             "content": {
-              "type": "SYMBOL",
-              "name": "_property_name"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_delete_member"
+                  },
+                  "named": true,
+                  "value": "member_expression"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_delete_index"
+                  },
+                  "named": true,
+                  "value": "index_expression"
+                }
+              ]
             }
           }
         ]
       }
-    },
-    "delete_expression": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "delete"
-        },
-        {
-          "type": "FIELD",
-          "name": "argument",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_delete_member_expression"
-                },
-                "named": true,
-                "value": "member_expression"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "index_expression"
-              }
-            ]
-          }
-        }
-      ]
     },
     "call_expression": {
       "type": "CHOICE",
@@ -10839,14 +10815,6 @@
     [
       "_default_function_declaration",
       "function_expression"
-    ],
-    [
-      "delete_expression",
-      "_reserved_identifier"
-    ],
-    [
-      "primary_expression",
-      "delete_expression"
     ],
     [
       "generic_type",

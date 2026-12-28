@@ -9,8 +9,8 @@ against the compiler's own front end — `compiler/lexer.c`, `compiler/parser.c`
 `compiler/ast.h` — not against JavaScript's, and the differences are listed
 below, because a highlighter that guesses is worse than none.
 
-**Docs status:** documents the grammar against Tandem 4.13.0 at `b15da85`,
-checked at `48b2e70`. The corpus numbers below were measured against that
+**Docs status:** documents the grammar against Tandem 4.13.0 at `454d487`,
+checked at `e2f9e22`. The corpus numbers below were measured against that
 checkout; the primitive type list matches that compiler's `PRIMITIVE_TYPES`
 table.
 
@@ -86,7 +86,7 @@ Every one of these is a place a JavaScript-derived grammar would be subtly wrong
 | keywords are tokens, not names; contextual words remain identifiers, and property/pattern keys take keywords back | JavaScript keywords are reserved everywhere | `reserved`, `_keyword_name`, `_property_name`, `_pattern_key` |
 | extern parameter types cannot be `void`; `void` is a return type only | C allows `void` parameters in some forms | `extern_parameter`, `c_type` |
 | assignment and update targets are names, members or indexes; parentheses are unwrapped, so `(a) = 1` and `((a)) = 1` parse while `(1) = 2`, `(a?.b) = 1`, `(1)++` and `(a?.b)++` are rejected | JavaScript has looser assignment targets | `assignment_expression`, `update_expression`, `_parenthesized_target` |
-| `delete` takes a member or index, not `super.foo` or a call result; a call callee is a primary, `new` or function expression | JavaScript `delete` and call syntax are looser | `delete_expression`, `call_expression` |
+| `delete` is the operator only when a name follows it and the chain ends in a member or index: `delete obj.key`, `delete obj[0]`, `delete obj.foo.bar`, `delete f().x`, `delete x++.y`, `delete this.foo` and `(delete obj.foo).bar` parse while `delete true.x`, `delete 1 .x`, `delete "s".x`, `delete {}.x`, `delete new C().x`, `delete !x.y`, `delete class.x`, `delete super.foo`, `delete x?.y`, `delete x` and `delete f()` are rejected; `delete(x).y` and `delete [1].x` are a call and an index over a name called `delete`, and a call callee is a primary, `new` or function expression | JavaScript `delete` and call syntax are looser | `delete_expression`, `_delete_primary`, `_delete_member`, `_delete_index`, `call_expression` |
 | `*get x()` and `*set x()` are rejected; `*get()` is a generator method named `get` | JavaScript has no generator accessors | `class_member`, `_accessor_definition` |
 | `defer { ... }` and `defer expr;` are statements, and `defer` is also a valid loop label: `defer: while (true) { break defer; }` and `defer: for await (const x of xs) {}` parse while `defer;`, `defer = 1;`, `defer.foo;` and `defer: switch (x) {}` are rejected, because parser.c checks for a label before it checks for `defer` | JavaScript has no `defer` statement | `defer_statement`, `labelled_statement` |
 | a type alias name is unique in the file and an enum member's name is unique in its enum: `type A = f64; type A = f64;` and `enum E { A, A }` are rejected while `type A = f64; type B = f64;`, `enum E { A, B }` and `enum F { A, C }` parse; the scanner remembers 48 type alias names and 40 member names per enum and stops recording past those | TypeScript rejects duplicate type aliases in a scope and duplicate enum members | `_type_alias_name`, `_enum_name`, `_enum_member_name`, `src/scanner.c` |
@@ -140,7 +140,7 @@ arrows, `this` as an identifier, class member shapes, abstract method
 parameters, accessor identifier names and no generic accessors, modified member names, constructor methods and names, one constructor per
 class, keyword property names,
 contextual identifiers, extern `void` returns, assignment/update/delete
-targets, parenthesized targets, comparisons beside generic calls, generic call
+targets, delete operand chains and `delete` as a name, parenthesized targets, comparisons beside generic calls, generic call
 callees, parenthesized generic callees and their optional-chain comparisons,
 calls on postfix update expressions, duplicate type alias and enum member names,
 labelled loops and unknown break/continue labels, `kind` update targets, numeric
@@ -160,8 +160,8 @@ harmless. Pass `--cli PATH` if `tree-sitter` is not on `PATH`.
 
 ### Where it stands
 
-**1382 of 1426 files parse with no `ERROR` and no `MISSING` node.** That is
-every `.tdm` file in the Tandem checkout at `b15da85` (`benchmarks/`,
+**1392 of 1436 files parse with no `ERROR` and no `MISSING` node.** That is
+every `.tdm` file in the Tandem checkout at `454d487` (`benchmarks/`,
 `examples/`, `tests/`, `demos/`, `std/`, `lib/`, `bench/`, `playground/`,
 `tools/`), measured with this grammar. The 44 that do not:
 
