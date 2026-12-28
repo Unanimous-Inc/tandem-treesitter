@@ -1002,21 +1002,9 @@ module.exports = grammar({
     _expression_without_kind: ($) =>
       choice(
         $.primary_expression,
-        $.assignment_expression,
-        $.ternary_expression,
-        $.binary_expression,
-        $.logical_expression,
-        $.is_expression,
-        $.in_expression,
-        $.as_expression,
-        $.unary_expression,
         alias($._postfix_update_expression, $.update_expression),
-        $.await_expression,
-        $.yield_expression,
-        $.borrow_expression,
         $.new_expression,
-        $.function_expression,
-        $.arrow_function
+        $.function_expression
       ),
 
     primary_expression: ($) =>
