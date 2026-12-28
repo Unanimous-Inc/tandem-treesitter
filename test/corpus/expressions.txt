@@ -2618,3 +2618,42 @@ fn f(): void {
             (expression
               (primary_expression
                 (number)))))))))
+
+==================
+yield of an operator expression
+==================
+
+fn f(): void { yield - 1; yield * 2; yield a + 1; }
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (primitive_type)
+    (block
+      (expression_statement
+        (expression
+          (yield_expression
+            (expression
+              (unary_expression
+                (expression
+                  (primary_expression
+                    (number))))))))
+      (expression_statement
+        (expression
+          (yield_expression
+            (expression
+              (primary_expression
+                (number))))))
+      (expression_statement
+        (expression
+          (binary_expression
+            (expression
+              (yield_expression
+                (expression
+                  (primary_expression
+                    (identifier)))))
+            (expression
+              (primary_expression
+                (number)))))))))
