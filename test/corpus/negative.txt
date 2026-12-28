@@ -2985,3 +2985,58 @@ class A { static class(): void {} }
 ---
 
 (source_file)
+
+==================
+static accessor before keyword name
+:error
+==================
+
+class A { static get class() {} }
+
+---
+
+(source_file)
+
+==================
+private accessor before keyword name
+:error
+==================
+
+class A { private get class() {} }
+
+---
+
+(source_file)
+
+==================
+static setter before keyword name
+:error
+==================
+
+class A { static set true(v: f64) {} }
+
+---
+
+(source_file)
+
+==================
+static abstract before keyword method
+:error
+==================
+
+class A { static abstract class(); }
+
+---
+
+(source_file)
+
+==================
+abstract static before keyword method
+:error
+==================
+
+class A { abstract static class(); }
+
+---
+
+(source_file)
