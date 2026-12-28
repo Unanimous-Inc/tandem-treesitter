@@ -110,3 +110,27 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
 - Add corpus tests for nested `kind` operands, `kind` with `as`, update and
   optional operands, `kind delete` operands, `kind delete` postfix chains and
   invalid `kind delete` operands and chains.
+- Restrict a modified class member's name to non-keyword identifiers, matching
+  parser.c's `member_follows` that accepts only a name, `async` or `*` after a
+  modifier: `static default() {}`, `public default() {}`, `static static() {}`,
+  `static get: f64;`, `static get() {}`, `static set() {}`,
+  `static *default() {}`, `*default() {}`, `static constructor() {}`,
+  `static async: f64;` and `abstract default(): void;` parse while
+  `static class() {}`, `static if() {}`, `static true() {}`,
+  `public class() {}`, `private if() {}`, `protected true() {}`,
+  `abstract class();`, `abstract class: f64;`, `abstract if();`,
+  `abstract true();`, `async class() {}`, `public async class() {}`,
+  `async if() {}`, `static async class() {}`, `static async if() {}`,
+  `static async *class() {}`, `*if() {}`, `*class() {}`, `static *class() {}`,
+  `private *if() {}`, `private static class() {}`, `public static class() {}`,
+  `static class: f64;`, `static class = 1;`, `static class?;`,
+  `static if: f64;`, `static true: f64;`, `static class(): void {}`,
+  `static get class() {}`, `private get class() {}`,
+  `static set true(v: f64) {}`, `static abstract class();` and
+  `abstract static class();` are rejected. Unmodified members keep keyword
+  names: `class() {}`, `if() {}`, `true() {}`, `new: f64;` and
+  `class: i32 = 1;` still parse.
+- Add corpus tests for modified members with contextual names, modifiers before
+  keyword method names, abstract before keyword member names, async before
+  keyword member names, generator before keyword member names, modified fields
+  with keyword names and modifier chains before keyword member names.
