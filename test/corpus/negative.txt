@@ -4047,3 +4047,47 @@ enum E { A, for = 1 }
 ---
 
 (source_file)
+
+==================
+a bare yield is not a member object
+:error
+==================
+
+fn f(): void { yield.foo; }
+
+---
+
+(source_file)
+
+==================
+a bare yield takes no operand from a following operator
+:error
+==================
+
+fn f(): void { yield + 1; }
+
+---
+
+(source_file)
+
+==================
+a bare yield is not a ternary condition
+:error
+==================
+
+fn f(): void { let z = yield ? 1 : 2; }
+
+---
+
+(source_file)
+
+==================
+a bare yield is not an assignment target
+:error
+==================
+
+fn f(): void { yield = 1; }
+
+---
+
+(source_file)
