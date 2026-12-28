@@ -3447,3 +3447,25 @@ interface I { m(,): void; }
 ---
 
 (source_file)
+
+==================
+comma-only import specifiers
+:error
+==================
+
+import { , } from "./m.tdm";
+
+---
+
+(source_file)
+
+==================
+comma-only export specifiers
+:error
+==================
+
+export { , };
+
+---
+
+(source_file)
