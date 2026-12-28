@@ -169,7 +169,7 @@ defaults, for-in forms, defer loop labels, module tier attributes, import and ex
 arrows, `this` as an identifier, class member shapes, abstract method
 parameters, accessor identifier names and no generic accessors, modified member names, constructor methods and names, one constructor per
 class, keyword property names,
-contextual identifiers, extern `void` returns, a bare `yield` and its stop
+contextual identifiers, named function statements and anonymous function expressions, extern `void` returns, a bare `yield` and its stop
 tokens, assignment/update/delete
 targets, delete operand chains and `delete` as a name, await expressions as
 postfix bases and members, parenthesized postfix bases, empty and trailing-comma
