@@ -4212,3 +4212,14 @@ fn f(): void { let mut = 1; let z = &mut; }
 ---
 
 (source_file)
+
+==================
+an argument list borrows with no operand
+:error
+==================
+
+fn f(): void { memory.write(&mut , 0, 3); }
+
+---
+
+(source_file)
