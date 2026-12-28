@@ -2767,3 +2767,141 @@ fn f(): void {
             (expression
               (primary_expression
                 (number)))))))))
+
+==================
+parenthesized expressions as postfix bases
+==================
+
+fn f(): void {
+  let z = (a + b).c;
+  let y = (a ? b : c).d;
+  let w = (a as T).b;
+  let v = (a < b)[0];
+  let u = a + b.c;
+  let t = a + b[0];
+  let s = (x => x).call;
+}
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (primitive_type)
+    (block
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (member_expression
+              (expression
+                (primary_expression
+                  (parenthesized_expression
+                    (expression
+                      (binary_expression
+                        (expression
+                          (primary_expression
+                            (identifier)))
+                        (expression
+                          (primary_expression
+                            (identifier))))))))
+              (identifier)))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (member_expression
+              (expression
+                (primary_expression
+                  (parenthesized_expression
+                    (expression
+                      (ternary_expression
+                        (expression
+                          (primary_expression
+                            (identifier)))
+                        (expression
+                          (primary_expression
+                            (identifier)))
+                        (expression
+                          (primary_expression
+                            (identifier))))))))
+              (identifier)))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (member_expression
+              (expression
+                (primary_expression
+                  (parenthesized_expression
+                    (expression
+                      (as_expression
+                        (primary_expression
+                          (identifier))
+                        (type_identifier
+                          (identifier)))))))
+              (identifier)))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (index_expression
+              (expression
+                (primary_expression
+                  (parenthesized_expression
+                    (expression
+                      (binary_expression
+                        (primary_expression
+                          (identifier))
+                        (expression
+                          (primary_expression
+                            (identifier))))))))
+              (expression
+                (primary_expression
+                  (number)))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (binary_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (expression
+              (primary_expression
+                (member_expression
+                  (expression
+                    (primary_expression
+                      (identifier)))
+                  (identifier)))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (binary_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (expression
+              (primary_expression
+                (index_expression
+                  (expression
+                    (primary_expression
+                      (identifier)))
+                  (expression
+                    (primary_expression
+                      (number)))))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (primary_expression
+            (member_expression
+              (expression
+                (primary_expression
+                  (parenthesized_expression
+                    (expression
+                      (arrow_function
+                        (arrow_parameter
+                          (identifier))
+                        (expression
+                          (primary_expression
+                            (identifier))))))))
+              (identifier))))))))
