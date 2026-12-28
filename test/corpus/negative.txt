@@ -2644,3 +2644,69 @@ const x = kind delete a.b.c++();
 ---
 
 (source_file)
+
+==================
+modifier before keyword method name
+:error
+==================
+
+class A { static class() {} }
+
+---
+
+(source_file)
+
+==================
+static modifier before if method
+:error
+==================
+
+class A { static if() {} }
+
+---
+
+(source_file)
+
+==================
+static modifier before true method
+:error
+==================
+
+class A { static true() {} }
+
+---
+
+(source_file)
+
+==================
+public modifier before keyword method
+:error
+==================
+
+class A { public class() {} }
+
+---
+
+(source_file)
+
+==================
+private modifier before if method
+:error
+==================
+
+class A { private if() {} }
+
+---
+
+(source_file)
+
+==================
+protected modifier before true method
+:error
+==================
+
+class A { protected true() {} }
+
+---
+
+(source_file)
