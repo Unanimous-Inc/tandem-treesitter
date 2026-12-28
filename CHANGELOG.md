@@ -4,6 +4,23 @@ All notable changes to the Tandem tree-sitter grammar are recorded here.
 
 ## Unreleased
 
+- Keep a loop label's name in the tree. The label scan read the `:` and the loop
+  word that follow the name with a skipping advance, which moved the token's
+  start past the mark and collapsed the label to a zero-width node:
+  `outer: while (true) {}` parsed with a `labelled_statement` whose text began
+  at the `:` and a `label: (identifier)` with no text, so no capture could
+  colour it. The label identifier now spans its name.
+- Highlight every `identifier` as `@variable`, so a name no more specific rule
+  claims (`@function`, `@function.call`, `@property`, `@type`,
+  `@variable.parameter`, `@label`) is coloured at all, and colour the `super` of
+  a `super()` call with `(super_call "super" @variable.builtin)` — the grammar
+  spells that word as a bare token, not a `super` node, so the existing rule
+  never reached it. `tree-sitter.json` now lists `queries/highlights.scm`,
+  `queries/folds.scm` and `queries/injections.scm`, so the CLI finds the
+  queries without warning.
+- Add `scripts/check-queries.fish`: it compiles the three query files against a
+  sample file, fails on a capture with no text, and fails when an expected
+  capture stops appearing.
 - Read an assignment only at the top of an expression, matching `parser.c`'s
   `parse_assign`, which wraps `parse_ternary`: the operands of binary, logical,
   `is`, `in`, unary (`!`, `-`, `~`), `await` and borrow (`&`, `&mut`) operators

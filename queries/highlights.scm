@@ -8,6 +8,14 @@
 ; implements) are matched through the nodes they build, so they still read as
 ; identifiers where the program uses them as names.
 
+; ---- identifiers ---------------------------------------------------------
+
+; Every identifier is a variable unless a later, more specific rule says
+; otherwise (a function name, a property, a type name, a parameter). The
+; rules that name a more specific capture come after this one, so an editor
+; that lets the last match win colours those instead.
+(identifier) @variable
+
 ; ---- comments ------------------------------------------------------------
 
 (line_comment) @comment
@@ -303,6 +311,10 @@
 (unsafe_block "unsafe" @keyword)
 
 (super) @variable.builtin
+
+; `super(...)` is a `super_call` with a bare `'super'` token, not a `super`
+; node, so the rule above does not reach it.
+(super_call "super" @variable.builtin)
 
 ; ---- operators -----------------------------------------------------------
 

@@ -8,7 +8,10 @@
       "path": ".",
       "file-types": ["tdm"],
       "injection-regex": "^tandem$",
-      "class-name": "TreeSitterTandem"
+      "class-name": "TreeSitterTandem",
+      "highlights": ["queries/highlights.scm"],
+      "folds": ["queries/folds.scm"],
+      "injections": ["queries/injections.scm"]
     }
   ],
   "metadata": {
