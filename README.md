@@ -154,7 +154,8 @@ colours nothing — or when an expected capture stops appearing.
 
 The tests cover the operator words and their
 name readings, nested `kind`/`delete` operands, `as` precedence, extern and unsafe, qualified types, primitive
-types, contextual names, pattern parameters, destructuring defaults, array
+types, keyword and contextual names for enums, enum members and type aliases,
+contextual names, pattern parameters, destructuring defaults, array
 pattern slots needing a comma and elided slots, a comma before a rest element,
 prefix updates that bind their member or index target, function
 types, empty enums, enum values and their range and syntax errors, switch
