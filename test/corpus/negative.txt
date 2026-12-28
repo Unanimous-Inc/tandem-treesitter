@@ -3992,3 +3992,36 @@ export type if = f64;
 ---
 
 (source_file)
+
+==================
+a keyword cannot name an enum
+:error
+==================
+
+enum if { A }
+
+---
+
+(source_file)
+
+==================
+a keyword cannot name an enum member
+:error
+==================
+
+enum E { try }
+
+---
+
+(source_file)
+
+==================
+a keyword cannot name a valued enum member
+:error
+==================
+
+enum E { await = 1 }
+
+---
+
+(source_file)
